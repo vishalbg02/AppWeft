@@ -22,7 +22,8 @@ def onboard():
     print("Project", bridge.root)
     print("Codex and Claude Desktop registrations are visible to other projects.")
     for name in ("claude", "codex", "claude-desktop"):
-        if input(f"Connect this folder to {name}? [y/N] ").lower() in {"yes", "y"}:
+        label = "ChatGPT Desktop / Codex" if name == "codex" else name
+        if input(f"Connect this folder to {label}? [y/N] ").lower() in {"yes", "y"}:
             try:
                 print("Connected", setup(bridge, "connect", name)["name"])
             except (

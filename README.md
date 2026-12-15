@@ -1,40 +1,81 @@
-# App Weft
+<p align="center"><img src="appweft/static/logo.png" width="88" alt=""></p>
+<h1 align="center">App Weft</h1>
+<p align="center">Ask Claude Code and ChatGPT Desktop to work on the same project.</p>
+<p align="center">
+<a href="https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml"><img alt="Cross-platform tests" src="https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml/badge.svg"></a>
+<a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-2341e9"></a>
+</p>
 
-A local MCP server for handing work between Claude Code and Codex. Start a review from one client, continue from another, then collect answers and files in your project. The terminal and browser dashboard use the same queue. The dashboard can stay closed while jobs run.
+App Weft is an open-source local MCP bridge. Start in Claude Code, ask the ChatGPT desktop app for a second opinion, then ask Claude to turn that answer into tests. Both sides can pick up the same App Weft thread. A shared queue tracks jobs, attachments, images and reports even when the dashboard is closed.
 
-**0.1.0 is a private preview.** Automatic replies use the installed Claude Code or Codex CLI and its own account. Ordinary ChatGPT conversations participate through a manual inbox. App Weft cannot read or drive an existing ChatGPT chat. See [verification](VERIFICATION.md) and the [build plan](PLAN.md).
+**No App Weft account or API key is required.** Sign in through the installed provider clients. Their usage limits, billing, approvals and workspace policies still apply.
 
-![Claude inspecting a reference and Codex producing an edit in the App Weft dashboard](docs/dashboard.png)
+![Claude describes a reference photo and Codex edits it in the same job](docs/dashboard.png)
 
-## Install
+## What runs where
 
-1. Install the provider clients you want to use. Sign in to [Claude Code](https://code.claude.com/docs/en/quickstart) or [Codex](https://developers.openai.com/codex/cli/) through the provider. App Weft has no separate login. Requests can consume plan limits or incur provider charges.
-2. Choose the standalone ZIP matching your system. Extract it into a permanent writable folder. Keep the entire folder together. Run `./appweft` on macOS or open `appweft.exe` on Windows. The standalone builds include Python and dependencies. Use these only in a trusted test environment that permits unsigned development software.
-3. Enter the path of an existing trusted project. Choose clients. Restart the selected clients when convenient to reload MCP. Keep the dashboard terminal open while using the web interface.
+| Destination | How the answer comes back |
+| --- | --- |
+| ChatGPT Desktop | A persistent **local Codex thread** in the desktop app. The bridge checks ChatGPT sign-in, sends the turn and returns the result and a desktop link. |
+| Claude Code | A restricted CLI process reads selected inputs and returns its answer automatically. |
+| Codex CLI | An ephemeral process handles a separate request without creating a persistent desktop thread. |
+| Claude Desktop and other local MCP clients | Registered clients can call the same tools subject to their own permissions. |
 
-The smaller cross-platform launcher ZIP requires [uv](https://docs.astral.sh/uv/getting-started/installation/) and internet for Python 3.12 and locked dependencies. Run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. These scripts install a private runtime in the extracted directory. Use `--check` to verify the installation without connecting clients.
+Ordinary cloud ChatGPT chats and existing Claude Desktop conversations cannot be driven by this adapter. Choose a local desktop conversation with MCP support. A manual inbox is optional for human review. The automatic tools never fall back to it.
 
-For command-line installation from the checkout, run `uv tool install --python 3.12 .`. Use `uv tool update-shell` if uv's tools directory is outside PATH. From the project you want to connect, run only the registrations you need.
+Read about [desktop modes](https://learn.chatgpt.com/docs/use-chatgpt), [shared MCP settings](https://learn.chatgpt.com/docs/extend/mcp), [Codex App Server](https://learn.chatgpt.com/docs/app-server) and [Claude Code MCP](https://code.claude.com/docs/en/mcp). See [verified scenarios and limits](VERIFICATION.md) for the precise test coverage.
+
+## Quick start
+
+Use a trusted project on macOS or Windows. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), [Claude Code](https://code.claude.com/docs/en/quickstart) and [Codex](https://developers.openai.com/codex/cli/). Sign in to Claude Code and choose **Sign in with ChatGPT** in Codex. Some desktop installations already include a compatible Codex executable.
+
+```sh
+git clone https://github.com/vishalbg02/AppWeft.git
+cd AppWeft
+uv tool install --python 3.12 .
+```
+
+If needed, run `uv tool update-shell` and open a new terminal. **Change to your target project directory** before connecting. Each command below registers the current folder.
 
 ```sh
 appweft doctor
 appweft connect claude
-appweft connect codex
-appweft connect claude-desktop
+appweft connect chatgpt
 appweft dashboard
 ```
 
-The current directory selects a project. Run `appweft --project "/absolute/path" jobs` from elsewhere. Claude Code registration is local to the project. **Codex and Claude Desktop registrations are user-wide** and stay pinned to the selected folder. Other sessions of these clients can see its tools. Keep tool approvals enabled. The registered server starts over stdio, with a name derived from the folder path.
+Use `appweft connect claude-desktop` for Claude Desktop. Restart clients when convenient to reload MCP. ChatGPT Desktop and Codex share the local host registration, so choose either `connect chatgpt` or `connect codex`. Claude Code is project-local. **Codex and Claude Desktop registrations are user-wide**, pinned to one project each. Review [what access this grants](SECURITY.md) first.
 
-For another local MCP client, copy the entry from `appweft config` into its local stdio configuration. The optional `appweft plugin` command creates a local Codex marketplace and skill under project state. Keep the direct MCP registration for tool discovery. No remote endpoint is exposed.
+## Try both directions
 
-## Try a handoff
+In Claude Code, try this request.
 
-In Claude Code, try “Use App Weft to ask Codex to review src/pricing.py for rounding errors. Attach that file, wait for the result and give me the thread ID.” From Codex, try “Use App Weft to ask Claude for two regression tests on that thread. Attach src/pricing.py again and save the proposal to tests-proposal.md.”
+> Use App Weft's ask_chatgpt to review src/pricing.py for rounding errors. Attach the file. Return the answer and App Weft thread ID.
 
-Each call starts a fresh provider process. App Weft supplies recent completed turns for text follow-ups, up to 24,000 characters from 20 jobs. Attach files again as needed. The agent that requested advice decides how to apply it. The bridge does not automatically edit existing code or delegate recursively.
+In a local desktop conversation, continue with the returned ID.
 
-For a person using ChatGPT, submit a task with `"target":"chatgpt","kind":"inbox"`. Copy the request into ChatGPT and enter the answer in the waiting job. An MCP participant can also retrieve a job and post a reply. The target is a routing label. It does not authenticate who replied.
+> Use App Weft's ask_claude on that thread to propose two regression tests. Attach src/pricing.py and save the proposal as tests-proposal.md.
+
+To run both steps from the terminal, save this as `handoff.json` in a folder with a sample file named `brief.md`.
+
+```json
+{
+  "tasks": [
+    {"target":"chatgpt","prompt":"Summarize the project goals.","attachments":["brief.md"]},
+    {"target":"claude","prompt":"Turn the previous summary into a checklist.","output":"checklist.md"}
+  ]
+}
+```
+
+Run `appweft call submit "@handoff.json"` and check `appweft jobs JOB_ID`. The second step starts automatically. Each direct ask waits up to 25 seconds by default. If still running, poll status with the returned job ID. Reuse the **App Weft** thread field for follow-ups. The separate desktop link opens the persistent local thread. Attach source files again when switching clients. Recent completed replies are shared, limited to 24,000 characters from 20 jobs for text handoffs.
+
+## Portable builds
+
+Get the archive matching your platform from a successful [Actions run](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml). Verify its SHA-256 digest and extract the entire folder. Standalone builds include Python. Run `./appweft` on macOS or open `appweft.exe` on Windows, then enter a trusted project folder. These are unsigned preview builds. Use the source installation if your system requires signed executables.
+
+The smaller cross-platform ZIP requires uv and internet for first launch. Run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` for an installation check without client registration.
+
+For a different local MCP host, use the entry from `appweft config`. The optional `appweft plugin` command generates a local Codex marketplace and skill. Keep direct MCP registration enabled for reliable tool discovery.
 
 ## Generate a batch
 
@@ -45,15 +86,15 @@ In the dashboard choose **New job** and enter one image per line as `filename.pn
   "key": "site-art-v1",
   "sample": true,
   "tasks": [
-    {"kind":"image","output":"art/hero.png","prompt":"A paper city at dawn, wide composition"},
-    {"kind":"image","output":"art/about.webp","prompt":"A paper workshop at dawn, close up"}
+    {"target":"chatgpt","kind":"image","output":"art/hero.png","prompt":"A paper city at dawn, wide composition"},
+    {"target":"chatgpt","kind":"image","output":"art/about.webp","prompt":"A paper workshop at dawn, close up"}
   ]
 }
 ```
 
 Check `appweft jobs JOB_ID`. Approve the first sample with **Resume** in the dashboard. Subsequent tasks use it as a style reference. Reuse the same key and request to retrieve the job after a lost connection. For a new version choose a new key and filenames. Output names must be unused. Pause waits for the current provider call. Cancellation cannot reverse provider usage. Review interrupted requests before retrying.
 
-Image creation and research require a compatible Codex build and account. The image adapter expects a single PNG in the local Codex generation directory for the returned thread. Aspect ratios and edit boxes guide the model. Verify actual dimensions and visual results before use.
+Image creation and research require a compatible Codex build and account. The desktop adapter checks the completed turn for a generated image. The temporary CLI route expects a single PNG in that thread’s local generation directory. Aspect ratios and edit boxes guide the model. Verify actual dimensions and visual results before use.
 
 ## Tools
 
@@ -61,6 +102,8 @@ Run `appweft tools` for descriptions. Each operation accepts a JSON object throu
 
 | Tool | Use |
 | --- | --- |
+| ask_chatgpt | Start or continue a persistent local desktop thread with ChatGPT sign-in. |
+| ask_claude | Request a reply from the installed Claude Code client. |
 | submit | Queue 1–100 ordered tasks. Options include thread, preset, sample and key. Each task takes prompt, target, kind, attachments, output and optional region. |
 | jobs / status | Filter recent work by thread or inspect a job by ID. Status can wait up to 30 seconds. |
 | control | Supply job and action. Choose pause, resume, cancel or reply with an answer. |
@@ -70,7 +113,7 @@ Run `appweft tools` for descriptions. Each operation accepts a JSON object throu
 | asset_plan | Suggest filenames, placements, crop constraints and prompts from a screenshot. Review before generating. |
 | review | Compare up to six candidates against the first matching image selector on a trusted localhost URL. Saves desktop and mobile screenshots. Requires Chrome or Playwright Chromium. |
 
-The default task is text with Codex. Use target claude for Claude Code. Use kind research for a Codex web search. App Weft checks for a search event and a URL in the answer. Verify source quality yourself.
+The dashboard defaults to ChatGPT Desktop. For backwards compatibility a submit task without a target uses the temporary Codex CLI. Use target claude for Claude Code. Use kind research for a Codex web search. App Weft checks for a search event and a URL in the answer. Verify source quality yourself.
 
 ## Local data and limits
 
@@ -82,7 +125,7 @@ The default task is text with Codex. Use target claude for Claude Code. Use kind
 
 ## Remove or update
 
-Run `appweft disconnect claude`, `appweft disconnect codex` and `appweft disconnect claude-desktop` as applicable from each connected project before moving the installation. If installed separately, remove the optional plugin and marketplace with `codex plugin remove NAME@NAME-local` and `codex plugin marketplace remove NAME-local`, substituting the name printed by `appweft plugin`. Stop the dashboard and workers. Remove the extracted installation or run `uv tool uninstall appweft` for a tool install. Project outputs and state remain. Back up anything you need before removing the specific state directory reported by doctor.
+Run `appweft disconnect claude`, `appweft disconnect chatgpt` and `appweft disconnect claude-desktop` as applicable from each connected project before moving the installation. If installed separately, remove the optional plugin and marketplace with `codex plugin remove NAME@NAME-local` and `codex plugin marketplace remove NAME-local`, substituting the name printed by `appweft plugin`. Stop the dashboard and workers. Remove the extracted installation or run `uv tool uninstall appweft` for a tool install. Project outputs and state remain. Back up anything you need before removing the specific state directory reported by doctor.
 
 ## Development
 
@@ -96,3 +139,9 @@ uv run --locked python distribution/build.py
 ```
 
 Build outputs are the wheel, launcher ZIP and SHA256SUMS in dist. For a standalone build on macOS or Windows run `uv run --locked python distribution/native.py` and then `uv run --locked python distribution/smoke.py`. GitHub Actions tests the unpacked launcher on each target OS. Full provider tests require a signed-in machine and are kept separate from CI.
+
+## Community
+
+[Contributing](CONTRIBUTING.md) · [Report a security concern](SECURITY.md) · [Architecture](PLAN.md) · [Test evidence](VERIFICATION.md)
+
+App Weft is independent of OpenAI and Anthropic. Licensed under [Apache 2.0](LICENSE).

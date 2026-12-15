@@ -82,6 +82,9 @@ def configure_desktop(path, name, entry, remove):
 
 
 def setup(bridge, action, client):
+    # ChatGPT Desktop's local Codex host and the Codex CLI share MCP settings.
+    if client == "chatgpt":
+        client = "codex"
     if action == "doctor":
         return doctor(bridge)
     name = "appweft-" + bridge.state.name[:8]
@@ -95,8 +98,10 @@ def setup(bridge, action, client):
     if action == "plugin":
         dest = bridge.state / "marketplace"
         plugin = dest / "plugins" / name
-        description = "Shared local agent inbox for " + bridge.root.name
-        manifest = {"name": name, "version": "0.1.0", "description": description}
+        description = (
+            "Local Claude and ChatGPT desktop handoffs for " + bridge.root.name
+        )
+        manifest = {"name": name, "version": "0.2.0", "description": description}
         files.write_atomic(
             plugin / "assets/logo.png",
             (Path(__file__).parent / "static/logo.png").read_bytes(),
@@ -107,7 +112,10 @@ name: appweft
 description: Send an explicit project handoff to Claude Code or Codex and retrieve the result through App Weft.
 ---
 Use the App Weft MCP tools for the connected folder. Call jobs to find prior work.
-Submit only the requested task and selected relative attachments. Use the existing
+Use ask_claude to request Claude Code or ask_chatgpt to request a ChatGPT-authenticated
+local Codex desktop thread. Neither requires a manual inbox reply. Use submit for
+image, research or multi-step tasks. Only use inbox for an explicit human handoff.
+Send only requested text and selected relative attachments. Use the existing
 thread ID for follow-ups. Poll status with wait up to 25 seconds until work pauses,
 needs input or finishes. Report the actual answer and output paths. Use preview
 for completed images. Use control with reply for an explicitly requested inbox response.

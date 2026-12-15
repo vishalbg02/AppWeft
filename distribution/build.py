@@ -24,10 +24,18 @@ def main():
         stdout=subprocess.DEVNULL,
         check=True,
     )
-    wheel = dist / "appweft-0.1.0-py3-none-any.whl"
-    bundle = dist / "App-Weft-0.1.0.zip"
+    wheel = dist / "appweft-0.2.0-py3-none-any.whl"
+    bundle = dist / "App-Weft-0.2.0.zip"
     with ZipFile(bundle, "w", compression=ZIP_DEFLATED) as archive:
-        for name in ("PLAN.md", "VERIFICATION.md", "docs/dashboard.png"):
+        for name in (
+            "PLAN.md",
+            "VERIFICATION.md",
+            "docs/dashboard.png",
+            "LICENSE",
+            "NOTICE",
+            "SECURITY.md",
+            "CONTRIBUTING.md",
+        ):
             archive.write(name, "App Weft/" + name)
         for path in (
             wheel,
@@ -44,6 +52,7 @@ def main():
             for path in (wheel, bundle)
         ),
         encoding="ascii",
+        newline="\n",
     )
     print(bundle)
 

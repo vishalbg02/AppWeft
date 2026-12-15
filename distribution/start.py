@@ -76,7 +76,8 @@ def main():
         "Use one or more integrations. Codex and Claude Desktop registrations are visible to other projects."
     )
     for name in ("claude", "codex", "claude-desktop"):
-        if input(f"Connect this folder to {name}? [y/N] ").lower() in {"yes", "y"}:
+        label = "ChatGPT Desktop / Codex" if name == "codex" else name
+        if input(f"Connect this folder to {label}? [y/N] ").lower() in {"yes", "y"}:
             subprocess.run(cmd + ["connect", name], check=False)
     print("Opening dashboard. Keep this window open while using the dashboard.")
     subprocess.run(cmd + ["dashboard"], check=True)

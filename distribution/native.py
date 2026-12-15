@@ -1,10 +1,12 @@
 """Create a standalone runtime and archive it with native file permissions."""
 
 import hashlib
+import os
 import platform
 import shutil
 import subprocess
 import sys
+from importlib.metadata import distributions
 from pathlib import Path
 
 
@@ -35,11 +37,42 @@ def main():
         ],
         check=True,
     )
-    for file in ("README.md", "VERIFICATION.md", "PLAN.md", "docs/dashboard.png"):
+    for file in (
+        "README.md",
+        "VERIFICATION.md",
+        "PLAN.md",
+        "docs/dashboard.png",
+        "LICENSE",
+        "NOTICE",
+        "SECURITY.md",
+        "CONTRIBUTING.md",
+    ):
         (root / file).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(file, root / file)
+    notices = root / "third-party"
+    notices.mkdir(exist_ok=True)
+    for dist in distributions():
+        name = dist.metadata["Name"]
+        if name.lower() == "appweft":
+            continue
+        for entry in dist.files or []:
+            if ".." in entry.parts or entry.is_absolute():
+                continue
+            if entry.name.lower().startswith(
+                ("license", "copying", "notice", "third_party_notices")
+            ) and entry.suffix in ("", ".md", ".txt", ".rst"):
+                dest = notices / name / str(entry)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(dist.locate_file(entry), dest)
+    for path in (
+        Path(sys.base_prefix) / "LICENSE.txt",
+        Path(os.__file__).parent / "LICENSE.txt",
+    ):
+        if path.is_file():
+            shutil.copyfile(path, notices / "Python-LICENSE.txt")
+            break
     system = {"Darwin": "macOS"}.get(platform.system(), platform.system())
-    label = f"App-Weft-0.1.0-{system}-{platform.machine().lower()}"
+    label = f"App-Weft-0.2.0-{system}-{platform.machine().lower()}"
     if sys.platform == "darwin":
         archive = Path("dist", label + ".zip")
         subprocess.run(
@@ -52,7 +85,7 @@ def main():
     with archive.open("rb") as stream:
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
     archive.with_suffix(".sha256").write_text(
-        f"{checksum}  {archive.name}\n", encoding="ascii"
+        f"{checksum}  {archive.name}\n", encoding="ascii", newline="\n"
     )
     print(archive)
 

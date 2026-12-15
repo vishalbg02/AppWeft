@@ -1,13 +1,20 @@
 [project]
 name = "appweft"
-version = "0.1.0"
-description = "A shared local project inbox for Claude, Codex and MCP clients"
+version = "0.2.0"
+description = "Local MCP bridge for Claude Code, ChatGPT Desktop and Codex"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["mcp", "claude", "codex", "chatgpt", "automation"]
 requires-python = ">=3.11"
 dependencies = [
   "mcp>=1.30,<2", "pydantic>=2.11", "pillow>=11", "pypdf>=6.10", "openpyxl>=3.1",
   "defusedxml>=0.7", "platformdirs>=4", "filelock>=3.20", "playwright>=1.55"
 ]
+
+[project.urls]
+Repository = "https://github.com/vishalbg02/AppWeft"
+Issues = "https://github.com/vishalbg02/AppWeft/issues"
 
 [project.scripts]
 appweft = "appweft.__main__:main"
