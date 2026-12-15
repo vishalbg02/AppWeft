@@ -71,13 +71,22 @@ Run `appweft call submit "@handoff.json"` and check `appweft jobs JOB_ID`. The s
 
 ## Portable builds
 
-Get the archive matching your platform from a successful [Actions run](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml). Verify its SHA-256 digest and extract the entire folder. Standalone builds include Python. Run `./appweft` on macOS or open `appweft.exe` on Windows, then enter a trusted project folder. These are unsigned preview builds. Use the source installation if your system requires signed executables.
+Get the archive matching your platform from a successful [Actions run](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml). Sign in to GitHub to download Actions artifacts. The [0.2.0 verification run](https://github.com/vishalbg02/AppWeft/actions/runs/49614436049) includes [Apple Silicon](https://github.com/vishalbg02/AppWeft/actions/runs/49614436049/artifacts/16914993683) and [Windows x64](https://github.com/vishalbg02/AppWeft/actions/runs/49614436049/artifacts/16915801339) builds while retained.
+
+Verify the SHA-256 digest of the inner ZIP and extract the entire folder. Standalone builds include Python. Run `./appweft` on macOS or open `appweft.exe` on Windows, then enter a trusted project folder. These are unsigned preview builds. Use the source installation if your system requires signed executables.
 
 The smaller cross-platform ZIP requires uv and internet for first launch. Run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` for an installation check without client registration.
 
 For a different local MCP host, use the entry from `appweft config`. The optional `appweft plugin` command generates a local Codex marketplace and skill. Keep direct MCP registration enabled for reliable tool discovery.
 
 ## Generate a batch
+
+<p>
+<img src="https://raw.githubusercontent.com/vishalbg02/AppWeft/main/docs/fox.png" alt="Generated orange origami fox" width="38%">
+<img src="https://raw.githubusercontent.com/vishalbg02/AppWeft/main/docs/crab.png" alt="Generated red origami crab" width="38%">
+</p>
+
+In a live test, App Weft paused after the fox, used it as the style reference for the crab, then asked Claude to identify both animals. Both images were saved at 1254 × 1254 pixels. The first file stayed unchanged after resume.
 
 In the dashboard choose **New job** and enter one image per line as `filename.png | prompt`. Or save this as `batch.json` and run `appweft call submit "@batch.json"`.
 
@@ -142,6 +151,6 @@ Build outputs are the wheel, launcher ZIP and SHA256SUMS in dist. For a standalo
 
 ## Community
 
-[Contributing](CONTRIBUTING.md) · [Report a security concern](SECURITY.md) · [Architecture](PLAN.md) · [Test evidence](VERIFICATION.md)
+[Contributing](CONTRIBUTING.md) · [Community guidelines](https://github.com/vishalbg02/AppWeft/blob/main/CODE_OF_CONDUCT.md) · [Report a security concern](SECURITY.md) · [Architecture](PLAN.md) · [Test evidence](VERIFICATION.md)
 
 App Weft is independent of OpenAI and Anthropic. Licensed under [Apache 2.0](LICENSE).

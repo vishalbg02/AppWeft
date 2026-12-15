@@ -9,3 +9,7 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 3
+    # SDK 2 removes mcp.server.fastmcp. Migrate and verify the transport first.
+    ignore:
+      - dependency-name: mcp
+        update-types: ["version-update:semver-major"]
