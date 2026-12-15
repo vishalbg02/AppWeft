@@ -1,0 +1,155 @@
+"""Client discovery and reversible per-project registration."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from . import files, providers
+
+
+def desktop_config():
+    if sys.platform == "win32":
+        return Path(os.environ["APPDATA"]) / "Claude/claude_desktop_config.json"
+    if sys.platform == "darwin":
+        return (
+            Path.home()
+            / "Library/Application Support/Claude/claude_desktop_config.json"
+        )
+    return (
+        Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+        / "Claude/claude_desktop_config.json"
+    )
+
+
+def doctor(bridge):
+    info = {
+        "project": str(bridge.root),
+        "state": str(bridge.state),
+        "python": sys.version.split()[0],
+    }
+    for name in ("codex", "claude"):
+        try:
+            cmd = providers.command(name)
+            version = subprocess.run(
+                cmd + ["--version"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=True,
+            )
+            auth = (
+                ["auth", "status", "--json"]
+                if name == "claude"
+                else ["login", "status"]
+            )
+            check = subprocess.run(
+                cmd + auth, capture_output=True, timeout=15, check=False
+            )
+            info[name] = {
+                "executable": cmd,
+                "version": version.stdout.strip(),
+                "authenticated": check.returncode == 0,
+            }
+        except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            info[name] = {"error": str(exc)}
+    return info
+
+
+def configure_desktop(path, name, entry, remove):
+    original = path.read_bytes() if path.exists() else b"{}"
+    cfg = json.loads(original.decode("utf-8-sig"))
+    servers = cfg.setdefault("mcpServers", {})
+    if name in servers and servers[name] != entry:
+        raise ValueError(
+            "An existing entry differs. Review it in Claude Desktop settings."
+        )
+    if remove:
+        if name not in servers:
+            return
+        del servers[name]
+    else:
+        if name in servers:
+            return
+        servers[name] = entry
+    if path.exists() and path.read_bytes() != original:
+        raise ValueError("Claude settings changed. Retry.")
+    files.write_atomic(
+        path, json.dumps(cfg, indent=2, ensure_ascii=False).encode(), replace=True
+    )
+
+
+def setup(bridge, action, client):
+    if action == "doctor":
+        return doctor(bridge)
+    name = "appweft-" + bridge.state.name[:8]
+    entry = {
+        "command": sys.executable,
+        "args": ["-I", "-m", "appweft", "--project", str(bridge.root), "mcp"],
+    }
+    if action == "config":
+        return {"mcpServers": {name: entry}}
+    if action == "plugin":
+        dest = bridge.state / "marketplace"
+        plugin = dest / "plugins" / name
+        config = {
+            plugin / "plugin.json": {
+                "name": name,
+                "version": "0.1.0",
+                "description": "Shared local agent inbox for " + bridge.root.name,
+            },
+            plugin / "mcp.json": {"mcpServers": {name: dict(type="stdio", **entry)}},
+            dest / ".agents/plugins/marketplace.json": {
+                "name": name + "-local",
+                "interface": {"displayName": "App Weft · " + bridge.root.name},
+                "plugins": [
+                    {
+                        "name": name,
+                        "source": {"source": "local", "path": "./plugins/" + name},
+                        "policy": {
+                            "installation": "AVAILABLE",
+                            "authentication": "ON_INSTALL",
+                        },
+                        "category": "Productivity",
+                    }
+                ],
+            },
+        }
+        for path, payload in config.items():
+            files.write_atomic(
+                path, json.dumps(payload, indent=2).encode(), replace=True
+            )
+        return {"marketplace": str(dest), "name": name}
+    remove = action == "disconnect"
+    if client == "claude-desktop":
+        configure_desktop(desktop_config(), name, entry, remove)
+    elif client in {"codex", "claude"}:
+        cmd = providers.command(client) + ["mcp"]
+        verb = "remove" if remove else "add"
+        scope = ["--scope", "local"] if client == "claude" else []
+        args = cmd + [verb, *scope, name]
+        if not remove:
+            lookup = subprocess.run(
+                cmd + ["get", name],
+                cwd=bridge.root,
+                capture_output=True,
+                timeout=25,
+                check=False,
+            )
+            if not lookup.returncode:
+                raise ValueError(
+                    f"{name} already exists. Inspect it or disconnect first."
+                )
+            args += ["--", entry["command"], *entry["args"]]
+        subprocess.run(
+            args, cwd=bridge.root, check=True, timeout=30, stdout=subprocess.DEVNULL
+        )
+    else:
+        raise ValueError("Choose claude, codex or claude-desktop")
+    return {
+        "client": client,
+        "name": name,
+        "project": str(bridge.root),
+        "connected": not remove,
+    }

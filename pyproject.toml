@@ -1,0 +1,20 @@
+[project]
+name = "appweft"
+version = "0.1.0"
+description = "A shared local project inbox for Claude, Codex and MCP clients"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "mcp>=1.30,<2", "pydantic>=2.11", "pillow>=11", "pypdf>=6.10", "openpyxl>=3.1",
+  "defusedxml>=0.7", "platformdirs>=4", "filelock>=3.20", "playwright>=1.55"
+]
+
+[project.scripts]
+appweft = "appweft.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.13", "reportlab>=4"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

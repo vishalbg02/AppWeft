@@ -1,0 +1,72 @@
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .bridge import Bridge
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="appweft")
+    parser.add_argument("--project", default=".", help="Shared project folder")
+    parser.add_argument(
+        "action",
+        choices=[
+            "mcp",
+            "worker",
+            "dashboard",
+            "tools",
+            "call",
+            "doctor",
+            "connect",
+            "disconnect",
+            "config",
+            "plugin",
+            "jobs",
+        ],
+    )
+    parser.add_argument("name", nargs="?", help="Tool name or client")
+    parser.add_argument(
+        "params", nargs="?", default="{}", help="JSON, @filename, or - for stdin"
+    )
+    parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--no-open", action="store_true")
+    args = parser.parse_args()
+    try:
+        bridge = Bridge(args.project)
+        if args.action == "worker":
+            return bridge.worker()
+        bridge.reconcile()
+        if args.action == "dashboard":
+            from .dashboard import serve
+
+            return serve(bridge, args.port, args.no_open)
+        if args.action == "mcp":
+            from .api import server
+
+            return server(bridge).run()
+        if args.action in {"connect", "disconnect", "config", "plugin", "doctor"}:
+            from .setup import setup
+
+            result = setup(bridge, args.action, args.name)
+        elif args.action == "jobs":
+            result = bridge.inspect(args.name or "")
+        else:
+            from .api import invoke, operations
+
+            if args.action == "tools":
+                result = {name: op.__doc__ for name, op in operations(bridge).items()}
+            else:
+                value = args.params
+                if value == "-":
+                    value = sys.stdin.read()
+                elif value.startswith("@"):
+                    value = Path(value[1:]).read_text(encoding="utf-8-sig")
+                result = invoke(bridge, args.name, json.loads(value))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    except Exception as exc:  # noqa: BLE001 - CLI error boundary
+        parser.exit(1, f"App Weft: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()

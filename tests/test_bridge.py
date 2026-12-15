@@ -1,0 +1,264 @@
+import asyncio
+import json
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pytest
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from PIL import Image
+
+from appweft import bridge, files, providers
+from appweft.api import invoke
+from appweft.bridge import Bridge, Task
+from appweft.setup import configure_desktop, setup
+
+
+@pytest.fixture
+def project(tmp_path, monkeypatch):
+    root = tmp_path / "Demo folder with spaces ü"
+    root.mkdir()
+    monkeypatch.setenv("APPWEFT_DATA", str(tmp_path / "local"))
+    monkeypatch.setattr(bridge, "launch", lambda root: None)
+    return Bridge(root)
+
+
+def test_conversation(project, monkeypatch):
+    calls = []
+
+    def answer(target, kind, prompt, *args):
+        calls.append((target, prompt))
+        return "BLUE", None
+
+    monkeypatch.setattr(providers, "request", answer)
+    first = project.submit([Task(prompt="Pick a color")])
+    project.worker()
+    second = project.submit(
+        [Task(target="claude", prompt="What did I choose?", output="result.md")],
+        thread=first["thread"],
+    )
+    project.worker()
+    assert "BLUE" in calls[1][1] and calls[1][0] == "claude"
+    assert (project.root / "result.md").read_text() == "BLUE"
+    assert project.inspect(second["id"])["state"] == "done"
+    assert len(invoke(project, "jobs", {"thread": first["thread"]})) == 2
+    with pytest.raises(ValueError):
+        Bridge(project.root.parent).inspect(second["id"])
+
+
+def sample_png():
+    return files.encode(Image.new("RGB", (28, 16), "blue"))
+
+
+def test_ten_images(project, monkeypatch):
+    calls = []
+
+    def generate(target, kind, prompt, images, cancel):
+        calls.append((prompt, images))
+        return "caption", sample_png()
+
+    monkeypatch.setattr(providers, "request", generate)
+    project.presets("blue", {"ratio": "7:4", "folder": "site", "style": "cobalt"})
+    tasks = [Task(kind="image", prompt=str(i), output=f"{i}.webp") for i in range(10)]
+    job = project.submit(tasks, sample=True, preset="blue", key="batch")
+    project.worker()
+    assert project.inspect(job["id"])["state"] == "paused"
+    first = project.root / "site/0.webp"
+    stamp = first.stat().st_mtime_ns
+    reopened = Bridge(project.root)
+    reopened.control(job["id"], "resume")
+    reopened.worker()
+    assert first.stat().st_mtime_ns == stamp
+    assert len(calls) == 10 and "cobalt" in calls[0][0] and len(calls[1][1]) == 1
+    assert (
+        reopened.submit(tasks, sample=True, preset="blue", key="batch")["state"]
+        == "done"
+    )
+    items = reopened.inspect(job["id"])["items"]
+    assert all((item["width"], item["height"]) == (28, 16) for item in items)
+    assert len(list((project.root / "site").glob("*.webp"))) == 10
+    assert invoke(project, "preview", {"job": job["id"]})["png"].startswith("iVBOR")
+    first.unlink()
+    invoke(project, "export", {"job": job["id"], "output": "site/0.webp"})
+    assert files.digest(first.read_bytes()) == items[0]["sha256"]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "../x",
+        "/abs",
+        "C:/x",
+        "a\\..\\b",
+        "//server/name",
+        "con.txt",
+        "a:stream",
+        "x/./b",
+        ".env",
+        "x/.git/config",
+        "folder/",
+        "trailing. ",
+        "credentials.json",
+    ],
+)
+def test_paths(project, path):
+    with pytest.raises(ValueError):
+        files.project_file(project.root, path)
+
+
+def test_symlink(project):
+    try:
+        (project.root / "link").symlink_to(project.state, target_is_directory=True)
+    except OSError:
+        pytest.skip("Creating a symlink requires Windows developer mode or privilege")
+    with pytest.raises(ValueError):
+        files.project_file(project.root, "link/out.txt")
+
+
+def test_inbox(project):
+    job = project.submit(
+        [Task(prompt="Ready?", target="chatgpt", kind="inbox", output="note.txt")]
+    )
+    project.worker()
+    assert project.inspect(job["id"])["state"] == "waiting"
+    project.control(job["id"], "reply", "Yes")
+    project.worker()
+    assert (project.root / "note.txt").read_text() == "Yes"
+    with pytest.raises(ValueError):
+        project.control(job["id"], "reply", "Again")
+
+
+def test_concurrent_idempotency(project, monkeypatch):
+    calls = []
+
+    def answer(*args):
+        calls.append(1)
+        time.sleep(0.05)
+        return "one", None
+
+    monkeypatch.setattr(providers, "request", answer)
+    with ThreadPoolExecutor(4) as pool:
+        jobs = list(
+            pool.map(
+                lambda _: Bridge(project.root).submit([Task(prompt="once")], key="key"),
+                range(8),
+            )
+        )
+        list(pool.map(lambda _: Bridge(project.root).worker(), range(4)))
+    assert len({j["id"] for j in jobs}) == len(calls) == 1
+    with pytest.raises(ValueError):
+        project.submit([Task(prompt="two")], key="key")
+
+
+def test_changed_input(project):
+    path = project.root / "brief.txt"
+    path.write_text("old")
+    job = project.submit([Task(prompt="read", attachments=["brief.txt"])])
+    path.write_text("new")
+    project.worker()
+    assert "changed" in project.inspect(job["id"])["error"]
+
+
+def test_existing_output_and_recovery(project, monkeypatch):
+    calls = []
+
+    def answer(*args):
+        calls.append(1)
+        return "new", None
+
+    monkeypatch.setattr(providers, "request", answer)
+    path = project.root / "answer.txt"
+    job = project.submit([Task(prompt="answer", output=path.name)])
+    path.write_text("old")
+    project.worker()
+    assert project.inspect(job["id"])["state"] == "failed"
+    assert path.read_text() == "old"
+    path.unlink()
+    project.control(job["id"], "resume")
+    project.start()
+    Bridge(project.root).reconcile()
+    assert project.inspect(job["id"])["state"] == "interrupted"
+    project.control(job["id"], "resume")
+    project.worker()
+    assert path.read_text() == "new" and len(calls) == 1
+
+
+def test_cancel_live_process(project, monkeypatch):
+    started = threading.Event()
+
+    def run(target, kind, prompt, images, cancel):
+        started.set()
+        return providers.run(
+            [sys.executable, "-c", "import time; time.sleep(12)"],
+            project.root,
+            "",
+            cancel,
+        )
+
+    monkeypatch.setattr(providers, "request", run)
+    job = project.submit([Task(prompt="stop")])
+    thread = threading.Thread(target=project.worker)
+    thread.start()
+    assert started.wait(4)
+    time.sleep(0.15)
+    project.control(job["id"], "cancel")
+    thread.join(5)
+    assert not thread.is_alive()
+    assert project.inspect(job["id"])["state"] == "cancelled"
+
+
+def test_bad_image(project, monkeypatch):
+    monkeypatch.setattr(providers, "request", lambda *_: ("ok", b"this is not a PNG"))
+    job = project.submit([Task(prompt="icon", kind="image", output="x.png")])
+    project.worker()
+    assert project.inspect(job["id"])["state"] == "failed"
+    assert not (project.root / "x.png").exists()
+
+
+def test_desktop(project):
+    path = project.root / "config.json"
+    path.write_text('{"mcpServers":{"other":{}},"mode":"work"}')
+    name, entry = next(iter(setup(project, "config", None)["mcpServers"].items()))
+    configure_desktop(path, name, entry, False)
+    assert json.loads(path.read_text(encoding="utf8"))["mcpServers"][name] == entry
+    configure_desktop(path, name, entry, True)
+    assert json.loads(path.read_text()) == {"mcpServers": {"other": {}}, "mode": "work"}
+    marketplace = setup(project, "plugin", None)
+    assert (Path(marketplace["marketplace"]) / "plugins" / name / "mcp.json").exists()
+
+
+def test_mcp_round_trip(project):
+    async def connect():
+        entry = next(iter(setup(project, "config", None)["mcpServers"].values()))
+        params = StdioServerParameters(
+            **entry, env={"APPWEFT_DATA": str(project.state.parent)}
+        )
+        async with (
+            stdio_client(params) as (reader, writer),
+            ClientSession(reader, writer) as session,
+        ):
+            await session.initialize()
+            tools = await session.list_tools()
+            assert {"submit", "status", "control", "jobs", "preview", "review"} <= {
+                t.name for t in tools.tools
+            }
+
+            async def call(name, **kw):
+                reply = await session.call_tool(name, kw)
+                assert not reply.isError, reply.content
+                return reply.structuredContent
+
+            submitted = await call(
+                "submit",
+                tasks=[{"prompt": "Hello", "kind": "inbox", "target": "claude"}],
+            )
+            job = submitted["id"]
+            assert (await call("status", job=job, wait=10))["state"] == "waiting"
+            await call("control", job=job, action="reply", answer="received")
+            assert (await call("status", job=job, wait=10))["state"] == "done"
+            assert project.inspect(job)["items"][0]["answer"] == "received"
+
+    asyncio.run(connect())
