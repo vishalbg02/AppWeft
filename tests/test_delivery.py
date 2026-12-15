@@ -95,3 +95,44 @@ def test_report_delivery(tmp_path, monkeypatch, source):
     project.worker()
     assert project.inspect(job["id"])["state"] == "done"
     assert json.loads((tmp_path / "report.json").read_text()) == {"result": source}
+
+
+def test_document_handoff(tmp_path, monkeypatch):
+    from openpyxl import Workbook
+    from reportlab.pdfgen.canvas import Canvas
+
+    monkeypatch.setenv("APPWEFT_DATA", str(tmp_path / "state"))
+    monkeypatch.setattr(bridge, "launch", lambda root: None)
+    pdf = Canvas(str(tmp_path / "summary.pdf"))
+    pdf.drawString(72, 720, "JUNIPER sample size 13")
+    pdf.save()
+    book = Workbook()
+    book.active.title = "Second sample"
+    book.active.append([7])
+    book.save(tmp_path / "data.xlsx")
+    book.close()
+    project = Bridge(tmp_path)
+    job = project.submit(
+        [Task(prompt="Combine samples", attachments=["summary.pdf", "data.xlsx"])]
+    )
+    prompt, images = project.prepare(job, job["items"][0])
+    assert not images
+    assert "JUNIPER sample size 13" in prompt
+    assert "Second sample" in prompt and "[7]" in prompt
+
+
+def test_generated_plugin(tmp_path, monkeypatch):
+    from appweft.setup import setup
+
+    monkeypatch.setenv("APPWEFT_DATA", str(tmp_path / "state"))
+    project = Bridge(tmp_path)
+    result = setup(project, "plugin", None)
+    name = result["name"]
+    root = Path(result["marketplace"]) / "plugins" / name
+    entry = setup(project, "config", None)["mcpServers"][name]
+    for file in [".mcp.json", "mcp.json"]:
+        config = json.loads((root / file).read_bytes())["mcpServers"][name]
+        assert config["command"] == entry["command"]
+        assert config["args"] == entry["args"]
+    assert (root / "assets/logo.png").stat().st_size > 100
+    assert (root / "skills/appweft/SKILL.md").is_file()

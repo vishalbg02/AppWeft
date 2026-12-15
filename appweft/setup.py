@@ -93,13 +93,47 @@ def setup(bridge, action, client):
     if action == "plugin":
         dest = bridge.state / "marketplace"
         plugin = dest / "plugins" / name
+        description = "Shared local agent inbox for " + bridge.root.name
+        manifest = {"name": name, "version": "0.1.0", "description": description}
+        files.write_atomic(
+            plugin / "assets/logo.png",
+            (Path(__file__).parent / "static/logo.png").read_bytes(),
+            replace=True,
+        )
+        instructions = """---
+name: appweft
+description: Send an explicit project handoff to Claude Code or Codex and retrieve the result through App Weft.
+---
+Use the App Weft MCP tools for the connected folder. Call jobs to find prior work.
+Submit only the requested task and selected relative attachments. Use the existing
+thread ID for follow-ups. Poll status with wait up to 25 seconds until work pauses,
+needs input or finishes. Report the actual answer and output paths. Use preview
+for completed images. Use control with reply for an explicitly requested inbox response.
+Do not relay a reply to another agent without a user request.
+"""
+        files.write_atomic(
+            plugin / "skills/appweft/SKILL.md", instructions.encode(), replace=True
+        )
         config = {
             plugin / "plugin.json": {
-                "name": name,
-                "version": "0.1.0",
-                "description": "Shared local agent inbox for " + bridge.root.name,
+                "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+                **manifest,
             },
-            plugin / "mcp.json": {"mcpServers": {name: dict(type="stdio", **entry)}},
+            plugin / ".codex-plugin/plugin.json": {
+                **manifest,
+                "skills": "./skills/",
+                "mcpServers": "./.mcp.json",
+                "interface": {
+                    "displayName": "App Weft",
+                    "shortDescription": description,
+                    "logo": "./assets/logo.png",
+                },
+            },
+            plugin / ".mcp.json": {"mcpServers": {name: entry}},
+            plugin / "mcp.json": {
+                "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+                "mcpServers": {name: dict(type="stdio", **entry)},
+            },
             dest / ".agents/plugins/marketplace.json": {
                 "name": name + "-local",
                 "interface": {"displayName": "App Weft · " + bridge.root.name},
