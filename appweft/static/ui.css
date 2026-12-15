@@ -3,7 +3,9 @@
 }
 :root {
   --ink: #162947;
-  --blue: #274ccc;
+  --blue: #233fe8;
+  --surface: #fff;
+  --hover: #e5ecfa;
   --line: #dae2ec;
   --muted: #516584;
   --mist: #f2f6fc;
@@ -24,7 +26,7 @@ input {
   font: inherit;
   color: inherit;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   border-radius: 9px;
   padding: 9px 13px;
 }
@@ -68,7 +70,7 @@ strong {
 }
 header {
   padding: 17px 4vw;
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 strong {
@@ -78,13 +80,9 @@ strong {
 }
 i {
   display: block;
-  width: 29px;
-  height: 29px;
-  border-radius: 8px;
-  transform: rotate(-9deg);
-  background:
-    repeating-linear-gradient(90deg, #1d3daa 0 5px, transparent 5px 9px),
-    repeating-linear-gradient(#31bcad 0 5px, transparent 5px 9px);
+  width: 41px;
+  height: 41px;
+  background: url(/logo.png) center/contain no-repeat;
 }
 #project {
   margin: 0 auto 0 10px;
@@ -132,7 +130,7 @@ h1 {
   border-radius: 12px;
 }
 .job.selected {
-  background: white;
+  background: var(--surface);
   border-color: #c6d6f5;
   box-shadow:
     0 2px 7px #2834570a,
@@ -146,7 +144,7 @@ h1 {
   margin-bottom: 9px;
 }
 .job:hover {
-  background: #e5ecfa;
+  background: var(--hover);
 }
 small,
 code {
@@ -161,7 +159,7 @@ code {
 }
 section {
   min-width: 0;
-  background: white;
+  background: var(--surface);
   padding: 36px clamp(22px, 5vw, 90px);
   border-left: 1px solid var(--line);
 }
@@ -182,7 +180,7 @@ pre {
   font-size: 12px;
   font-weight: 600;
   background: #e9efff;
-  color: var(--blue);
+  color: #233fe8;
   padding: 3px 9px;
   border-radius: 16px;
   text-transform: capitalize;
@@ -259,11 +257,12 @@ article button {
   color: var(--muted);
 }
 .empty i {
-  width: 51px;
-  height: 51px;
-  margin-bottom: 25px;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 18px;
 }
 dialog {
+  background: var(--surface);
   width: min(585px, 94vw);
   border: none;
   border-radius: 18px;
@@ -311,23 +310,131 @@ textarea {
 #result:empty {
   display: none;
 }
+#search {
+  width: 100%;
+  margin-top: 18px;
+  font-size: 14px;
+}
+#theme {
+  font-size: 19px;
+  padding: 5px 12px;
+}
+.empty button,
+details button {
+  margin: 0 8px 10px 0;
+}
+details {
+  margin: 0 0 22px;
+  color: var(--muted);
+}
+summary {
+  cursor: pointer;
+  margin: 10px 0;
+}
+canvas {
+  display: block;
+  max-width: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  margin: 10px 0;
+}
+.strip {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 28px;
+}
+.strip button {
+  flex: 1;
+  border: 0;
+  padding: 0;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.strip .done {
+  background: #0cb89e;
+}
+.strip .running {
+  background: var(--blue);
+}
+.strip button:hover {
+  outline: 2px solid var(--blue);
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  overflow-wrap: anywhere;
+  margin-top: 15px;
+}
+.gallery img {
+  max-width: 100%;
+  max-height: 320px;
+  display: block;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #151e32;
+  --ink: #ecf3ff;
+  --line: #31425f;
+  --mist: #101729;
+  --muted: #a5bad7;
+  --blue: #91adff;
+  --hover: #263656;
+}
+[data-theme="dark"] .primary {
+  background: #354ddd;
+  border-color: #354ddd;
+}
+[data-theme="dark"] #notice {
+  color: #152238;
+}
+[data-theme="dark"] .error,
+[data-theme="dark"] #result {
+  color: #ffbaa6;
+}
+@media (min-width: 741px) {
+  aside {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition:
+      color 0.14s,
+      background-color 0.14s,
+      border-color 0.14s;
+  }
+}
 @media (max-width: 740px) {
   main {
     display: block;
   }
   header {
+    flex-wrap: wrap;
     padding: 12px;
     gap: 6px;
   }
   strong {
     font-size: 18px;
+    margin-right: auto;
+    gap: 6px;
+  }
+  strong i {
+    width: 32px;
+    height: 32px;
   }
   button,
   select {
     padding: 8px 10px;
   }
   #project {
-    margin-left: auto;
+    order: 1;
+    width: 100%;
+    margin: 0;
     padding: 0;
     border: none;
     font-size: 12px;
@@ -336,7 +443,7 @@ textarea {
     padding: 14px;
   }
   #queue {
-    max-height: 190px;
+    max-height: 166px;
     overflow: auto;
     padding-top: 6px;
   }

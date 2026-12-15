@@ -36,6 +36,7 @@ async function api(tool, params = {}) {
     },
     body: JSON.stringify({ tool, params }),
   });
+  if (res.ok && tool === "download") return res.blob();
   const data = await res.json();
   if (!res.ok) throw Error(data.error);
   return data;
@@ -156,7 +157,12 @@ function regionPicker(src) {
   );
   return () => region;
 }
-async function compose(thread = "", source = "", src = "") {
+async function compose(
+  thread = "",
+  source = "",
+  src = "",
+  initialKind = "text",
+) {
   const profiles = await api("presets");
   const key = crypto.randomUUID();
   form(thread ? "Continue thread" : "New job", "Queue job", async (data) => {
@@ -190,12 +196,13 @@ async function compose(thread = "", source = "", src = "") {
     });
     selected = created.id;
     $("filter").value = "";
+    $("search").value = "";
   });
   const kind = field(
     "Task",
     "kind",
     ["text", "image", "research", "inbox"],
-    source ? "image" : "text",
+    source ? "image" : initialKind,
   );
   const target = field(
     "Send to",
@@ -244,6 +251,30 @@ async function compose(thread = "", source = "", src = "") {
   };
   kind.onchange();
 }
+function savePreset() {
+  form(
+    "Save a preset",
+    "Save preset",
+    async ({ name, style, folder, ratio }) => {
+      await api("presets", { name, value: { style, folder, ratio } });
+      notify("Preset saved");
+    },
+  );
+  field("Name", "name", null, "", true);
+  field("Brand and style instructions", "style", "long");
+  field("Aspect ratio", "ratio").placeholder = "16:9";
+  field("Output folder", "folder").placeholder = "public/images";
+}
+function plan() {
+  form("Plan images from a screenshot", "Create plan", async (data) => {
+    const job = await api("asset_plan", data);
+    selected = job.id;
+    $("search").value = $("filter").value = "";
+  });
+  field("Project screenshot", "screenshot", null, "", true).placeholder =
+    "screenshots/home.png";
+  field("Send to", "target", ["codex", "claude"], "codex");
+}
 function tools() {
   form("Project tools", "Run", async (data) => {
     const result = await api(data.tool, JSON.parse(data.params));
@@ -280,6 +311,13 @@ function tools() {
     control: { job: selected, action: "pause" },
     attachment: { job: selected, name: "brief.pdf" },
   };
+  const shortcuts = el("div", "", "actions");
+  shortcuts.append(
+    button("New preset", savePreset),
+    button("Plan from screenshot", plan),
+    button("Compare on page", compare),
+  );
+  $("fields").append(shortcuts);
   const choice = field("Operation", "tool", Object.keys(examples), "presets");
   const params = field("Arguments · JSON", "params", "long", "", true);
   params.rows = 9;
@@ -303,9 +341,50 @@ function empty(title, text) {
     el("i"),
     el("h1", title),
     el("p", text),
-    button("Create a job", () => compose(), "primary"),
+    button("Ask an agent", () => compose(), "primary"),
+    button("Image batch", () => compose("", "", "", "image")),
+    button("Research", () => compose("", "", "", "research")),
+    button("New preset", savePreset),
   );
   $("detail").replaceChildren(empty);
+}
+async function download(job, index, name) {
+  const url = URL.createObjectURL(await api("download", { job, index }));
+  const link = el("a");
+  link.download = name.split("/").pop();
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function compare(source = "") {
+  form("Compare on a local page", "Capture previews", async (data) => {
+    const result = await api("review", {
+      ...data,
+      candidates: lines(data.candidates),
+    });
+    const gallery = $("comparisons");
+    gallery.replaceChildren();
+    for (const shot of result.previews) {
+      const image = el("img");
+      image.src = "data:image/png;base64," + shot.png;
+      image.alt = shot.output;
+      const tile = el("div");
+      tile.append(
+        el("b", shot.candidate || "Original"),
+        el("p", shot.width + "px"),
+        image,
+        el("small", shot.output),
+      );
+      gallery.append(tile);
+    }
+    return "Saved " + result.previews.length + " previews.";
+  });
+  field("Local URL", "url", null, "http://localhost:3000", true);
+  field("Image selector", "selector", null, "img", true);
+  field("Candidate project paths · one per line", "candidates", "long", source);
+  const gallery = el("div", "", "gallery");
+  gallery.id = "comparisons";
+  $("fields").append(gallery);
 }
 function drawJob(job) {
   const pane = $("detail");
@@ -314,7 +393,8 @@ function drawJob(job) {
     el(
       "h1",
       job.items.length > 1
-        ? job.items.length + " tasks"
+        ? job.items.length +
+            (job.items.every((i) => i.kind === "image") ? " images" : " tasks")
         : job.items[0].prompt.slice(0, 90),
     ),
   );
@@ -364,6 +444,48 @@ function drawJob(job) {
     }),
   );
   pane.append(actions);
+  const related = recent.filter(
+    (j) => j.thread === job.thread && j.id !== job.id,
+  );
+  if (related.length) {
+    const history = el("details");
+    history.append(
+      el(
+        "summary",
+        related.length +
+          " related job" +
+          (related.length === 1 ? "" : "s") +
+          " in this thread",
+      ),
+    );
+    related.forEach((j) =>
+      history.append(
+        button(j.title, () => {
+          selected = j.id;
+          $("search").value = $("filter").value = "";
+          return refresh();
+        }),
+      ),
+    );
+    pane.append(history);
+  }
+  if (job.items.length > 1) {
+    const strip = el("div", "", "strip");
+    job.items.forEach((item, i) => {
+      const part = button(
+        "",
+        () =>
+          document
+            .getElementById("item-" + i)
+            ?.scrollIntoView({ block: "center" }),
+        item.state,
+      );
+      part.title = (item.output || item.prompt) + " · " + item.state;
+      part.setAttribute("aria-label", part.title);
+      strip.append(part);
+    });
+    pane.append(strip);
+  }
   if (job.error) pane.append(el("pre", job.error, "error"));
   job.items.forEach((item, index) => {
     const article = el("article", "", item.target);
@@ -399,26 +521,40 @@ function drawJob(job) {
         ),
       );
     }
+    article.id = "item-" + index;
     if (item.output) article.append(el("p", item.output));
+    if (item.state === "done" && item.output)
+      article.append(
+        button("Download", () => download(job.id, index, item.output)),
+      );
+    if (item.state === "done" && item.width)
+      article.append(button("Compare on page", () => compare(item.output)));
     pane.append(article);
   });
 }
+let recent = [];
 async function refresh() {
   const n = ++generation;
   const rows = await api("jobs", { limit: 150 });
   if (n !== generation) return;
   const filter = $("filter").value;
+  recent = rows;
+  const query = $("search").value.trim().toLowerCase();
   const visible = rows.filter(
     (j) =>
-      !filter ||
-      {
-        Active: ["running", "queued", "pausing", "cancelling"],
-        Waiting: ["paused", "failed", "waiting", "interrupted"],
-        Finished: ["done", "cancelled"],
-      }[filter].includes(j.state),
+      [j.title, j.thread, j.id, ...j.targets]
+        .join(" ")
+        .toLowerCase()
+        .includes(query) &&
+      (!filter ||
+        {
+          Active: ["running", "queued", "pausing", "cancelling"],
+          Waiting: ["paused", "failed", "waiting", "interrupted"],
+          Finished: ["done", "cancelled"],
+        }[filter].includes(j.state)),
   );
   if (!visible.some((j) => j.id === selected)) selected = visible[0]?.id || "";
-  const stamp = JSON.stringify([selected, filter, rows]);
+  const stamp = JSON.stringify([selected, filter, query, rows]);
   if (stamp === revision) return;
   const job = selected ? await api("status", { job: selected }) : null;
   if (n !== generation) return;
@@ -458,6 +594,15 @@ async function refresh() {
     );
 }
 $("filter").onchange = () => refresh().catch(notify);
+$("search").oninput = () => refresh().catch(notify);
+document.documentElement.dataset.theme =
+  localStorage.getItem("theme") || "light";
+$("theme").onclick = () => {
+  const next =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("theme", next);
+};
 api("workspace")
   .then((project) => {
     $("project").textContent = project.name;

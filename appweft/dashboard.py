@@ -1,12 +1,14 @@
 """Serve an authenticated dashboard on this machine only."""
 
+import base64
 import json
 import secrets
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from .api import invoke
+from . import files
+from .api import invoke, thumbnail
 
 
 def dashboard(bridge, port):
@@ -38,6 +40,7 @@ def dashboard(bridge, port):
                 "/": ("index.html", "text/html"),
                 "/ui.js": ("ui.js", "text/javascript"),
                 "/ui.css": ("ui.css", "text/css"),
+                "/logo.png": ("logo.png", "image/png"),
             }
             if not self.valid_host() or self.path not in pages:
                 return self.send(404, b"{}")
@@ -62,10 +65,24 @@ def dashboard(bridge, port):
                 if not 0 < size < 2_000_000:
                     raise ValueError("Invalid request size")
                 req = json.loads(self.rfile.read(size))
+                if req["tool"] == "download":
+                    params = req["params"]
+                    item = bridge.inspect(params["job"])["items"][params["index"]]
+                    if item["state"] != "done" or not item["output"]:
+                        raise ValueError("Choose a completed file")
+                    return self.send(
+                        200, bridge.artifact(item), "application/octet-stream"
+                    )
                 if req["tool"] == "workspace":
                     result = {"name": bridge.root.name, "path": str(bridge.root)}
                 else:
                     result = invoke(bridge, req["tool"], req.get("params", {}))
+                    if req["tool"] == "review":
+                        for shot in result["previews"]:
+                            path = files.project_file(bridge.root, shot["output"])
+                            shot["png"] = base64.b64encode(
+                                thumbnail(files.read(path))
+                            ).decode()
                 self.send(200, json.dumps(result).encode())
             except Exception as exc:  # noqa: BLE001 - return API and validation failures as JSON
                 self.send(400, json.dumps({"error": str(exc)[:1200]}).encode())

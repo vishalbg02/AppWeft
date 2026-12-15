@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/png" href="/logo.png" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>App Weft · Project inbox</title>
@@ -9,7 +10,15 @@
   <body>
     <header>
       <strong><i aria-hidden="true"></i>App Weft</strong
-      ><span id="project"></span> <button id="options">Tools</button
+      ><span id="project"></span
+      ><button
+        id="theme"
+        aria-label="Switch color theme"
+        title="Switch color theme"
+      >
+        ◐
+      </button>
+      <button id="options">Tools</button
       ><button id="compose" class="primary">＋ New job</button>
     </header>
     <main>
@@ -23,6 +32,12 @@
             <option>Finished</option>
           </select>
         </div>
+        <input
+          id="search"
+          type="search"
+          placeholder="Search jobs or thread ID"
+          aria-label="Search jobs"
+        />
         <div id="queue"></div>
       </aside>
       <section><div id="detail"></div></section>
