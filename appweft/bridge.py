@@ -156,10 +156,10 @@ class Bridge:
         items = []
         paths = set()
         for task in tasks:
-            if task.target == "chatgpt" and task.kind != "inbox":
-                raise ValueError("Use inbox for a ChatGPT participant")
-            if task.kind in {"image", "research"} and task.target != "codex":
-                raise ValueError("Use Codex for image generation and web research")
+            if task.kind in {"image", "research"} and task.target == "claude":
+                raise ValueError(
+                    "Choose ChatGPT Desktop or Codex for images and web research"
+                )
             if task.kind == "image" and not task.output:
                 raise ValueError("Provide an image output filename")
             if task.region is not None:
@@ -422,9 +422,33 @@ class Bridge:
         def cancelled():
             return self.inspect(job_id)["state"] == "cancelling"
 
-        answer, data = providers.request(
-            item["target"], item["kind"], prompt, images, cancelled
-        )
+        if item["target"] == "chatgpt":
+            from . import desktop
+
+            previous = next(
+                (
+                    turn["desktop_thread"]
+                    for prior in self.inspect(thread=job["thread"], limit=200)
+                    for turn in reversed(prior["items"])
+                    if turn["state"] == "done" and turn.get("desktop_thread")
+                ),
+                None,
+            )
+            answer, data, thread = desktop.request(
+                self.state / "App Weft",
+                previous,
+                item["kind"],
+                prompt,
+                images,
+                cancelled,
+            )
+            item["desktop_thread"] = thread
+            item["desktop_url"] = "codex://threads/" + thread
+            item["transport"] = "codex-app-server"
+        else:
+            answer, data = providers.request(
+                item["target"], item["kind"], prompt, images, cancelled
+            )
         self.stage(job, item, answer, data)
         with self.transaction() as db:
             job["state"] = self.load(db, job_id)["state"]

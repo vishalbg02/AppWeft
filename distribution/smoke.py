@@ -37,7 +37,8 @@ async def check(base):
         ClientSession(reader, writer) as session,
     ):
         await session.initialize()
-        assert len((await session.list_tools()).tools) == 10
+        tools = {tool.name for tool in (await session.list_tools()).tools}
+        assert {"ask_claude", "ask_chatgpt", "submit", "control", "status"} <= tools
 
         async def call(tool, **kw):
             result = await session.call_tool(tool, kw)

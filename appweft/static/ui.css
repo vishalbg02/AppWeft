@@ -247,6 +247,13 @@ article img {
 article button {
   margin: 8px 6px 0 0;
 }
+article a {
+  display: block;
+  font-size: 14px;
+  color: var(--blue);
+  text-underline-offset: 3px;
+  margin: 12px 0;
+}
 .empty {
   padding: 11vh 0 28px;
   max-width: 480px;

@@ -8,6 +8,7 @@ import signal
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from .files import read
@@ -53,7 +54,8 @@ def command(name):
     )
 
 
-def run(args, folder, prompt, cancelled, timeout=600):
+@contextmanager
+def process(args, folder, *, interactive=False):
     options = (
         {"creationflags": subprocess.CREATE_NO_WINDOW}
         if os.name == "nt"
@@ -62,30 +64,20 @@ def run(args, folder, prompt, cancelled, timeout=600):
     env = os.environ.copy()
     for key in ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_INTERNAL_ORIGINATOR_OVERRIDE"):
         env.pop(key, None)
+    if interactive:
+        for key in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"):
+            env.pop(key, None)
     with subprocess.Popen(
         args,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stderr=subprocess.DEVNULL if interactive else subprocess.PIPE,
         cwd=folder,
         env=env,
         **options,
     ) as child:
-        deadline = time.monotonic() + timeout
-        payload = prompt.encode()
         try:
-            while True:
-                if cancelled():
-                    raise InterruptedError("Cancelled")
-                if time.monotonic() >= deadline:
-                    raise TimeoutError(
-                        "Provider timed out. Check usage and retry explicitly."
-                    )
-                try:
-                    out, err = child.communicate(payload, timeout=0.5)
-                    break
-                except subprocess.TimeoutExpired:
-                    payload = None
+            yield child
         finally:
             if child.poll() is None:
                 if os.name == "nt":
@@ -102,6 +94,24 @@ def run(args, folder, prompt, cancelled, timeout=600):
                 if child.poll() is None:
                     child.kill()
                 child.wait()
+
+
+def run(args, folder, prompt, cancelled, timeout=600):
+    with process(args, folder) as child:
+        deadline = time.monotonic() + timeout
+        payload = prompt.encode()
+        while True:
+            if cancelled():
+                raise InterruptedError("Cancelled")
+            if time.monotonic() >= deadline:
+                raise TimeoutError(
+                    "Provider timed out. Check usage and retry explicitly."
+                )
+            try:
+                out, err = child.communicate(payload, timeout=0.5)
+                break
+            except subprocess.TimeoutExpired:
+                payload = None
     events = []
     for line in out.splitlines():
         try:

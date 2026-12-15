@@ -162,6 +162,7 @@ async function compose(
   source = "",
   src = "",
   initialKind = "text",
+  initialTarget = "chatgpt",
 ) {
   const profiles = await api("presets");
   const key = crypto.randomUUID();
@@ -207,9 +208,23 @@ async function compose(
   const target = field(
     "Send to",
     "target",
-    ["codex", "claude", "chatgpt"],
-    "codex",
+    ["chatgpt", "claude", "codex"],
+    initialTarget,
   );
+  target.options[0].text = "ChatGPT Desktop · local Codex thread";
+  target.options[1].text = "Claude Code";
+  target.options[2].text = "Codex CLI · temporary";
+  kind.options[3].text = "Manual inbox";
+  const hint = el("small");
+  $("fields").append(hint);
+  target.onchange = () => {
+    hint.textContent =
+      kind.value === "inbox"
+        ? "This task waits for a person to reply."
+        : target.value === "chatgpt"
+          ? "Uses ChatGPT sign-in. The local thread stays in desktop history."
+          : "Runs automatically with the selected client.";
+  };
   const prompt = field("Request", "prompt", "long", "", true);
   const files = field(
     "Project files · one path per line",
@@ -230,16 +245,13 @@ async function compose(
   );
   kind.onchange = () => {
     const image = kind.value === "image";
-    target.disabled = false;
-    target.options[2].disabled = kind.value !== "inbox";
     if (kind.value === "research" || image) {
-      target.value = "codex";
+      if (target.value === "claude") target.value = "chatgpt";
       target.options[1].disabled = true;
     } else {
       target.options[1].disabled = false;
-      if (kind.value !== "inbox" && target.value === "chatgpt")
-        target.value = "claude";
     }
+    target.onchange();
     prompt.parentNode.firstChild.nodeValue = image
       ? "Images · filename | prompt per line"
       : "Request";
@@ -273,7 +285,7 @@ function plan() {
   });
   field("Project screenshot", "screenshot", null, "", true).placeholder =
     "screenshots/home.png";
-  field("Send to", "target", ["codex", "claude"], "codex");
+  field("Send to", "target", ["chatgpt", "codex", "claude"], "chatgpt");
 }
 function tools() {
   form("Project tools", "Run", async (data) => {
@@ -507,6 +519,22 @@ function drawJob(job) {
     if (item.attachments.length)
       article.append(el("small", item.attachments.join(" · ")));
     if (item.answer) article.append(el("pre", item.answer));
+    if (
+      item.desktop_thread &&
+      /^[a-zA-Z0-9_-]{8,100}$/.test(item.desktop_thread)
+    ) {
+      const open = el("a", "Open desktop thread ↗");
+      open.href = "codex://threads/" + item.desktop_thread;
+      article.append(open);
+    }
+    if (item.state === "done" && item.kind !== "inbox") {
+      const other = item.target === "claude" ? "chatgpt" : "claude";
+      article.append(
+        button(other === "claude" ? "Ask Claude" : "Ask ChatGPT Desktop", () =>
+          compose(job.thread, "", "", "text", other),
+        ),
+      );
+    }
     if (item.state === "done" && item.width) {
       const img = el("img");
       img.alt = item.output;
