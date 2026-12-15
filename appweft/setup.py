@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from . import files, providers
+from .bridge import executable
 
 
 def desktop_config():
@@ -84,9 +85,10 @@ def setup(bridge, action, client):
     if action == "doctor":
         return doctor(bridge)
     name = "appweft-" + bridge.state.name[:8]
+    command, *args = executable()
     entry = {
-        "command": sys.executable,
-        "args": ["-I", "-m", "appweft", "--project", str(bridge.root), "mcp"],
+        "command": command,
+        "args": [*args, "--project", str(bridge.root), "mcp"],
     }
     if action == "config":
         return {"mcpServers": {name: entry}}

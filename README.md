@@ -8,9 +8,11 @@ A local MCP server for handing work between Claude Code and Codex. Start a revie
 
 ## Install
 
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and the provider clients you want to use. Sign in to [Claude Code](https://code.claude.com/docs/en/quickstart) or [Codex](https://developers.openai.com/codex/cli/) through the provider. App Weft has no separate login. Requests can consume plan limits or incur provider charges.
-2. Extract the release ZIP into a permanent writable folder. On macOS run `sh "App Weft.command"` from the extracted App Weft directory. On Windows open `App Weft.cmd`. First launch needs internet for Python 3.12 and locked dependencies. The scripts install a private runtime in the extracted folder. Use `--check` to test installation without connecting anything.
-3. Enter the path of an existing trusted project. Choose clients. Restart the selected clients when convenient to reload MCP. The terminal prints the installed command path. Keep the dashboard terminal open while using the web interface.
+1. Install the provider clients you want to use. Sign in to [Claude Code](https://code.claude.com/docs/en/quickstart) or [Codex](https://developers.openai.com/codex/cli/) through the provider. App Weft has no separate login. Requests can consume plan limits or incur provider charges.
+2. Choose the standalone ZIP matching your system. Extract it into a permanent writable folder. Keep the entire folder together. Run `./appweft` on macOS or open `appweft.exe` on Windows. The standalone builds include Python and dependencies. Use these only in a trusted test environment that permits unsigned development software.
+3. Enter the path of an existing trusted project. Choose clients. Restart the selected clients when convenient to reload MCP. Keep the dashboard terminal open while using the web interface.
+
+The smaller cross-platform launcher ZIP requires [uv](https://docs.astral.sh/uv/getting-started/installation/) and internet for Python 3.12 and locked dependencies. Run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. These scripts install a private runtime in the extracted directory. Use `--check` to verify the installation without connecting clients.
 
 For command-line installation from the checkout, run `uv tool install --python 3.12 .`. Use `uv tool update-shell` if uv's tools directory is outside PATH. From the project you want to connect, run only the registrations you need.
 
@@ -93,4 +95,4 @@ uv run --locked pytest -q
 uv run --locked python distribution/build.py
 ```
 
-Build outputs are the wheel, launcher ZIP and SHA256SUMS in dist. GitHub Actions tests the unpacked launcher on each target OS. Full provider tests require a signed-in machine and are kept separate from CI.
+Build outputs are the wheel, launcher ZIP and SHA256SUMS in dist. For a standalone build on macOS or Windows run `uv run --locked python distribution/native.py` and then `uv run --locked python distribution/smoke.py`. GitHub Actions tests the unpacked launcher on each target OS. Full provider tests require a signed-in machine and are kept separate from CI.

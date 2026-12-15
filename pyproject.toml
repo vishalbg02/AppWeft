@@ -13,7 +13,12 @@ dependencies = [
 appweft = "appweft.__main__:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.13", "reportlab>=4"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.13",
+    "reportlab>=4",
+    "pyinstaller>=6.16,<7",
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -42,6 +42,12 @@ def identifier():
     return uuid.uuid4().hex
 
 
+def executable():
+    if getattr(sys, "frozen", False):
+        return [sys.executable]
+    return [sys.executable, "-I", "-m", "appweft"]
+
+
 def launch(root):
     flags = (
         {
@@ -52,7 +58,8 @@ def launch(root):
         else {"start_new_session": True}
     )
     subprocess.Popen(
-        [sys.executable, "-I", "-m", "appweft", "--project", str(root), "worker"],
+        [*executable(), "--project", str(root), "worker"],
+        env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"},
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

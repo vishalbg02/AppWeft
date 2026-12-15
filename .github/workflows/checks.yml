@@ -30,10 +30,17 @@ jobs:
       - name: Check shell launcher from unpacked bundle
         if: runner.os != 'Windows'
         run: sh "dist/extracted/App Weft/App Weft.command" --check
+      - name: Build standalone runtime
+        if: runner.os != 'Linux'
+        run: uv run --locked python distribution/native.py
+      - name: Exercise packaged MCP and worker from a new location
+        if: runner.os != 'Linux'
+        run: uv run --locked python distribution/smoke.py
       - uses: actions/upload-artifact@v4
         with:
           name: appweft-${{ matrix.os }}
           path: |
             dist/*.whl
             dist/*.zip
+            dist/*.sha256
             dist/SHA256SUMS
