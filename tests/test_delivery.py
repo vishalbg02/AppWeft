@@ -32,6 +32,7 @@ def test_visual_actions(tmp_path, monkeypatch):
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.set_default_timeout(7000)
         page.goto(url)
+        page.locator(".job").first.click()
         page.wait_for_selector("article img[src]")
         page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme") == "dark"

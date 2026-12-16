@@ -1,61 +1,85 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <link rel="icon" type="image/png" href="/logo.png" />
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>App Weft · Project inbox</title>
-    <link rel="stylesheet" href="/ui.css" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="App Weft is an open-source local MCP server for Claude Code, ChatGPT Desktop and Codex. Try a two-way handoff and batch image generation without an API key."
+    />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="stylesheet" href="ui.css" />
+    <title>App Weft · Claude Code and Codex MCP server</title>
   </head>
   <body>
-    <header>
-      <strong><i aria-hidden="true"></i>App Weft</strong
-      ><span id="project"></span
-      ><button
-        id="theme"
-        aria-label="Switch color theme"
-        title="Switch color theme"
-      >
-        ◐
-      </button>
-      <button id="options">Tools</button
-      ><button id="compose" class="primary">＋ New job</button>
-    </header>
-    <main>
-      <aside>
-        <div class="row">
-          <h2>Jobs</h2>
+    <a href="#main" class="skip">Skip to workspace</a>
+    <aside id="sidebar">
+      <div class="brand"><img src="logo.png" alt="" />App Weft</div>
+      <nav aria-label="Workspace" id="navigation"></nav>
+      <div class="foot" id="foot"></div>
+    </aside>
+    <button id="scrim" aria-label="Close navigation" hidden></button>
+    <div id="surface">
+      <header>
+        <button
+          id="menu"
+          class="icon"
+          aria-label="Navigation"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        ></button>
+        <div id="location">
+          <span id="project"></span><span id="crumb"></span>
+        </div>
+        <label class="search"
+          ><input
+            id="search"
+            type="search"
+            placeholder="Search jobs and files"
+            aria-label="Search jobs and files"
+          /><kbd>/</kbd></label
+        >
+        <button
+          id="theme"
+          class="icon"
+          aria-label="Switch color theme"
+          title="Switch color theme"
+        ></button>
+        <button id="compose" class="primary">New job</button>
+      </header>
+      <main id="main" tabindex="-1">
+        <div id="intro" hidden></div>
+        <div class="section-title" id="list-title">
+          <h2 id="heading"></h2>
           <select id="filter" aria-label="Filter jobs">
-            <option value="">All jobs</option>
+            <option value="">All statuses</option>
             <option>Active</option>
             <option>Waiting</option>
             <option>Finished</option>
           </select>
         </div>
-        <input
-          id="search"
-          type="search"
-          placeholder="Search jobs or thread ID"
-          aria-label="Search jobs"
-        />
-        <div id="queue"></div>
-      </aside>
-      <section><div id="detail"></div></section>
-    </main>
-    <dialog id="dialog">
+        <div id="detail"></div>
+      </main>
+    </div>
+    <dialog id="dialog" aria-labelledby="title">
       <form id="form">
         <div class="row">
           <h2 id="title">New job</h2>
-          <button type="button" id="close" aria-label="Close">✕</button>
+          <button
+            class="icon"
+            type="button"
+            id="close"
+            aria-label="Close"
+          ></button>
         </div>
         <div id="fields"></div>
-        <div class="actions">
+        <pre id="result" aria-live="polite"></pre>
+        <div id="submitActions" class="actions">
           <button class="primary" id="send">Send</button>
         </div>
-        <pre id="result"></pre>
       </form>
     </dialog>
-    <div id="notice" role="alert" hidden></div>
-    <script src="/ui.js"></script>
+    <div id="notice" hidden role="status"></div>
+    <script src="ui.js"></script>
   </body>
 </html>

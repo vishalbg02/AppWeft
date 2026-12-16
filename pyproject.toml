@@ -1,11 +1,11 @@
 [project]
 name = "appweft"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local MCP bridge for Claude Code, ChatGPT Desktop and Codex"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-keywords = ["mcp", "claude", "codex", "chatgpt", "automation"]
+keywords = ["mcp", "mcp-server", "model-context-protocol", "claude-code", "codex-cli", "chatgpt-desktop", "claude-desktop", "image-generation", "agent-orchestration"]
 requires-python = ">=3.11"
 dependencies = [
   "mcp>=1.30,<2", "pydantic>=2.11", "pillow>=11", "pypdf>=6.10", "openpyxl>=3.1",
@@ -13,6 +13,7 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://vishalbg02.github.io/AppWeft/"
 Repository = "https://github.com/vishalbg02/AppWeft"
 Issues = "https://github.com/vishalbg02/AppWeft/issues"
 

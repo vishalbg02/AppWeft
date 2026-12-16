@@ -72,7 +72,7 @@ def main():
             shutil.copyfile(path, notices / "Python-LICENSE.txt")
             break
     system = {"Darwin": "macOS"}.get(platform.system(), platform.system())
-    label = f"App-Weft-0.2.0-{system}-{platform.machine().lower()}"
+    label = f"App-Weft-0.3.0-{system}-{platform.machine().lower()}"
     if sys.platform == "darwin":
         archive = Path("dist", label + ".zip")
         subprocess.run(

@@ -1,0 +1,40 @@
+name: First run feedback
+description: Tell us what worked or where you got stuck using App Weft
+title: "[First run] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. Leave out private files, account information, local paths,
+        dashboard links, tokens and chat history. Use SECURITY.md for security reports.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did you try App Weft?
+      options:
+        - Interactive demo
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How far did you get?
+      options:
+        - Explored the sample
+        - Tried to install
+        - Connected a client
+        - Got an answer or file
+        - Completed a two-way handoff
+        - Used it again on a different day
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What did you try, which client did you use, and what would make you use it again?
+      placeholder: I asked Claude Code to review an image. I expected…
+    validations:
+      required: true

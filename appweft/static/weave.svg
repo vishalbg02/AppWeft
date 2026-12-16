@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" width="640" height="240" viewBox="0 0 640 240" fill="none">
+<defs>
+  <linearGradient id="sea" x1="165" y1="213" x2="431" y2="26" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#008eba"/><stop offset=".29" stop-color="#08dbd1"/><stop offset=".77" stop-color="#05f4d7"/><stop offset="1" stop-color="#00ceb9"/>
+  </linearGradient>
+  <linearGradient id="tealfold" x1="375" y1="23" x2="500" y2="175" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#00506e"/><stop offset=".28" stop-color="#00b8b2"/><stop offset=".7" stop-color="#00dbcb"/><stop offset="1" stop-color="#00879e"/>
+  </linearGradient>
+  <linearGradient id="lapis" x1="178" y1="59" x2="330" y2="227" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#103eff"/><stop offset=".4" stop-color="#0022ff"/><stop offset=".78" stop-color="#0014cb"/><stop offset="1" stop-color="#00098f"/>
+  </linearGradient>
+  <linearGradient id="fold" x1="267" y1="230" x2="462" y2="48" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#071aba"/><stop offset=".42" stop-color="#2d5aff"/><stop offset=".76" stop-color="#0030ff"/><stop offset="1" stop-color="#0013c4"/>
+  </linearGradient>
+  <linearGradient id="right" x1="480" y1="220" x2="617" y2="54" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#000e98"/><stop offset=".38" stop-color="#003bff"/><stop offset="1" stop-color="#284dff"/>
+  </linearGradient>
+  <linearGradient id="edge"><stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white" stop-opacity=".7"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+  <pattern id="grains" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(30)"><path stroke="#fff" stroke-opacity=".12" stroke-width=".8" d="M0 0V3"/></pattern>
+</defs>
+<g transform="translate(-18 20) rotate(-12 370 120)">
+  <path fill="url(#lapis)" d="M74 -128H179C252 -128 251 222 334 222H222C140 222 155 -128 74 -128"/>
+  <path fill="url(#fold)" d="M222 222C308 222 323 -102 417 -102H521C432 -102 417 222 334 222Z"/>
+  <path fill="url(#tealfold)" d="M298 11H394C468 11 447 282 540 282H429C355 282 362 11 298 11"/>
+  <path fill="url(#sea)" d="M-13 281C145 281 183 11 298 11H394C286 11 248 281 92 281Z"/>
+  <path stroke="url(#edge)" stroke-width="1.5" d="M-13 281C145 281 183 11 298 11H394"/>
+  <path fill="url(#grains)" d="M-13 281C145 281 183 11 298 11H394C286 11 248 281 92 281Z"/>
+  <path fill="url(#right)" d="M429 282C515 282 509 -4 638 -4H759C621 -4 631 282 540 282Z"/>
+  <path stroke="url(#edge)" stroke-width="1.5" d="M429 282C515 282 509 -4 638 -4"/>
+</g></svg>

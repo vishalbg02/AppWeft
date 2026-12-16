@@ -4,11 +4,35 @@ import base64
 import json
 import secrets
 import webbrowser
+from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import files
-from .api import invoke, thumbnail
+from .api import compact, invoke, thumbnail
+
+
+def overview(bridge):
+    """Avoid sending full replies and attachment inventories on each refresh."""
+    bridge.reconcile()
+    rows = []
+    for job in bridge.inspect(limit=200):
+        record = compact(job)
+        record["kind"] = job["items"][0]["kind"]
+        record["files"] = [
+            {
+                "index": index,
+                "name": item["output"],
+                "size": item["size"],
+                "width": item.get("width"),
+                "height": item.get("height"),
+                "sha256": item["sha256"],
+            }
+            for index, item in enumerate(job["items"])
+            if item["state"] == "done" and item.get("output")
+        ]
+        rows.append(record)
+    return rows
 
 
 def dashboard(bridge, port):
@@ -29,8 +53,9 @@ def dashboard(bridge, port):
                 "Content-Security-Policy",
                 "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
             )
-            self.end_headers()
-            self.wfile.write(payload)
+            with suppress(ConnectionError):
+                self.end_headers()
+                self.wfile.write(payload)
 
         def valid_host(self):
             return self.headers.get("Host") == host
@@ -41,6 +66,8 @@ def dashboard(bridge, port):
                 "/ui.js": ("ui.js", "text/javascript"),
                 "/ui.css": ("ui.css", "text/css"),
                 "/logo.png": ("logo.png", "image/png"),
+                "/weave.svg": ("weave.svg", "image/svg+xml"),
+                "/Manrope.ttf": ("Manrope.ttf", "font/ttf"),
             }
             if not self.valid_host() or self.path not in pages:
                 return self.send(404, b"{}")
@@ -75,6 +102,12 @@ def dashboard(bridge, port):
                     )
                 if req["tool"] == "workspace":
                     result = {"name": bridge.root.name, "path": str(bridge.root)}
+                elif req["tool"] == "overview":
+                    result = overview(bridge)
+                elif req["tool"] == "connections":
+                    from .setup import doctor
+
+                    result = doctor(bridge)
                 else:
                     result = invoke(bridge, req["tool"], req.get("params", {}))
                     if req["tool"] == "review":

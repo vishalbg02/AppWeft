@@ -1,7 +1,83 @@
 const $ = (id) => document.getElementById(id);
-const token = location.hash.slice(1) || sessionStorage.getItem("session");
-sessionStorage.setItem("session", token);
-history.replaceState(null, "", "/");
+const demo = document.documentElement.hasAttribute("data-sample");
+const icons = {
+  home: "M3 3h7v8H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 15h7v6H3z",
+  jobs: "M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1",
+  files:
+    "M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 2h18",
+  presets:
+    "M3 7h5m4 0h9M3 17h9m4 0h5M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  image:
+    "M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 4-5 5 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
+  compare:
+    "M12 2v20M8 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3m8-14h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3",
+  tools: "m4 6 6 6-6 6m9 0h7",
+  text: "M4 4h16q1 0 1 2v10q0 1-1 1H9l-6 4V6q0-2 1-2Zm4 5h8m-8 4h5",
+  inbox: "M3 14 7 4h10l4 10v6H3zM3 14h5l2 2h4l2-2h5",
+  research:
+    "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18Z",
+  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+  moon: "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
+  plus: "M5 12h14M12 5v14",
+  close: "m6 6 12 12M6 18 18 6",
+  menu: "M3 6h18M3 12h18M3 18h18",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",
+  arrow: "M4 12h16m-6-6 6 6-6 6",
+  chevron: "m9 6 6 6-6 6",
+  back: "M20 12H4m6 6-6-6 6-6",
+  external: "M6 18 18 6M7 6h11v11",
+  link: "m10 14 4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-3 3",
+  doc: "M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4",
+  check: "m5 12 4 4 10-10",
+  copy: "M9 9h12v12H9zM15 5V3H3v12h2",
+  down: "M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4",
+  star: "M12 2l3.2 6.4 7 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7-1Z",
+};
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg",
+    svg = document.createElementNS(ns, "svg"),
+    path = document.createElementNS(ns, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", icons[name] || icons.doc);
+  svg.append(path);
+  return svg;
+}
+function action(name, label, fn, cls = "") {
+  const b = button(label, fn, cls);
+  b.prepend(icon(name));
+  return b;
+}
+const repo = "https://github.com/vishalbg02/AppWeft";
+function external(label, url, cls = "") {
+  const a = el("a", label, cls);
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noreferrer";
+  a.append(icon("external"));
+  return a;
+}
+const targets = {
+  chatgpt: "ChatGPT Desktop",
+  claude: "Claude Code",
+  codex: "Codex CLI",
+};
+const views = {
+  home: "Overview",
+  jobs: "Jobs",
+  files: "Files",
+  presets: "Presets",
+};
+let view = "home",
+  recent = [],
+  workspace;
+const token = demo
+  ? ""
+  : location.hash.slice(1) || sessionStorage.getItem("session");
+if (!demo) {
+  sessionStorage.setItem("session", token);
+  history.replaceState(null, "", location.pathname);
+}
 let selected = "",
   revision = "",
   generation = 0;
@@ -28,6 +104,7 @@ function button(text, fn, cls = "") {
   return node;
 }
 async function api(tool, params = {}) {
+  if (demo) return window.weftSample(tool, params);
   const res = await fetch("/api", {
     method: "POST",
     headers: {
@@ -64,8 +141,11 @@ function field(label, name, values = null, value = "", required = false) {
 }
 function form(title, action, fn) {
   $("fields").replaceChildren();
+  $("submitActions").hidden = false;
+  $("form").className = "";
   $("title").textContent = title;
-  $("send").textContent = action;
+  $("send").textContent =
+    demo && action && action !== "Download" ? "Simulate · " + action : action;
   $("result").textContent = "";
   submitForm = fn;
   $("dialog").showModal();
@@ -163,6 +243,8 @@ async function compose(
   src = "",
   initialKind = "text",
   initialTarget = "chatgpt",
+  preset = "",
+  initialPrompt = "",
 ) {
   const profiles = await api("presets");
   const key = crypto.randomUUID();
@@ -196,14 +278,17 @@ async function compose(
       preset: data.preset,
     });
     selected = created.id;
+    view = "jobs";
+    revision = "";
     $("filter").value = "";
     $("search").value = "";
   });
+  $("form").className = "composer";
   const kind = field(
     "Task",
     "kind",
     ["text", "image", "research", "inbox"],
-    source ? "image" : initialKind,
+    initialKind,
   );
   const target = field(
     "Send to",
@@ -211,13 +296,21 @@ async function compose(
     ["chatgpt", "claude", "codex"],
     initialTarget,
   );
-  target.options[0].text = "ChatGPT Desktop · local Codex thread";
+  target.options[0].text = "ChatGPT Desktop · local Codex";
   target.options[1].text = "Claude Code";
   target.options[2].text = "Codex CLI · temporary";
+  ["Question", "Image batch", "Web research"].forEach(
+    (name, i) => (kind.options[i].text = name),
+  );
   kind.options[3].text = "Manual inbox";
   const hint = el("small");
   $("fields").append(hint);
   target.onchange = () => {
+    if (demo) {
+      hint.textContent =
+        "Try a sample reply. No model calls or access to your files. Reload to reset.";
+      return;
+    }
     hint.textContent =
       kind.value === "inbox"
         ? "This task waits for a person to reply."
@@ -225,7 +318,7 @@ async function compose(
           ? "Uses ChatGPT sign-in. The local thread stays in desktop history."
           : "Runs automatically with the selected client.";
   };
-  const prompt = field("Request", "prompt", "long", "", true);
+  const prompt = field("Request", "prompt", "long", initialPrompt, true);
   const files = field(
     "Project files · one path per line",
     "files",
@@ -236,7 +329,12 @@ async function compose(
   const getRegion = src ? regionPicker(src) : () => null;
   const output = field("Save response as · optional", "output");
   output.placeholder = "reports/summary.md";
-  field("Preset", "preset", ["", ...Object.keys(profiles)]);
+  field(
+    "Preset",
+    "preset",
+    ["", ...Object.keys(profiles)],
+    preset,
+  ).options[0].text = "No preset";
   const sample = field(
     "Approve first image before continuing",
     "sample",
@@ -262,25 +360,31 @@ async function compose(
     output.parentNode.hidden = image;
   };
   kind.onchange();
+  prompt.focus();
 }
-function savePreset() {
+function savePreset(profile = "", settings = {}) {
   form(
     "Save a preset",
     "Save preset",
     async ({ name, style, folder, ratio }) => {
       await api("presets", { name, value: { style, folder, ratio } });
+      revision = "";
       notify("Preset saved");
     },
   );
-  field("Name", "name", null, "", true);
-  field("Brand and style instructions", "style", "long");
-  field("Aspect ratio", "ratio").placeholder = "16:9";
-  field("Output folder", "folder").placeholder = "public/images";
+  field("Name", "name", null, profile, true).readOnly = !!profile;
+  field("Brand and style instructions", "style", "long", settings.style || "");
+  field("Aspect ratio", "ratio", null, settings.ratio || "").placeholder =
+    "16:9";
+  field("Output folder", "folder", null, settings.folder || "").placeholder =
+    "public/images";
 }
 function plan() {
   form("Plan images from a screenshot", "Create plan", async (data) => {
     const job = await api("asset_plan", data);
     selected = job.id;
+    view = "jobs";
+    revision = "";
     $("search").value = $("filter").value = "";
   });
   field("Project screenshot", "screenshot", null, "", true).placeholder =
@@ -293,6 +397,8 @@ function tools() {
     return JSON.stringify(result, null, 2);
   });
   const examples = {
+    ask_chatgpt: { prompt: "Check this idea for edge cases" },
+    ask_claude: { prompt: "Suggest a test for the preceding answer" },
     asset_plan: { screenshot: "screenshots/home.png", target: "codex" },
     presets: {
       name: "Editorial",
@@ -323,47 +429,46 @@ function tools() {
     control: { job: selected, action: "pause" },
     attachment: { job: selected, name: "brief.pdf" },
   };
+  if (demo)
+    for (const key of ["review", "attachment", "export"]) delete examples[key];
   const shortcuts = el("div", "", "actions");
   shortcuts.append(
     button("New preset", savePreset),
     button("Plan from screenshot", plan),
-    button("Compare on page", compare),
+    ...(demo ? [] : [button("Compare on page", compare)]),
   );
   $("fields").append(shortcuts);
-  const choice = field("Operation", "tool", Object.keys(examples), "presets");
+  const choice = field("Operation", "tool", Object.keys(examples), "jobs");
   const params = field("Arguments · JSON", "params", "long", "", true);
   params.rows = 9;
   choice.onchange = () =>
     (params.value = JSON.stringify(examples[choice.value], null, 2));
   choice.onchange();
 }
-$("options").onclick = tools;
+
 $("compose").onclick = () => compose().catch(notify);
 function state(text) {
-  return el("span", text, "state " + text);
+  const s = el(
+    "span",
+    text === "done" ? "Done" : text[0].toUpperCase() + text.slice(1),
+    "state " + text,
+  );
+  return s;
 }
 function row(...nodes) {
   const r = el("div", "", "row");
   r.append(...nodes);
   return r;
 }
-function empty(title, text) {
-  const empty = el("div", "", "empty");
-  empty.append(
-    el("i"),
-    el("h1", title),
-    el("p", text),
-    button("Ask an agent", () => compose(), "primary"),
-    button("Image batch", () => compose("", "", "", "image")),
-    button("Research", () => compose("", "", "", "research")),
-    button("New preset", savePreset),
-  );
-  $("detail").replaceChildren(empty);
-}
 async function download(job, index, name) {
-  const url = URL.createObjectURL(await api("download", { job, index }));
+  const blob = await api("download", { job, index });
+  const url = URL.createObjectURL(blob);
   const link = el("a");
-  link.download = name.split("/").pop();
+  link.download = demo
+    ? blob.type === "image/png"
+      ? "sample.png"
+      : "sample.txt"
+    : name.split("/").pop();
   link.href = url;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -398,10 +503,426 @@ function compare(source = "") {
   gallery.id = "comparisons";
   $("fields").append(gallery);
 }
+function mobile(open = false) {
+  $("sidebar").classList.toggle("expanded", open);
+  $("menu").setAttribute("aria-expanded", String(open));
+  $("scrim").hidden = !open;
+}
+function navigate(page, id = "") {
+  mobile();
+  view = page;
+  selected = id;
+  $("search").value = "";
+  $("filter").value = "";
+  revision = "";
+  window.scrollTo(0, 0);
+  return refresh();
+}
+function help() {
+  form("Connect your MCP clients", "", () => {});
+  $("submitActions").hidden = true;
+  const body = $("fields");
+  body.append(
+    el(
+      "p",
+      "App Weft is a local Model Context Protocol (MCP) server. Your assistants call its tools to send tasks and collect answers in the same folder.",
+    ),
+  );
+  if (demo)
+    body.append(
+      el(
+        "p",
+        "This sample runs entirely in your browser. It cannot reach your assistants or project. Refresh to reset it.",
+        "callout",
+      ),
+    );
+  body.append(
+    el("h3", "From your project folder"),
+    el(
+      "pre",
+      "appweft doctor\nappweft connect claude\nappweft connect chatgpt",
+      "command",
+    ),
+    el(
+      "p",
+      "Restart the clients after connecting. ChatGPT Desktop uses a local Codex thread. Ordinary cloud chats are separate.",
+    ),
+  );
+  if (!demo) {
+    const result = el("div");
+    body.append(
+      action("link", "Check clients", async () => {
+        result.replaceChildren(el("p", "Checking local clients…"));
+        try {
+          const info = await api("connections");
+          result.replaceChildren();
+          for (const k of ["claude", "codex"])
+            result.append(
+              row(
+                el("b", targets[k]),
+                el(
+                  "span",
+                  info[k].error ||
+                    (info[k].authenticated ? "Signed in" : "Sign in required"),
+                ),
+              ),
+            );
+        } catch (e) {
+          result.textContent = e.message;
+        }
+      }),
+      result,
+    );
+  }
+  body.append(external("Installation guide", repo + "#quick-start"));
+}
+function buildNav() {
+  const nav = $("navigation");
+  for (const [key, label] of Object.entries(views)) {
+    const item = action(key, label, () => navigate(key), "nav");
+    item.id = "nav-" + key;
+    nav.append(item);
+  }
+  nav.append(
+    el("h3", "Project tools"),
+    action(
+      "image",
+      "Plan images",
+      () => {
+        mobile();
+        plan();
+      },
+      "nav",
+    ),
+    ...(demo
+      ? []
+      : [
+          action(
+            "compare",
+            "Compare on page",
+            () => {
+              mobile();
+              compare();
+            },
+            "nav",
+          ),
+        ]),
+    action(
+      "tools",
+      "MCP tools",
+      () => {
+        mobile();
+        tools();
+      },
+      "nav",
+    ),
+  );
+  const setup = action(
+    "link",
+    "MCP setup",
+    () => {
+      mobile();
+      help();
+    },
+    "nav",
+  );
+  const git = external("Star on GitHub", repo, "nav star");
+  git.prepend(icon("star"));
+  const feedback = external(
+    "Send feedback",
+    repo + "/issues/new?template=first-run.yml",
+    "nav",
+  );
+  feedback.prepend(icon("text"));
+  $("foot").append(setup, feedback, git);
+  const mark = el("span", demo ? "Interactive demo" : "Local bridge", "health");
+  mark.title = demo
+    ? "Samples only. No account or model calls."
+    : "Connected to your local App Weft dashboard.";
+  $("foot").append(mark);
+  $("project").textContent = workspace.name;
+  $("project").prepend(icon("files"));
+  $("project").title = workspace.path;
+  $("theme").onclick = () => {
+    const next =
+      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    theme(next);
+    localStorage.setItem("theme", next);
+  };
+  $("menu").onclick = () => mobile(true);
+  $("scrim").onclick = () => mobile();
+  $("menu").append(icon("menu"));
+  $("compose").prepend(icon("plus"));
+  $("close").append(icon("close"));
+  $("search").parentNode.prepend(icon("search"));
+  if (demo) {
+    const banner = el("div", "", "demo");
+    banner.append(
+      el("b", "Interactive demo"),
+      el("span", "Sample data only · No model calls"),
+      external("Get App Weft", repo + "#quick-start"),
+    );
+    $("surface").prepend(banner);
+  }
+}
+function theme(mode) {
+  document.documentElement.dataset.theme = mode;
+  $("theme").replaceChildren(icon(mode === "dark" ? "sun" : "moon"));
+}
+function hero() {
+  const container = $("intro");
+  const actions = el("div", "", "actions");
+  actions.append(
+    action("text", "Ask an agent", () => compose(), "primary"),
+    action("image", "Image batch", () => compose("", "", "", "image")),
+    action("research", "Research", () => compose("", "", "", "research")),
+  );
+  container.replaceChildren(
+    el("h1", "Start a handoff"),
+    el("p", "Send a task to Claude, ChatGPT Desktop or Codex."),
+    actions,
+  );
+}
+function block(name, more, fn) {
+  const h = row(el("h2", name));
+  h.classList.add("section-title");
+  if (more) {
+    const b = button(more, fn, "link");
+    b.append(icon("arrow"));
+    h.append(b);
+  }
+  return h;
+}
+function friendlyTime(timestamp) {
+  const diff = Math.max(0, Math.floor(Date.now() / 1000 - timestamp));
+  return diff < 60
+    ? "Just now"
+    : diff < 3600
+      ? Math.floor(diff / 60) + "m ago"
+      : diff < 86400
+        ? Math.floor(diff / 3600) + "h ago"
+        : new Date(timestamp * 1000).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+          });
+}
+function jobsList(rows) {
+  const list = el("div", "", "joblist");
+  for (const job of rows) {
+    const node = button("", () => navigate("jobs", job.id), "job");
+    const tile = el("span", "", "tile " + job.kind);
+    tile.append(icon(job.kind));
+    const name = el("span", job.title, "title");
+    name.title = job.title;
+    const route = el(
+      "span",
+      job.targets.map((t) => targets[t]).join(" + "),
+      "route",
+    );
+    const time = el("time", friendlyTime(job.updated));
+    time.title = new Date(job.updated * 1000).toLocaleString();
+    node.append(tile, name, route, state(job.state), time, icon("chevron"));
+    if (job.count > 1)
+      tile.title = job.completed + " of " + job.count + " completed";
+    list.append(node);
+  }
+  return list;
+}
+function outputs(rows) {
+  return rows.flatMap((j) =>
+    j.files.map((f) => ({ ...f, job: j.id, thread: j.thread })),
+  );
+}
+function picture(file, container) {
+  const img = el("img");
+  img.alt = file.name;
+  img.decoding = "async";
+  container.append(img);
+  const enter = () =>
+    api("preview", { job: file.job, index: file.index })
+      .then((r) => {
+        img.src = r.src || "data:image/png;base64," + r.png;
+      })
+      .catch(() => {
+        img.replaceWith(el("small", "Preview unavailable"));
+      });
+  const obs = new IntersectionObserver(
+    ([e]) => {
+      if (e.isIntersecting) {
+        obs.disconnect();
+        enter();
+      }
+    },
+    { rootMargin: "100px" },
+  );
+  obs.observe(img);
+  return img;
+}
+function fileInfo(f) {
+  return [
+    f.width
+      ? f.width + " × " + f.height
+      : f.name.split(".").pop().toUpperCase(),
+    f.size
+      ? f.size < 1e6
+        ? Math.ceil(f.size / 1024) + " KB"
+        : (f.size / 1e6).toFixed(1) + " MB"
+      : "",
+  ]
+    .filter(Boolean)
+    .join("  ·  ");
+}
+function library(files) {
+  const grid = el("div", "", "library");
+  for (const file of files) {
+    const card = button("", () => openFile(file), "file");
+    const box = el("span", "", "art");
+    if (file.width) picture(file, box);
+    else {
+      box.classList.add("paper");
+      box.append(
+        icon("doc"),
+        el("span", file.name.split(".").pop().toUpperCase()),
+      );
+    }
+    card.title = file.name;
+    card.append(
+      box,
+      el("b", file.name.split("/").pop()),
+      el("small", fileInfo(file)),
+    );
+    grid.append(card);
+  }
+  return grid;
+}
+function openFile(file) {
+  form(file.name.split("/").pop(), "Download", async () => {
+    await download(file.job, file.index, file.name);
+  });
+  const body = $("fields");
+  const preview = el("div", "", "inspect");
+  body.append(preview);
+  if (file.width) picture(file, preview);
+  else
+    api("status", { job: file.job })
+      .then((j) => preview.append(el("pre", j.items[file.index].answer)))
+      .catch(notify);
+  body.append(el("p", file.name + " · " + fileInfo(file)));
+  const menu = el("div", "", "actions");
+  menu.append(
+    action("jobs", "View job", () => {
+      $("dialog").close();
+      return navigate("jobs", file.job);
+    }),
+    action("text", "Ask Claude", () =>
+      compose(file.thread, file.name, "", "text", "claude"),
+    ),
+  );
+  body.append(menu);
+}
+function empty(title, body, link = null) {
+  const panel = el("div", "", "empty");
+  panel.append(el("h3", title), el("p", body));
+  if (link) panel.append(link);
+  return panel;
+}
+function presetList(profiles) {
+  const list = el("div", "", "profiles");
+  for (const [name, p] of Object.entries(profiles)) {
+    const card = el("section", "", "profile");
+    const actions = el("div", "", "actions");
+    actions.append(
+      button("Use preset", () => compose("", "", "", "image", "chatgpt", name)),
+      button("Edit", () => savePreset(name, p), "quiet"),
+    );
+    card.append(
+      el("h3", name),
+      el("p", p.style || "No style instructions"),
+      el(
+        "small",
+        [p.folder || "Project root", p.ratio].filter(Boolean).join("  ·  "),
+      ),
+      actions,
+    );
+    list.append(card);
+  }
+  return list;
+}
+function overview(rows) {
+  const pane = $("detail"),
+    files = outputs(rows);
+  const sorted = [
+    ...files.filter((f) => f.width),
+    ...files.filter((f) => !f.width),
+  ];
+  if (files.length) {
+    pane.append(
+      block("Recent files", "View all", () => navigate("files")),
+      library(sorted.slice(0, 4)),
+    );
+  }
+  if (rows.length)
+    pane.append(
+      block("Recent jobs", "All jobs", () => navigate("jobs")),
+      jobsList(rows.slice(0, 6)),
+    );
+  else {
+    pane.append(block("Get started"));
+    const guide = el("div", "", "guide");
+    for (const [glyph, title, desc, fn] of [
+      [
+        "link",
+        "Connect your clients",
+        "Set up App Weft in Claude Code and ChatGPT Desktop.",
+        help,
+      ],
+      [
+        "text",
+        "Get a second opinion",
+        "Try a short question in a local desktop thread.",
+        () =>
+          compose(
+            "",
+            "",
+            "",
+            "text",
+            "chatgpt",
+            "",
+            "What are two things to check before I launch a new website?",
+          ),
+      ],
+      [
+        "image",
+        "Make a matching pair",
+        "Start with two sample prompts and approve the first image.",
+        () =>
+          compose(
+            "",
+            "",
+            "",
+            "image",
+            "chatgpt",
+            "",
+            "fox.png | An orange origami fox on a mint background\ncrab.png | A red origami crab on a mint background",
+          ),
+      ],
+    ]) {
+      const b = button("", fn, "guideItem"),
+        body = el("span");
+      body.append(el("b", title), el("small", desc));
+      b.append(icon(glyph), body, icon("chevron"));
+      guide.append(b);
+    }
+    pane.append(guide);
+  }
+}
 function drawJob(job) {
   const pane = $("detail");
   pane.replaceChildren(
-    row(el("code", "Thread " + job.thread.slice(0, 10)), state(job.state)),
+    row(
+      action("back", "Jobs", () => navigate("jobs"), "quiet"),
+      state(job.state),
+    ),
     el(
       "h1",
       job.items.length > 1
@@ -410,6 +931,7 @@ function drawJob(job) {
         : job.items[0].prompt.slice(0, 90),
     ),
   );
+  pane.className = "reader";
   const actions = el("div", "", "actions");
   const controls = {
     running: ["pause", "cancel"],
@@ -449,8 +971,8 @@ function drawJob(job) {
     );
   }
   actions.append(
-    button("Continue thread", () => compose(job.thread)),
-    button("Copy thread ID", async () => {
+    action("text", "Continue thread", () => compose(job.thread)),
+    action("copy", "Copy thread ID", async () => {
       await navigator.clipboard.writeText(job.thread);
       notify("Thread ID copied");
     }),
@@ -518,7 +1040,7 @@ function drawJob(job) {
       article.append(el("p", item.prompt));
     if (item.attachments.length)
       article.append(el("small", item.attachments.join(" · ")));
-    if (item.answer) article.append(el("pre", item.answer));
+    if (item.answer) article.append(el("pre", item.answer, "answer"));
     if (
       item.desktop_thread &&
       /^[a-zA-Z0-9_-]{8,100}$/.test(item.desktop_thread)
@@ -531,7 +1053,7 @@ function drawJob(job) {
       const other = item.target === "claude" ? "chatgpt" : "claude";
       article.append(
         button(other === "claude" ? "Ask Claude" : "Ask ChatGPT Desktop", () =>
-          compose(job.thread, "", "", "text", other),
+          compose(job.thread, item.output || "", "", "text", other),
         ),
       );
     }
@@ -540,104 +1062,163 @@ function drawJob(job) {
       img.alt = item.output;
       article.append(img);
       api("preview", { job: job.id, index })
-        .then((r) => (img.src = "data:image/png;base64," + r.png))
+        .then((r) => (img.src = r.src || "data:image/png;base64," + r.png))
         .catch(notify);
       article.append(
-        el("small", item.width + " × " + item.height + " · "),
+        el("small", item.width + " × " + item.height),
         button("Edit with reference", () =>
-          compose(job.thread, item.output, img.src),
+          compose(job.thread, item.output, img.src, "image"),
         ),
       );
     }
     article.id = "item-" + index;
-    if (item.output) article.append(el("p", item.output));
+    if (item.output) article.append(el("p", item.output, "filename"));
     if (item.state === "done" && item.output)
       article.append(
-        button("Download", () => download(job.id, index, item.output)),
+        action("down", "Download", () => download(job.id, index, item.output)),
       );
-    if (item.state === "done" && item.width)
+    if (!demo && item.state === "done" && item.width)
       article.append(button("Compare on page", () => compare(item.output)));
     pane.append(article);
   });
 }
-let recent = [];
 async function refresh() {
   const n = ++generation;
-  const rows = await api("jobs", { limit: 150 });
+  const rows = await api("overview");
   if (n !== generation) return;
-  const filter = $("filter").value;
   recent = rows;
-  const query = $("search").value.trim().toLowerCase();
+  const query = $("search").value.trim().toLowerCase(),
+    filter = $("filter").value;
+  const stamp = JSON.stringify([
+    view,
+    selected,
+    filter,
+    query,
+    rows.map((j) => [j.id, j.updated, j.state]),
+    Math.floor(Date.now() / 60000),
+  ]);
+  if (stamp === revision) return;
+  const mode = query ? "search" : selected ? "job" : view;
   const visible = rows.filter(
     (j) =>
-      [j.title, j.thread, j.id, ...j.targets]
+      [j.title, j.thread, j.id, ...j.targets, ...j.files.map((f) => f.name)]
         .join(" ")
         .toLowerCase()
         .includes(query) &&
       (!filter ||
         {
           Active: ["running", "queued", "pausing", "cancelling"],
-          Waiting: ["paused", "failed", "waiting", "interrupted"],
+          Waiting: ["paused", "waiting", "failed", "interrupted"],
           Finished: ["done", "cancelled"],
         }[filter].includes(j.state)),
   );
-  if (!visible.some((j) => j.id === selected)) selected = visible[0]?.id || "";
-  const stamp = JSON.stringify([selected, filter, query, rows]);
-  if (stamp === revision) return;
-  const job = selected ? await api("status", { job: selected }) : null;
+  const job = mode === "job" ? await api("status", { job: selected }) : null;
+  const profiles = mode === "presets" ? await api("presets") : null;
   if (n !== generation) return;
   revision = stamp;
-  $("queue").replaceChildren();
-  for (const j of visible) {
-    const node = button(
-      "",
-      () => {
-        selected = j.id;
-        return refresh();
-      },
-      "job" + (j.id === selected ? " selected" : ""),
+  for (const k of Object.keys(views))
+    $("nav-" + k).setAttribute(
+      "aria-current",
+      k === view && !query ? "page" : "false",
     );
-    node.append(
-      el("p", j.title),
-      row(
-        el(
-          "small",
-          j.targets.join(" + ") + " · " + j.completed + "/" + j.count,
-        ),
-        state(j.state),
+  $("crumb").textContent = query ? "Search" : views[view];
+  $("intro").hidden = mode !== "home";
+  $("list-title").hidden = ["home", "job"].includes(mode);
+  $("heading").textContent = query ? "Search results" : views[view];
+  $("filter").hidden = !["search", "jobs"].includes(mode);
+  const pane = $("detail");
+  pane.className = "";
+  pane.replaceChildren();
+  if (mode === "home") {
+    hero();
+    overview(rows);
+    return;
+  }
+  if (job) {
+    drawJob(job);
+    return;
+  }
+  if (mode === "presets") {
+    pane.append(
+      block("Brand styles, ratios and folders", "New preset", () =>
+        savePreset(),
       ),
     );
-    $("queue").append(node);
+    if (Object.keys(profiles).length) pane.append(presetList(profiles));
+    else
+      pane.append(
+        empty(
+          "Create your first preset",
+          "Save a look and an output folder for future batches.",
+          action("plus", "Create preset", () => savePreset(), "primary"),
+        ),
+      );
+    return;
   }
-  if (job) drawJob(job);
-  else if (rows.length)
-    empty(
-      "No matching jobs",
-      "Choose another filter to see the rest of your queue.",
-    );
+  if (mode === "files") {
+    const files = outputs(rows);
+    if (files.length) pane.append(library(files));
+    else
+      pane.append(
+        empty(
+          "No saved files yet",
+          "Images and saved reports will appear here.",
+          action(
+            "image",
+            "Image batch",
+            () => compose("", "", "", "image"),
+            "primary",
+          ),
+        ),
+      );
+    return;
+  }
+  if (visible.length) pane.append(jobsList(visible));
   else
-    empty(
-      "Start a handoff",
-      "Ask Claude to review a file, send Codex a batch of images, or leave a request for another open client.",
+    pane.append(
+      empty(
+        "No matching jobs",
+        query || filter
+          ? "Try a different keyword or status."
+          : "Queue a task to start working.",
+        button(query || filter ? "Clear search" : "New job", () =>
+          query || filter ? navigate("jobs") : compose(),
+        ),
+      ),
     );
 }
 $("filter").onchange = () => refresh().catch(notify);
 $("search").oninput = () => refresh().catch(notify);
-document.documentElement.dataset.theme =
-  localStorage.getItem("theme") || "light";
-$("theme").onclick = () => {
-  const next =
-    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  localStorage.setItem("theme", next);
-};
-api("workspace")
-  .then((project) => {
-    $("project").textContent = project.name;
-    $("project").title = project.path;
+document.addEventListener("keydown", (e) => {
+  if ($("dialog").open) return;
+  if (e.key === "Escape") {
+    mobile();
+    $("search").value = "";
+    $("search").blur();
     refresh().catch(notify);
-    setInterval(() => {
-      if (!document.hidden) refresh().catch(notify);
-    }, 2500);
+  }
+  if (
+    e.key === "/" &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    e.target !== $("search")
+  ) {
+    e.preventDefault();
+    $("search").focus();
+  }
+});
+theme(localStorage.getItem("theme") || "light");
+api("workspace")
+  .then(async (p) => {
+    workspace = p;
+    buildNav();
+    await refresh();
+    if (!demo)
+      setInterval(() => {
+        if (!document.hidden && !$("dialog").open) refresh().catch(notify);
+      }, 3500);
   })
-  .catch(notify);
+  .catch((e) => {
+    $("detail").append(empty("Couldn’t open this workspace", e.message));
+  });

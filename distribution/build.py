@@ -24,8 +24,8 @@ def main():
         stdout=subprocess.DEVNULL,
         check=True,
     )
-    wheel = dist / "appweft-0.2.0-py3-none-any.whl"
-    bundle = dist / "App-Weft-0.2.0.zip"
+    wheel = dist / "appweft-0.3.0-py3-none-any.whl"
+    bundle = dist / "App-Weft-0.3.0.zip"
     with ZipFile(bundle, "w", compression=ZIP_DEFLATED) as archive:
         for name in (
             "PLAN.md",
