@@ -89,6 +89,9 @@ def main():
         f"{checksum}  {archive.name}\n", encoding="ascii", newline="\n"
     )
     print(archive)
+    from extension import build
+
+    build(root, archive.with_suffix(".mcpb"))
 
 
 if __name__ == "__main__":

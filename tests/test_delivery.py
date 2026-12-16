@@ -15,6 +15,13 @@ from appweft.dashboard import dashboard
 def test_visual_actions(tmp_path, monkeypatch):
     monkeypatch.setenv("APPWEFT_DATA", str(tmp_path / "state"))
     monkeypatch.setattr(bridge, "launch", lambda root: None)
+    monkeypatch.setattr(
+        "appweft.clients.availability",
+        lambda: {
+            name: {"available": True, "source": "desktop"}
+            for name in ["codex", "claude"]
+        },
+    )
     original = files.encode(Image.new("RGB", (200, 130), "blue"))
     monkeypatch.setattr(providers, "request", lambda *_: ("First", original))
     project = Bridge(tmp_path)

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import files, providers
+from . import clients, files, providers
 from .bridge import executable
 
 
@@ -32,7 +32,8 @@ def doctor(bridge):
     }
     for name in ("codex", "claude"):
         try:
-            cmd = providers.command(name)
+            runtime = clients.discover(name)
+            cmd = runtime.command
             version = subprocess.run(
                 cmd + ["--version"],
                 capture_output=True,
@@ -49,6 +50,7 @@ def doctor(bridge):
                 cmd + auth, capture_output=True, timeout=15, check=False
             )
             info[name] = {
+                "source": runtime.source,
                 "executable": cmd,
                 "version": version.stdout.strip(),
                 "authenticated": check.returncode == 0,
@@ -58,11 +60,37 @@ def doctor(bridge):
     return info
 
 
+def same_registration(previous, current):
+    """Permit removing our older entry even when optional runtime hints changed."""
+
+    def identity(entry):
+        if not isinstance(entry, dict) or set(entry) != {"command", "args"}:
+            return None
+        args = entry["args"]
+        if not isinstance(args, list) or not all(isinstance(s, str) for s in args):
+            return None
+        if len(args) < 3 or args[-3] != "--project" or args[-1] != "mcp":
+            return None
+        start = 3 if args[:3] == ["-I", "-m", "appweft"] else 0
+        options = args[start:-3]
+        known = {"--runtime", "--claude-exe", "--codex-exe", "--node-exe", "--data-dir"}
+        if len(options) % 2 or not set(options[::2]) <= known:
+            return None
+        return entry["command"], args[:start], args[-3:]
+
+    old = identity(previous)
+    return old is not None and old == identity(current)
+
+
 def configure_desktop(path, name, entry, remove):
     original = path.read_bytes() if path.exists() else b"{}"
     cfg = json.loads(original.decode("utf-8-sig"))
     servers = cfg.setdefault("mcpServers", {})
-    if name in servers and servers[name] != entry:
+    if (
+        name in servers
+        and servers[name] != entry
+        and not (remove and same_registration(servers[name], entry))
+    ):
         raise ValueError(
             "An existing entry differs. Review it in Claude Desktop settings."
         )
@@ -89,6 +117,25 @@ def setup(bridge, action, client):
         return doctor(bridge)
     name = "appweft-" + bridge.state.name[:8]
     command, *args = executable()
+    # Desktop clients need not inherit the registering shell's environment.
+    if os.environ.get("APPWEFT_DATA"):
+        args.extend(["--data-dir", str(bridge.state.parent)])
+    mode = os.environ.get("APPWEFT_RUNTIME", "auto")
+    if mode != "auto":
+        args.extend(["--runtime", mode])
+    node = None
+    for provider in ("codex", "claude"):
+        try:
+            runtime = clients.discover(provider)
+        except (RuntimeError, OSError):
+            continue
+        # Rediscover versioned desktop binaries on launch, since updates move them.
+        if runtime.source != "desktop":
+            args.extend([f"--{provider}-exe", str(runtime.path)])
+            if len(runtime.command) > 1:
+                node = runtime.command[0]
+    if node:
+        args.extend(["--node-exe", node])
     entry = {
         "command": command,
         "args": [*args, "--project", str(bridge.root), "mcp"],

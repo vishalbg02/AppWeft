@@ -1,14 +1,25 @@
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 from .bridge import Bridge
+from .clients import MODES
 
 
 def main():
     parser = argparse.ArgumentParser(prog="appweft")
     parser.add_argument("--project", default=".", help="Shared project folder")
+    parser.add_argument("--data-dir", help="Override APPWEFT_DATA for this process")
+    parser.add_argument(
+        "--runtime",
+        choices=MODES,
+        help="Choose desktop bundles, terminal installations, or automatic discovery",
+    )
+    parser.add_argument("--node-exe", type=Path)
+    parser.add_argument("--codex-exe", type=Path)
+    parser.add_argument("--claude-exe", type=Path)
     parser.add_argument(
         "action",
         choices=[
@@ -33,6 +44,18 @@ def main():
     parser.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
     try:
+        if args.data_dir:
+            os.environ["APPWEFT_DATA"] = args.data_dir
+        if os.environ.get("APPWEFT_DATA"):
+            os.environ["APPWEFT_DATA"] = str(
+                Path(os.environ["APPWEFT_DATA"]).expanduser().resolve()
+            )
+        if args.runtime:
+            os.environ["APPWEFT_RUNTIME"] = args.runtime
+        for provider in ("codex", "claude", "node"):
+            path = getattr(args, provider + "_exe")
+            if path and path.is_absolute() and path.is_file():
+                os.environ.setdefault("APPWEFT_" + provider.upper(), str(path))
         bridge = Bridge(args.project)
         if args.action == "worker":
             return bridge.worker()
@@ -63,7 +86,7 @@ def main():
                 elif value.startswith("@"):
                     value = Path(value[1:]).read_text(encoding="utf-8-sig")
                 result = invoke(bridge, args.name, json.loads(value))
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(json.dumps(result, ensure_ascii=not sys.stdout.isatty(), indent=2))
     except Exception as exc:  # noqa: BLE001 - CLI error boundary
         parser.exit(1, f"App Weft: {exc}\n")
 

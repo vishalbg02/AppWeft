@@ -86,3 +86,49 @@ def test_compare(tmp_path):
     assert [
         picture((tmp_path / s["output"]).read_bytes()).getpixel((20, 20)) for s in shots
     ] == [(255, 0, 0), (0, 0, 255)] * 2
+
+
+def test_only_installed_clients_are_suggested(tmp_path, monkeypatch):
+    from playwright.sync_api import expect
+
+    monkeypatch.setenv("APPWEFT_DATA", str(tmp_path / "state"))
+    available = {"available": True, "source": "desktop"}
+    missing = {"available": False, "error": "No local client installed"}
+    clients = {"claude": available, "codex": missing}
+    monkeypatch.setattr("appweft.clients.availability", lambda: clients)
+    project = Bridge(tmp_path)
+    http, url = dashboard(project, 0)
+    with running(http), sync_playwright() as p:
+        browser = p.chromium.launch(
+            **(
+                {}
+                if Path(p.chromium.executable_path).exists()
+                else {"channel": "chrome"}
+            )
+        )
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.set_default_timeout(6000)
+        page.goto(url)
+        page.get_by_text("Start a handoff").wait_for()
+        page.locator("#compose").click()
+        target = page.locator("[name=target]")
+        expect(target).to_have_value("claude")
+        expect(page.locator("#send")).to_be_enabled()
+        page.locator("[name=kind]").select_option("image")
+        expect(page.locator("#send")).to_be_disabled()
+        expect(page.locator("#fields small")).to_have_text(missing["error"])
+        page.locator("#close").click()
+        clients.update(claude=missing, codex=available)
+        page.locator("#compose").click()
+        expect(target).to_have_value("chatgpt")
+        expect(page.locator("#send")).to_be_enabled()
+        target.select_option("claude")
+        expect(page.locator("#send")).to_be_disabled()
+        page.locator("#close").click()
+        clients["codex"] = missing
+        page.locator("#compose").click()
+        expect(page.locator("#send")).to_be_disabled()
+        page.locator("[name=kind]").select_option("inbox")
+        expect(page.locator("#send")).to_be_enabled()
+        assert not project.inspect()
+        browser.close()

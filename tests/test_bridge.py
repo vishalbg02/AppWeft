@@ -234,7 +234,7 @@ def test_mcp_round_trip(project):
     async def connect():
         entry = next(iter(setup(project, "config", None)["mcpServers"].values()))
         params = StdioServerParameters(
-            **entry, env={"APPWEFT_DATA": str(project.state.parent)}
+            **entry, env={"APPWEFT_DATA": str(project.state.parent / "other host")}
         )
         async with (
             stdio_client(params) as (reader, writer),
@@ -262,3 +262,22 @@ def test_mcp_round_trip(project):
             assert project.inspect(job)["items"][0]["answer"] == "received"
 
     asyncio.run(connect())
+
+
+def test_registered_client_paths(project, monkeypatch):
+    import subprocess
+
+    # Stand in for both native clients with a known --version command.
+    for client in ("CODEX", "CLAUDE"):
+        monkeypatch.setenv("APPWEFT_" + client, sys.executable)
+    entry = next(iter(setup(project, "config", None)["mcpServers"].values()))
+    for client in ("CODEX", "CLAUDE"):
+        monkeypatch.delenv("APPWEFT_" + client)
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.setenv("USERPROFILE", str(project.root))
+    monkeypatch.setenv("APPDATA", str(project.root))
+    output = subprocess.check_output([entry["command"], *entry["args"][:-1], "doctor"])
+    info = json.loads(output)
+    for client in ("codex", "claude"):
+        assert info[client]["version"].startswith("Python ")
+        assert not info[client]["authenticated"]

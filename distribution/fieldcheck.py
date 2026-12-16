@@ -25,7 +25,8 @@ MARKERS = re.compile(
     r"unchanged sample and both previews|separate process reopened history|"
     r"PDF and spreadsheet|web research|temporary Codex CLI|image review and export)|"
     r"(?:claude|codex) (?:[0-9.]+(?:-alpha\.\d+)?|version unavailable)|"
-    r"\d+ passed in [0-9.]+s|"
+    r"\d+ passed(?:, \d+ skipped)? in [0-9.]+s|"
+    r"Native extension manifest launched MCP with a selected project\.|"
     r"Portable MCP, queue worker, image attachment and project output verified\.|"
     r"Packaged dashboard, shared MCP history and download verified\."
 )
@@ -187,7 +188,12 @@ def main():
             run("unpacked-mcp-and-dashboard", [PYTHON, "distribution/smoke.py"])
     else:
         built = True
-    for path in [OUT / "App-Weft-0.3.0.zip", native, native_exe]:
+    for path in [
+        OUT / "App-Weft-0.3.0.zip",
+        native,
+        native.with_suffix(".mcpb"),
+        native_exe,
+    ]:
         if path.is_file():
             data["artifacts"][path.name] = sha(path)
     save(data)

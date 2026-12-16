@@ -8,7 +8,7 @@ from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import files
+from . import clients, files
 from .api import compact, invoke, thumbnail
 
 
@@ -101,7 +101,13 @@ def dashboard(bridge, port):
                         200, bridge.artifact(item), "application/octet-stream"
                     )
                 if req["tool"] == "workspace":
-                    result = {"name": bridge.root.name, "path": str(bridge.root)}
+                    result = {
+                        "name": bridge.root.name,
+                        "path": str(bridge.root),
+                        "clients": clients.availability(),
+                    }
+                elif req["tool"] == "runtimes":
+                    result = clients.availability()
                 elif req["tool"] == "overview":
                     result = overview(bridge)
                 elif req["tool"] == "connections":

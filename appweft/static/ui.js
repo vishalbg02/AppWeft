@@ -144,6 +144,7 @@ function form(title, action, fn) {
   $("submitActions").hidden = false;
   $("form").className = "";
   $("title").textContent = title;
+  $("send").disabled = false;
   $("send").textContent =
     demo && action && action !== "Download" ? "Simulate · " + action : action;
   $("result").textContent = "";
@@ -237,15 +238,35 @@ function regionPicker(src) {
   );
   return () => region;
 }
+function clientFor(target) {
+  return demo
+    ? { available: true }
+    : workspace.clients[target === "claude" ? "claude" : "codex"];
+}
+function defaultTarget() {
+  return !clientFor("codex").available && clientFor("claude").available
+    ? "claude"
+    : "chatgpt";
+}
+function sourceLabel(source) {
+  return (
+    {
+      desktop: "Desktop bundle",
+      terminal: "Terminal",
+      override: "Configured path",
+    }[source] || ""
+  );
+}
 async function compose(
   thread = "",
   source = "",
   src = "",
   initialKind = "text",
-  initialTarget = "chatgpt",
+  initialTarget = "",
   preset = "",
   initialPrompt = "",
 ) {
+  if (!demo) workspace.clients = await api("runtimes");
   const profiles = await api("presets");
   const key = crypto.randomUUID();
   form(thread ? "Continue thread" : "New job", "Queue job", async (data) => {
@@ -294,11 +315,11 @@ async function compose(
     "Send to",
     "target",
     ["chatgpt", "claude", "codex"],
-    initialTarget,
+    initialTarget || defaultTarget(),
   );
-  target.options[0].text = "ChatGPT Desktop · local Codex";
+  target.options[0].text = "Codex · saved thread";
   target.options[1].text = "Claude Code";
-  target.options[2].text = "Codex CLI · temporary";
+  target.options[2].text = "Codex · temporary";
   ["Question", "Image batch", "Web research"].forEach(
     (name, i) => (kind.options[i].text = name),
   );
@@ -311,12 +332,20 @@ async function compose(
         "Try a sample reply. No model calls or access to your files. Reload to reset.";
       return;
     }
+    const client = clientFor(target.value);
+    $("send").disabled = kind.value !== "inbox" && !client.available;
+    if ($("send").disabled) {
+      hint.textContent = client.error;
+      return;
+    }
     hint.textContent =
       kind.value === "inbox"
         ? "This task waits for a person to reply."
         : target.value === "chatgpt"
-          ? "Uses ChatGPT sign-in. The local thread stays in desktop history."
-          : "Runs automatically with the selected client.";
+          ? sourceLabel(client.source) +
+            " · Uses ChatGPT sign-in and keeps a local Codex thread."
+          : sourceLabel(client.source) +
+            " · Runs automatically with the selected client.";
   };
   const prompt = field("Request", "prompt", "long", initialPrompt, true);
   const files = field(
@@ -347,6 +376,8 @@ async function compose(
       if (target.value === "claude") target.value = "chatgpt";
       target.options[1].disabled = true;
     } else {
+      if (target.options[1].disabled && !initialTarget)
+        target.value = defaultTarget();
       target.options[1].disabled = false;
     }
     target.onchange();
@@ -379,7 +410,8 @@ function savePreset(profile = "", settings = {}) {
   field("Output folder", "folder", null, settings.folder || "").placeholder =
     "public/images";
 }
-function plan() {
+async function plan() {
+  if (!demo) workspace.clients = await api("runtimes");
   form("Plan images from a screenshot", "Create plan", async (data) => {
     const job = await api("asset_plan", data);
     selected = job.id;
@@ -389,7 +421,20 @@ function plan() {
   });
   field("Project screenshot", "screenshot", null, "", true).placeholder =
     "screenshots/home.png";
-  field("Send to", "target", ["chatgpt", "codex", "claude"], "chatgpt");
+  const target = field(
+    "Send to",
+    "target",
+    ["chatgpt", "codex", "claude"],
+    defaultTarget(),
+  );
+  const hint = el("small");
+  $("fields").append(hint);
+  target.onchange = () => {
+    const client = clientFor(target.value);
+    $("send").disabled = !client.available;
+    hint.textContent = client.error || sourceLabel(client.source);
+  };
+  target.onchange();
 }
 function tools() {
   form("Project tools", "Run", async (data) => {
@@ -536,6 +581,23 @@ function help() {
         "callout",
       ),
     );
+  if (!demo) {
+    body.append(el("h3", "Detected on this computer"));
+    for (const [key, client] of Object.entries(workspace.clients)) {
+      body.append(
+        row(
+          el("b", key === "claude" ? "Claude Code" : "Codex"),
+          el("span", sourceLabel(client.source) || client.error),
+        ),
+      );
+    }
+    body.append(
+      el(
+        "p",
+        "Either a desktop bundle or a terminal installation can provide each runtime. Open the desktop app’s Code or Codex view once to finish setup.",
+      ),
+    );
+  }
   body.append(
     el("h3", "From your project folder"),
     el(
@@ -559,11 +621,15 @@ function help() {
           for (const k of ["claude", "codex"])
             result.append(
               row(
-                el("b", targets[k]),
+                el("b", k === "claude" ? "Claude Code" : "Codex"),
                 el(
                   "span",
                   info[k].error ||
-                    (info[k].authenticated ? "Signed in" : "Sign in required"),
+                    sourceLabel(info[k].source) +
+                      " · " +
+                      (info[k].authenticated
+                        ? "Signed in"
+                        : "Sign in required"),
                 ),
               ),
             );
@@ -590,7 +656,7 @@ function buildNav() {
       "Plan images",
       () => {
         mobile();
-        plan();
+        return plan();
       },
       "nav",
     ),
@@ -679,7 +745,16 @@ function hero() {
   );
   container.replaceChildren(
     el("h1", "Start a handoff"),
-    el("p", "Send a task to Claude, ChatGPT Desktop or Codex."),
+    el(
+      "p",
+      clientFor("codex").available
+        ? clientFor("claude").available
+          ? "Send a task to Claude, ChatGPT Desktop or Codex."
+          : "Ask Codex a question, create images or research the web."
+        : clientFor("claude").available
+          ? "Ask Claude to review code, documents or screenshots."
+          : "Open MCP setup to connect Claude Code or Codex.",
+    ),
     actions,
   );
 }
@@ -879,14 +954,14 @@ function overview(rows) {
       [
         "text",
         "Get a second opinion",
-        "Try a short question in a local desktop thread.",
+        "Try a short question with an available assistant.",
         () =>
           compose(
             "",
             "",
             "",
             "text",
-            "chatgpt",
+            "",
             "",
             "What are two things to check before I launch a new website?",
           ),

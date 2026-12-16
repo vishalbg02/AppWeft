@@ -46,6 +46,7 @@ jobs:
           path: |
             dist/*.whl
             dist/*.zip
+            dist/*.mcpb
             dist/*.sha256
             dist/SHA256SUMS
       - name: Validate the offline Windows handoff in a clean source tree

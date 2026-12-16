@@ -27,12 +27,27 @@ MCP stands for **Model Context Protocol**. It lets an assistant call tools. App 
 
 **Try it in your browser.** Open the [sample workspace](https://vishalbg02.github.io/AppWeft/), select `fox.png`, then **Ask Claude**. Type “Will the ears fit a square crop?” and simulate the job. You’ll see a canned reply. The demo uses bundled examples, makes no model calls and resets on reload.
 
+## Choose your setup
+
+Each assistant needs a compatible local runtime and its own sign-in. A runtime is the executable App Weft calls to get a reply. App Weft can use one bundled with the desktop app, a terminal installation, or a mix. The desktop windows can stay closed during a terminal handoff. Account policies and client versions can affect availability.
+
+| What you have | What you can do |
+| --- | --- |
+| Both desktop apps | Open [Claude Desktop’s Code tab](https://code.claude.com/docs/en/desktop-quickstart) and [ChatGPT Desktop’s local Codex mode](https://learn.chatgpt.com/docs/extend/mcp) once. If both supply usable signed-in runtimes, launch the [standalone app](#portable-builds) and connect your folder without installing separate CLIs. |
+| Both terminal clients | Install Claude Code and Codex CLI. Use the [quick start](#quick-start) without either desktop app. A persistent Codex thread works through the local app server. |
+| One desktop app and the other terminal client | Use automatic discovery. Each side is located independently. |
+| Only Claude Code, bundled or standalone | Ask Claude to review selected documents, images and code, or save text reports. |
+| Only Codex, bundled or standalone | Ask questions, generate images, edit references and run research. Use ChatGPT sign-in for a saved thread. |
+| Neither runtime | Inspect saved work, manage presets and compare existing files locally. New AI replies need a provider. |
+
+Both runtimes are needed for a two-way handoff. An explicit request for a missing provider fails with setup guidance. App Weft never sends that request to another provider automatically. The dashboard suggests an installed runtime for new questions. **MCP setup → Check clients** checks versions and sign-in.
+
 ## What runs where
 
 | Destination | How the answer comes back |
 | --- | --- |
-| ChatGPT Desktop | A persistent **local Codex thread** in the desktop app. The bridge checks ChatGPT sign-in, sends the turn and returns the result and a desktop link. |
-| Claude Code | A restricted CLI process reads selected inputs and returns its answer automatically. |
+| ChatGPT Desktop | A persistent **local Codex thread** via the Codex app server. The bridge checks ChatGPT sign-in, sends the turn and returns the result and a desktop link. |
+| Claude Code | A restricted Claude Code process reads selected inputs and returns its answer automatically. |
 | Codex CLI | An ephemeral process handles a separate request without creating a persistent desktop thread. |
 | Claude Desktop and other local MCP clients | Registered clients can call the same tools subject to their own permissions. |
 
@@ -42,13 +57,13 @@ Read about [desktop modes](https://learn.chatgpt.com/docs/use-chatgpt), [shared 
 
 ## Quick start
 
-For the source install, use a trusted project on macOS or Windows. Install [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/), [Claude Code](https://code.claude.com/docs/en/quickstart) and [Codex](https://developers.openai.com/codex/cli/). Sign in to Claude Code and choose **Sign in with ChatGPT** in Codex. Some desktop installations already include a compatible Codex executable.
+For the source install on macOS or Windows, install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use your desktop runtimes or install [Claude Code](https://code.claude.com/docs/en/quickstart) and [Codex CLI](https://developers.openai.com/codex/cli/). Sign in to the clients you plan to use. Choose **Sign in with ChatGPT** in Codex. Some desktop versions manage sign-in separately. A desktop login alone does not guarantee the runtime is ready.
 
 ```sh
 uv tool install --python 3.12 git+https://github.com/vishalbg02/AppWeft.git
 ```
 
-If needed, run `uv tool update-shell` and open a new terminal. **Change to your target project directory** before connecting. Each command below registers the current folder.
+If needed, run `uv tool update-shell` and open a new terminal. **Change to your target project directory** before connecting. Run the connect commands only for hosts you want to use. You can run the dashboard on its own.
 
 ```sh
 appweft doctor
@@ -57,7 +72,22 @@ appweft connect chatgpt
 appweft dashboard
 ```
 
-Use `appweft connect claude-desktop` for Claude Desktop. Restart clients when convenient to reload MCP. ChatGPT Desktop and Codex share the local host registration, so choose either `connect chatgpt` or `connect codex`. Claude Code is project-local. **Codex and Claude Desktop registrations are user-wide**, pinned to one project each. Review [what access this grants](SECURITY.md) first.
+For Claude Desktop, use Local Code in the connected project or try the [desktop extension](#claude-desktop-extension). The legacy `appweft connect claude-desktop` command writes a JSON entry that some Chat versions do not surface. Restart clients when convenient to reload MCP. ChatGPT Desktop and Codex share the local host registration, so choose either `connect chatgpt` or `connect codex`. Claude Code is project-local. **Codex and Claude Desktop registrations are user-wide**, pinned to one project each. Review [what access this grants](SECURITY.md) first.
+
+### Choose which runtime to use
+
+Automatic mode checks the terminal search path and common installations first, then known desktop locations. To test just one source, run one of these commands.
+
+```sh
+appweft --runtime desktop doctor
+appweft --runtime terminal doctor
+```
+
+Use the same flag with `dashboard`, `connect`, `config` or `call`, or set `APPWEFT_RUNTIME` to `auto`, `desktop` or `terminal`. Explicit `APPWEFT_CODEX` and `APPWEFT_CLAUDE` absolute executable paths take priority over discovery. Clear those overrides before testing a single source. Open the relevant desktop Code view once if a bundled binary is missing. If that version supplies no compatible binary, install the matching standalone client. Reconnect a project if an installation moves. Avoid running workers with different settings against the same project at once.
+
+### Claude Desktop extension
+
+The experimental [MCP bundle](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) lets Claude Desktop launch App Weft directly. Choose the `.mcpb` for your OS and CPU from [Releases](https://github.com/vishalbg02/AppWeft/releases). Verify its checksum, open **Settings → Desktop app → Extensions → Manage** and select **Install Extension** where available. Select a trusted project folder. Check the tools in a new conversation. Avoid registering the same project twice. The bundle includes App Weft and Python. It needs a working provider runtime for model calls. Use the Local Code route if your client or organization does not expose local Chat extensions.
 
 ## Try both directions
 
@@ -100,7 +130,7 @@ Choose the **0.3.0 preview** on [GitHub Releases](https://github.com/vishalbg02/
 
 Compare the ZIP’s SHA-256 with the matching checksum using `shasum -a 256 FILENAME.zip` on macOS or `Get-FileHash FILENAME.zip -Algorithm SHA256` in PowerShell. Extract the whole folder. The standalone apps include Python. Enter a trusted project folder and select which clients to connect. Keep the installation in place while it is connected.
 
-**Unsigned preview.** Use the source installation if your OS blocks the executable. Authenticated two-way testing has been performed on macOS. Windows runs automated tests with synthetic inputs. See [known limitations](VERIFICATION.md#open-release-checks).
+**Unsigned preview.** Use the source installation if your OS blocks the executable. Authenticated handoffs were observed on macOS and Windows. The Windows report covered a mixed installation. Desktop-only discovery on Windows and the in-chat extension UI still need live confirmation. See [known limitations](VERIFICATION.md#open-release-checks).
 
 The smaller cross-platform ZIP requires uv and internet for first launch. Run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` for an installation check without client registration.
 
@@ -174,7 +204,7 @@ uv run --locked pytest -q
 uv run --locked python distribution/build.py
 ```
 
-Build outputs are the wheel, launcher ZIP and SHA256SUMS in dist. For a standalone build on macOS or Windows run `uv run --locked python distribution/native.py` and then `uv run --locked python distribution/smoke.py`. GitHub Actions tests the unpacked launcher on each target OS. Full provider tests require a signed-in machine and are kept separate from CI.
+Build outputs are the wheel, launcher ZIP and SHA256SUMS in dist. Native builds also produce a platform-specific Claude Desktop extension. For a standalone build on macOS or Windows run `uv run --locked python distribution/native.py` and then `uv run --locked python distribution/smoke.py`. GitHub Actions tests the unpacked launcher on each target OS. Full provider tests require a signed-in machine and are kept separate from CI.
 
 Build the public sample with `python demo/build.py`, then serve `dist/site` with a local static HTTP server. It contains only the dashboard, sample data and licenses.
 

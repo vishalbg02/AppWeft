@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Run the commands in the README from a clean checkout. The local macOS run passed 38 pytest cases, Ruff lint and formatting, and `node --check appweft/static/ui.js`. [GitHub Actions](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml) records each commit's OS-specific results. Use the run matching the commit under review.
+Run the commands in the README from a clean checkout. The local macOS run passed 60 pytest cases, Ruff lint and formatting, and `node --check appweft/static/ui.js`. [GitHub Actions](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml) records each commit's OS-specific results. Use the run matching the commit under review.
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
@@ -11,6 +11,20 @@ Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed a
 - The [cross-platform run](https://github.com/vishalbg02/AppWeft/actions/runs/49714210324) passed on all three systems. Test data for provider replies is synthetic in CI.
 - The [deployed sample](https://vishalbg02.github.io/AppWeft/) loaded on Chromium at 1440 and 390 pixels. A visitor opened an example image and simulated a Claude job. Automated network checks recorded only static GETs from the sample site. The local test also exercises search, approval, saved replies, resetting the sample and layout down to 320 pixels.
 - A separate macOS test installed 0.3.0 from the public Git repository at `9728eb1` into a clean tool folder. An MCP client discovered 12 tools. The local desktop thread returned LARCH 727. Claude added eight on the same App Weft thread and saved LARCH 735 in the project. The original desktop thread then subtracted four from Claude’s total and returned LARCH 731. No inbox step was used.
+
+### Windows 11 x64 field report
+
+The supplied acceptance ZIP was checked against all four SHA-256 entries. Applying the reviewed patch to `82421d9` reproduced its recorded source fingerprint. The machine-readable report is for seven offline phases after the patch. The following signed-in evidence comes from the accompanying Windows test notes.
+
+- Real Claude Code and local Codex calls returned 727, 735 and 731 on a persistent thread. A fresh process reopened history. The earlier Windows build generated two 1254 × 1254 images, paused and resumed, preserved the first SHA-256, exported an identical copy and returned both previews. Document analysis, live web search, screenshot planning, a region edit and a Claude review were observed.
+- Windows Claude Desktop Local Code used the registered server after the executable discovery repair. Ordinary Claude Chat did not discover the legacy JSON registration. The reverse call completed in a local Codex app-server session. Visible ChatGPT UI and link navigation were unverified.
+- The patched local Windows suite reported 38 passes and one skip because the PC lacked symlink privileges. The team observed a rejected external directory junction. The signed-in test used installed terminal clients alongside desktop apps.
+- The three fixes preserve an explicit data directory across hosts, carry executable locations into clients with a minimal search path and keep redirected JSON readable for Unicode projects. The Windows notes describe temporary test files and client history that may remain on that machine.
+
+### Runtime discovery and native extension
+
+- A separate signed-in Mac check used the desktop-bundled executables only, then standalone terminal installations only, then both mixed pairs. All four completed the three-turn sequence and saved a reply. Both single-source runs also covered PDF and spreadsheet analysis, temporary Codex execution and web research. The machine had both kinds of installation and existing credentials. Runtime choice was isolated for each check.
+- Fixtures cover all 16 combinations of desktop, terminal, both or missing for each provider under three discovery modes. Browser tests check the default recipient and prevent submitting to unavailable clients. CI launches the unpacked extension using its manifest and a synthetic selected folder. That test checks stdio, tools, attachments and file delivery independently from the Claude GUI.
 
 ## Earlier live macOS checks
 
@@ -47,7 +61,7 @@ Add `--live` to send synthetic prompts, generate two images, approve the sample 
 
 ## Open release checks
 
-- Run the authenticated handoff, restart and image workflows on Windows. CI verifies the Windows software paths and launcher with test inputs.
-- Repeat in visible desktop conversations. Claude Desktop was left running to preserve work already in progress. Loading its configured stdio command does not establish a successful in-app conversation.
+- Verify desktop-only and terminal-only discovery on separate signed-in Windows installations. The earlier field report exercised a mixed PC. CI uses fixtures and unpacked programs.
+- Verify the new extension in ordinary Claude Chat and confirm the visible ChatGPT Desktop reverse handoff and thread link. Client policy and release channel may limit discovery.
 - The optional Codex plugin installed locally, but plugin-only tool discovery was not confirmed. Keep direct registration enabled. The automatic route uses local Codex desktop threads. Ordinary cloud ChatGPT conversation control, a remote connector and a public plugin listing are outside the verified scope.
 - The small launcher distribution requires uv and internet on first use. The separate standalone ZIP includes the runtime. Its smoke test unpacks to a new path, discovers tools via stdio, reads an image and completes an inbox request using detached workers. Trusted publisher signing, macOS notarization, clean-machine onboarding and a release review remain before general distribution.

@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
@@ -59,7 +60,7 @@ async def check_dashboard(exe, project, env):
         await server.wait()
 
 
-async def check(base):
+async def check(base, extension=None):
     project = base / "Demo project ü"
     project.mkdir()
     exe = base / "appweft" / ("appweft.exe" if os.name == "nt" else "appweft")
@@ -74,6 +75,16 @@ async def check(base):
     )
     entry = next(iter(json.loads(result.stdout)["mcpServers"].values()))
     assert Path(entry["command"]).samefile(exe)
+    if extension:
+        config = extension["server"]["mcp_config"]
+        entry = {
+            "command": config["command"].replace("${__dirname}", str(base)),
+            "args": [
+                arg.replace("${user_config.project}", str(project))
+                for arg in config["args"]
+            ],
+        }
+        assert Path(entry["command"]).samefile(exe)
     image = project / "sample.png"
     Image.new("RGB", (12, 18), "orange").save(image)
     params = StdioServerParameters(**entry, env=env, cwd=project)
@@ -118,7 +129,10 @@ async def check(base):
         print(
             "Portable MCP, queue worker, image attachment and project output verified."
         )
-    await check_dashboard(exe, project, env)
+    if extension:
+        print("Native extension manifest launched MCP with a selected project.")
+    else:
+        await check_dashboard(exe, project, env)
 
 
 if __name__ == "__main__":
@@ -132,3 +146,16 @@ if __name__ == "__main__":
         else:
             shutil.unpack_archive(archive, folder)
         asyncio.run(check(base))
+
+    with tempfile.TemporaryDirectory(prefix="App Weft extension ") as folder:
+        base = Path(folder)
+        bundle = archive.with_suffix(".mcpb")
+        with zipfile.ZipFile(bundle) as z:
+            spec = json.loads(z.read("manifest.json"))
+            assert spec["user_config"]["project"]["required"]
+            assert spec["compatibility"]["platforms"] == [sys.platform]
+            if sys.platform == "darwin":
+                subprocess.run(["ditto", "-x", "-k", str(bundle), folder], check=True)
+            else:
+                z.extractall(base)
+        asyncio.run(check(base, spec))

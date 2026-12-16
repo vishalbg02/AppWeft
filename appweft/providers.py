@@ -3,7 +3,6 @@
 import json
 import os
 import re
-import shutil
 import signal
 import subprocess
 import tempfile
@@ -11,47 +10,12 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
+from .clients import discover
 from .files import read
 
 
 def command(name):
-    custom = os.environ.get(f"APPWEFT_{name.upper()}")
-    home = Path.home()
-    candidates = [
-        shutil.which(name),
-        home / ".local/bin" / (name + (".exe" if os.name == "nt" else "")),
-        Path("/opt/homebrew/bin") / name,
-        Path("/usr/local/bin") / name,
-    ]
-    if name == "codex":
-        for app in ("ChatGPT", "Codex"):
-            resources = Path("/Applications") / f"{app}.app/Contents/Resources"
-            candidates.extend(
-                [
-                    resources / "codex-cli/CodexCLI.app/Contents/MacOS/codex",
-                    resources / "codex",
-                ]
-            )
-    if os.name == "nt":
-        candidates.append(Path(os.environ.get("APPDATA", home)) / "npm" / f"{name}.cmd")
-    for candidate in [custom] if custom else candidates:
-        if not candidate or not Path(candidate).is_file():
-            continue
-        path = Path(candidate).absolute()
-        if os.name == "nt" and path.suffix.lower() in {".cmd", ".bat", ".ps1"}:
-            module = {
-                "codex": "@openai/codex/bin/codex.js",
-                "claude": "@anthropic-ai/claude-code/cli.js",
-            }[name]
-            script = path.parent / "node_modules" / module
-            node = shutil.which("node")
-            if script.is_file() and node:
-                return [node, str(script)]
-            continue
-        return [str(path)]
-    raise RuntimeError(
-        f"Install {name} or set APPWEFT_{name.upper()} to its executable"
-    )
+    return discover(name).command
 
 
 @contextmanager
