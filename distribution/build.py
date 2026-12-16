@@ -31,6 +31,7 @@ def main():
             "PLAN.md",
             "VERIFICATION.md",
             "docs/dashboard.png",
+            "docs/reference-edit.png",
             "LICENSE",
             "NOTICE",
             "SECURITY.md",

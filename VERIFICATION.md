@@ -1,12 +1,18 @@
-# App Weft 0.2.0 verification
+# App Weft verification
 
 ## Automated checks
 
-Run the commands in the README from a clean checkout. The local macOS run passed 37 pytest cases, Ruff lint and formatting, and `node --check appweft/static/ui.js`. [GitHub Actions](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml) records each commit's OS-specific results. Use the run matching the commit under review.
+Run the commands in the README from a clean checkout. The local macOS run passed 38 pytest cases, Ruff lint and formatting, and `node --check appweft/static/ui.js`. [GitHub Actions](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml) records each commit's OS-specific results. Use the run matching the commit under review.
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
-## Live macOS checks
+## 0.3.0 preview
+
+- The [cross-platform run](https://github.com/vishalbg02/AppWeft/actions/runs/49714210324) passed on all three systems. Test data for provider replies is synthetic in CI.
+- The [deployed sample](https://vishalbg02.github.io/AppWeft/) loaded on Chromium at 1440 and 390 pixels. A visitor opened an example image and simulated a Claude job. Automated network checks recorded only static GETs from the sample site. The local test also exercises search, approval, saved replies, resetting the sample and layout down to 320 pixels.
+- A separate macOS test installed 0.3.0 from the public Git repository at `9728eb1` into a clean tool folder. An MCP client discovered 12 tools. The local desktop thread returned LARCH 727. Claude added eight on the same App Weft thread and saved LARCH 735 in the project. The original desktop thread then subtracted four from Claude’s total and returned LARCH 731. No inbox step was used.
+
+## Earlier live macOS checks
 
 Observed with Claude Code 2.1.301 and Codex CLI 0.178.0-alpha.5 using existing client authentication. Inputs were synthetic. These runs used real provider calls and were separate from the automated suite.
 
@@ -15,7 +21,7 @@ Observed with Claude Code 2.1.301 and Codex CLI 0.178.0-alpha.5 using existing c
 | Claude Code to Codex | Claude Code invoked the local MCP server. Codex identified a Python zero denominator and returned the CEDAR marker with a suggested fix. |
 | Codex to Claude Code | A fresh Codex session sent the same App Weft thread to Claude. Claude recovered CEDAR and wrote a matching pytest example. Noninteractive tool access had to be granted for the test session. |
 | Batch of 10 | Job `19b822b71bd82fc545a6db60744dfb23` paused at one and resumed from a separate process. Ten distinct PNG files decoded at 1254 × 1254. The first image retained SHA-256 `affa575a363cfc215e50fd36f180631da86df580b404a53c971ae176f4705630`. |
-| Reference edit | Claude described the blue wool knot. Codex returned the edited orange knot. See [dashboard capture](docs/dashboard.png). |
+| Reference edit | Claude described the blue wool knot. Codex returned the edited orange knot. See [dashboard capture](docs/reference-edit.png). |
 | Files and research | Claude combined 13 PDF samples and 7 XLSX samples, returning 20 and JUNIPER. Codex continued with 21 and JUNIPER. A web search returned a direct Claude support article. |
 | Desktop integration | Claude Code reported the server connected. A fresh MCP client launched the Claude Desktop configuration and listed the original ten tools. The Codex app server also listed ten tools and retrieved a known job using direct MCP registration. |
 
@@ -32,6 +38,12 @@ The [public build](https://github.com/vishalbg02/AppWeft/actions/runs/4961443604
 - The installed Claude Desktop stdio entry exposed 12 tools to an MCP client. An ask_chatgpt call returned IRIS 133. A separate call to ask_claude through the registered desktop app server returned IRIS 19 on that shared thread.
 - In another live desktop batch the queue paused after the orange origami fox. The second call used the first image as a reference and produced a red origami crab on the same persistent thread. The first file retained its original modification time. Both 1254 × 1254 outputs matched their recorded SHA-256 hashes, and Claude identified both from the attachments.
 - The suite also exercises protocol fixtures with out-of-order events, authentication rejection, refusal of active nested MCP connections, interrupted turns, cross-client context and malformed image results.
+
+## Reproduce the signed-in checks
+
+The [Windows handoff](docs/WINDOWS-CHECK.md) covers both the automatic checks and visible client conversations. Use a fresh checkout and a disposable project. After the development setup in the README, run `uv run --locked python distribution/fieldcheck.py` on Apple Silicon macOS or Windows x64. It builds the app and creates `dist/AppWeft-results.zip` with a text summary and structured results. Review both before sharing. CI exercises the offline checks only.
+
+Add `--live` to send synthetic prompts, generate two images, approve the sample automatically, review the images, process sample documents and search the web through the installed clients. These checks consume provider quota and may leave synthetic requests in client history. They create an isolated temporary test project. The script does not register MCP clients or open existing chats. A pass does not establish visible desktop interaction. For just the three text turns, use `uv run --locked python distribution/live.py --live`.
 
 ## Open release checks
 

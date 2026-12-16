@@ -48,3 +48,14 @@ jobs:
             dist/*.zip
             dist/*.sha256
             dist/SHA256SUMS
+      - name: Validate the offline Windows handoff in a clean source tree
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          git archive -o "$env:RUNNER_TEMP/source.zip" HEAD
+          Expand-Archive "$env:RUNNER_TEMP/source.zip" "$env:RUNNER_TEMP/check"
+          Set-Location "$env:RUNNER_TEMP/check"
+          uv run --locked python distribution/fieldcheck.py --commit "${{ github.sha }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive dist/AppWeft-results.zip dist/results
+          Get-Content dist/results/summary.txt

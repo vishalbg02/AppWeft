@@ -12,6 +12,51 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from PIL import Image
+from playwright.async_api import async_playwright, expect
+
+
+async def check_dashboard(exe, project, env):
+    """Verify the unpacked executable serves the real UI and previous MCP output."""
+    server = await asyncio.create_subprocess_exec(
+        str(exe),
+        "dashboard",
+        "--no-open",
+        cwd=project,
+        env=env,
+        stdout=asyncio.subprocess.PIPE,
+    )
+    try:
+        url = (await asyncio.wait_for(server.stdout.readline(), 30)).decode().strip()
+        assert url.startswith("http://127.0.0.1:") and "/#" in url
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(
+                **(
+                    {}
+                    if Path(p.chromium.executable_path).exists()
+                    else {"channel": "chrome"}
+                )
+            )
+            page = await browser.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on(
+                "response",
+                lambda r: errors.append(r.status) if r.status >= 400 else None,
+            )
+            await page.goto(url)
+            await expect(page.locator("#project")).to_have_text(project.name)
+            await page.locator(".file").first.click()
+            await expect(page.locator(".inspect pre")).to_have_text("Orange")
+            async with page.expect_download() as download:
+                await page.locator("#send").click()
+            assert (await (await download.value).path()).read_bytes() == b"Orange"
+            assert not errors, errors
+            await browser.close()
+            print("Packaged dashboard, shared MCP history and download verified.")
+    finally:
+        if server.returncode is None:
+            server.terminate()
+        await server.wait()
 
 
 async def check(base):
@@ -38,6 +83,7 @@ async def check(base):
     ):
         await session.initialize()
         tools = {tool.name for tool in (await session.list_tools()).tools}
+        assert len(tools) == 12
         assert {"ask_claude", "ask_chatgpt", "submit", "control", "status"} <= tools
 
         async def call(tool, **kw):
@@ -72,6 +118,7 @@ async def check(base):
         print(
             "Portable MCP, queue worker, image attachment and project output verified."
         )
+    await check_dashboard(exe, project, env)
 
 
 if __name__ == "__main__":
