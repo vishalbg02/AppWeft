@@ -60,3 +60,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Expand-Archive dist/AppWeft-results.zip dist/results
           Get-Content dist/results/summary.txt
+      - name: Rehearse the final Windows kit without provider credentials
+        if: runner.os == 'Windows'
+        run: uv run --locked python distribution/windows_kit.py ${{ github.sha }} dist --rehearse
