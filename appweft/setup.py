@@ -143,7 +143,9 @@ def setup(bridge, action, client):
     if action == "config":
         return {"mcpServers": {name: entry}}
     if action == "plugin":
-        dest = bridge.state / "marketplace"
+        # Reusing the old directory can leave a higher-priority plugin.json
+        # that hides .mcp.json from Codex. Preserve older installations.
+        dest = bridge.state / "codex-marketplace"
         plugin = dest / "plugins" / name
         description = (
             "Local Claude and ChatGPT desktop handoffs for " + bridge.root.name
@@ -172,10 +174,6 @@ Do not relay a reply to another agent without a user request.
             plugin / "skills/appweft/SKILL.md", instructions.encode(), replace=True
         )
         config = {
-            plugin / "plugin.json": {
-                "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-                **manifest,
-            },
             plugin / ".codex-plugin/plugin.json": {
                 **manifest,
                 "skills": "./skills/",
@@ -187,10 +185,6 @@ Do not relay a reply to another agent without a user request.
                 },
             },
             plugin / ".mcp.json": {"mcpServers": {name: entry}},
-            plugin / "mcp.json": {
-                "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
-                "mcpServers": {name: dict(type="stdio", **entry)},
-            },
             dest / ".agents/plugins/marketplace.json": {
                 "name": name + "-local",
                 "interface": {"displayName": "App Weft · " + bridge.root.name},

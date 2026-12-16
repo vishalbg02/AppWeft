@@ -227,7 +227,7 @@ def test_desktop(project):
     configure_desktop(path, name, entry, True)
     assert json.loads(path.read_text()) == {"mcpServers": {"other": {}}, "mode": "work"}
     marketplace = setup(project, "plugin", None)
-    assert (Path(marketplace["marketplace"]) / "plugins" / name / "mcp.json").exists()
+    assert (Path(marketplace["marketplace"]) / "plugins" / name / ".mcp.json").exists()
 
 
 def test_mcp_round_trip(project):

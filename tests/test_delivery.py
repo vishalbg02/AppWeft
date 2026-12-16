@@ -134,13 +134,20 @@ def test_generated_plugin(tmp_path, monkeypatch):
 
     monkeypatch.setenv("APPWEFT_DATA", str(tmp_path / "state"))
     project = Bridge(tmp_path)
+    name = next(iter(setup(project, "config", None)["mcpServers"]))
+    legacy = project.state / "marketplace" / "plugins" / name / "plugin.json"
+    legacy.parent.mkdir(parents=True)
+    legacy.write_text("{}")
     result = setup(project, "plugin", None)
     name = result["name"]
     root = Path(result["marketplace"]) / "plugins" / name
     entry = setup(project, "config", None)["mcpServers"][name]
-    for file in [".mcp.json", "mcp.json"]:
-        config = json.loads((root / file).read_bytes())["mcpServers"][name]
-        assert config["command"] == entry["command"]
-        assert config["args"] == entry["args"]
+    assert legacy.read_text() == "{}"
+    assert not (root / "plugin.json").exists()
+    assert not (root / "mcp.json").exists()
+    manifest = json.loads((root / ".codex-plugin/plugin.json").read_bytes())
+    assert manifest["mcpServers"] == "./.mcp.json"
+    config = json.loads((root / ".mcp.json").read_bytes())["mcpServers"][name]
+    assert config == entry
     assert (root / "assets/logo.png").stat().st_size > 100
     assert (root / "skills/appweft/SKILL.md").is_file()

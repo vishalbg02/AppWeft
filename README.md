@@ -134,7 +134,7 @@ Compare the ZIP’s SHA-256 with the matching checksum using `shasum -a 256 FILE
 
 The smaller cross-platform ZIP requires uv and internet for first launch. Run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` for an installation check without client registration.
 
-For a different local MCP host, use the entry from `appweft config`. The optional `appweft plugin` command generates a local Codex marketplace and skill. Keep direct MCP registration enabled for reliable tool discovery.
+For a different local MCP host, use the entry from `appweft config`. The optional `appweft plugin` command generates a local Codex marketplace and skill. Direct MCP registration is the simplest setup. To try the plugin separately, run `appweft plugin`, then `codex plugin marketplace add "PATH"` and `codex plugin add NAME@NAME-local` using its returned marketplace path and name. If an older preview installed the plugin but showed no tools, remove that plugin and marketplace using the uninstall commands below, then regenerate and install from the new path. Do not register the same project twice.
 
 ## Generate a batch
 
