@@ -4,6 +4,7 @@ import Foundation
 @main struct ModeSelectorTests {
     static func main() {
         testViews()
+        testProductWords()
         testMenu()
         for client in [Client.chatgpt, .claude] {
             let other = client.work
@@ -112,4 +113,24 @@ func testMenu() {
     let rejected = menu("chatgpt", initial: duplicate, scan: { header }, same: ==,
                         press: { _ in fatalError() }, pause: {})
     precondition(rejected.status == "no_verified_switch")
+}
+
+func testProductWords() {
+    let header = CGRect(x: 800, y: 110, width: 128, height: 32)
+    func word(_ name: String, _ y: CGFloat, dx: CGFloat = 0) -> ProductWord {
+        ProductWord(name: name, box: CGRect(x: 812 + dx, y: y, width: 57, height: 14))
+    }
+    for view in ["chatgpt", "codex"] {
+        let title = word(view, 118)
+        let chat = word("chatgpt", 155)
+        let code = word("codex", 208)
+        precondition(ProductLayout([title], header: header)?.current == view)
+        precondition(ProductLayout([code, title, chat], header: header)?.rows.count == 2)
+        for invalid in [[title, title], [chat, code], [title, chat], [title, code],
+                        [title, chat, code, code], [title, chat, word("codex", 158)],
+                        [title, word("codex", 155), word("chatgpt", 208)],
+                        [title, chat, word("codex", 208, dx: 28)]] {
+            precondition(ProductLayout(invalid, header: header) == nil)
+        }
+    }
 }

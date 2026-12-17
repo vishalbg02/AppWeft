@@ -67,7 +67,7 @@ async def check(base, extension=None):
     env = {**os.environ, "APPWEFT_DATA": str(base / "private")}
     env.pop("APPWEFT_ENABLE_MODES", None)
     if sys.platform == "darwin" and os.environ.get("APPWEFT_BUILD_MODES") == "1":
-        helper = exe.parent / "App Weft Views.app"
+        helper = exe.parent / "App Weft Sidebar.app"
         await asyncio.to_thread(
             subprocess.run,
             ["/usr/bin/codesign", "--verify", "--strict", helper],

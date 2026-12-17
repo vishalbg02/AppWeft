@@ -7,24 +7,33 @@ from pathlib import Path
 
 
 def build(parent: Path):
-    app = parent / "App Weft Views.app"
+    app = parent / "App Weft Sidebar.app"
     contents = app / "Contents"
-    binary = contents / "MacOS" / "AppWeftViews"
+    binary = contents / "MacOS" / "AppWeftSidebar"
     binary.parent.mkdir(parents=True, exist_ok=True)
     info = {
         "CFBundleExecutable": binary.name,
-        "CFBundleIdentifier": "io.github.vishalbg02.appweft.views",
+        "CFBundleIdentifier": "io.github.vishalbg02.appweft.sidebar",
         "CFBundleName": app.stem,
         "CFBundlePackageType": "APPL",
-        "CFBundleShortVersionString": "0.1",
-        "CFBundleVersion": "1",
+        "CFBundleShortVersionString": "0.2",
+        "CFBundleVersion": "2",
+        "NSScreenCaptureUsageDescription": "Verify the ChatGPT sidebar product label and menu locally when visual checks are enabled.",
         "LSUIElement": True,
         "NSAccessibilityUsageDescription": "Check and switch views in ChatGPT and Claude.",
     }
     (contents / "Info.plist").write_bytes(plistlib.dumps(info))
     source = Path(__file__).with_name("ModeSelector.swift")
     subprocess.run(
-        ["/usr/bin/swiftc", "-parse-as-library", "-O", source, "-o", binary],
+        [
+            "/usr/bin/swiftc",
+            "-parse-as-library",
+            "-O",
+            source,
+            source.with_name("ProductPicker.swift"),
+            "-o",
+            binary,
+        ],
         check=True,
     )
     subprocess.run(["/usr/bin/codesign", "-fs", "-", app], check=True)

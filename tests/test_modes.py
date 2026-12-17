@@ -18,6 +18,7 @@ def mac(monkeypatch, tmp_path):
     monkeypatch.setattr(modes, "helper", lambda: tmp_path)
     monkeypatch.setattr(modes, "user_cache_path", lambda *a, **kw: tmp_path)
     monkeypatch.delenv("APPWEFT_ENABLE_MODES", raising=False)
+    monkeypatch.delenv("APPWEFT_VISUAL_MODES", raising=False)
     monkeypatch.delenv("APPWEFT_RUNTIME", raising=False)
     return tmp_path
 
@@ -137,6 +138,7 @@ def test_native_selector(tmp_path):
             "TESTING",
             "-parse-as-library",
             "distribution/macos/ModeSelector.swift",
+            "distribution/macos/ProductPicker.swift",
             "tests/ModeSelectorTests.swift",
             "-o",
             binary,
@@ -275,3 +277,106 @@ def test_routing_reports_missing_client_independently(mac, monkeypatch):
     monkeypatch.setenv("APPWEFT_ENABLE_MODES", "1")
     other = invoke(None, "routing", {"target": "claude"})
     assert other["source"] == "desktop" and other["desktop_view_tool"] == "desktop_mode"
+
+
+def test_visual_mode_is_set_by_host_only(mac, monkeypatch):
+    monkeypatch.setenv("APPWEFT_ENABLE_MODES", "1")
+    monkeypatch.setenv("APPWEFT_VISUAL_MODES", "1")
+    monkeypatch.setattr(modes.time, "sleep", lambda _: None)
+    calls = []
+    focused = []
+    monkeypatch.setattr(
+        modes, "_activate", lambda target: focused.append(target) or True
+    )
+
+    def launch(_, args):
+        calls.append(args)
+        if args == ["chatgpt", "inspect", "visual"]:
+            return {"status": "detected", "active": "codex", "pressed": False}
+        if args == ["chatgpt", "chatgpt", "visual"]:
+            return {"status": "selected", "active": "chatgpt", "pressed": True}
+        return {"status": "no_verified_switch", "pressed": False}
+
+    monkeypatch.setattr(modes, "_launch", launch)
+    params = {"target": "chatgpt", "mode": "chatgpt"}
+    with pytest.raises(ValueError):
+        invoke(None, "desktop_mode", dict(params, visual=True))
+    result = invoke(None, "desktop_mode", params)
+    assert result["active"] == "chatgpt" and result["pressed"]
+    assert calls == [["chatgpt", "inspect", "visual"], ["chatgpt", "chatgpt", "visual"]]
+    assert focused == ["chatgpt"]
+    modes.control("claude", "inspect")
+    modes.control("chatgpt", "work")
+    assert calls[-2:] == [["claude", "inspect"], ["chatgpt", "work"]]
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "screen_permission_required",
+        "sidebar_unavailable",
+        "sidebar_capture_failed",
+        "header_unavailable",
+        "conflicting_views",
+        "recognition_failed",
+        "product_unreadable",
+        "row_unavailable",
+    ],
+)
+def test_no_press_on_visual_failure(mac, monkeypatch, reason):
+    monkeypatch.setenv("APPWEFT_VISUAL_MODES", "1")
+    monkeypatch.setattr(modes.time, "sleep", lambda _: None)
+    monkeypatch.setattr(modes, "_activate", lambda *_: True)
+
+    def launch(_, args):
+        assert args == ["chatgpt", "inspect", "visual"]
+        return {
+            "status": reason,
+            "observed": [],
+            "pressed": False,
+            "metrics": {"untrusted": 5},
+        }
+
+    monkeypatch.setattr(modes, "_launch", launch)
+    assert modes.control("chatgpt", "codex", activate=True) == {
+        "status": reason,
+        "active": None,
+        "observed": [],
+        "pressed": False,
+    }
+
+
+@pytest.mark.parametrize("method", ["visual", "visual-click", "accessibility"])
+def test_generated_config_retains_only_host_choice(mac, monkeypatch, method):
+    from appweft.setup import setup
+
+    monkeypatch.setenv("APPWEFT_ENABLE_MODES", "1")
+    monkeypatch.setenv("APPWEFT_VISUAL_MODES", method)
+    state = mac / "state" / "id"
+    project = SimpleNamespace(root=mac, state=state)
+    (entry,) = setup(project, "config", None)["mcpServers"].values()
+    flags = entry["args"]
+    assert flags[flags.index("--desktop-views") + 1] == method
+    monkeypatch.setenv("APPWEFT_RUNTIME", "terminal")
+    (entry,) = setup(project, "config", None)["mcpServers"].values()
+    assert "--desktop-views" not in entry["args"]
+
+
+def test_click_method_never_retries_or_spills_to_other_clients(mac, monkeypatch):
+    monkeypatch.setenv("APPWEFT_VISUAL_MODES", "visual-click")
+    calls = []
+
+    def launch(_, args):
+        calls.append(args)
+        if args == ["chatgpt", "inspect", "visual"]:
+            return {"status": "detected", "active": "codex", "pressed": False}
+        return {"status": "press_unconfirmed", "pressed": True}
+
+    monkeypatch.setattr(modes, "_launch", launch)
+    assert modes.control("chatgpt", "chatgpt")["status"] == "press_unconfirmed"
+    assert calls == [
+        ["chatgpt", "inspect", "visual"],
+        ["chatgpt", "chatgpt", "visual-click"],
+    ]
+    modes.control("claude", "claude")
+    assert calls[-1] == ["claude", "claude"]

@@ -14,6 +14,15 @@ from platformdirs import user_cache_path
 WORK = {"chatgpt": "work", "claude": "cowork"}
 VIEWS = {"chatgpt": ("chatgpt", "codex"), "claude": ("claude", "code")}
 STATUSES = {
+    "visual_unsupported",
+    "sidebar_unavailable",
+    "screen_permission_required",
+    "sidebar_capture_failed",
+    "recognition_failed",
+    "product_unreadable",
+    "conflicting_views",
+    "header_unavailable",
+    "row_unavailable",
     "mode_unavailable",
     "menu_verified",
     "trusted",
@@ -39,7 +48,7 @@ def helper():
         if getattr(sys, "frozen", False)
         else Path(__file__).resolve().parents[1] / "build"
     )
-    return root / "App Weft Views.app"
+    return root / "App Weft Sidebar.app"
 
 
 def _launch(app, args):
@@ -62,7 +71,7 @@ def _launch(app, args):
             ],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            timeout=18,
+            timeout=65 if args[-1] == "visual" and args[1] == "inspect" else 18,
             check=True,
         )
         if report.stat().st_size > 1024:
@@ -91,10 +100,10 @@ def _validated(result, target, mode):
         or (active is not None and active not in names)
         or pressed is not action
         or (active is not None) != has_active
-        or (pressed and mode in {"inspect", "authorize"})
+        or (pressed and mode in {"inspect", "authorize", "authorize-screen"})
         or (status in {"selected", "already_selected"} and active != mode)
         or (status == "detected" and (mode != "inspect" or active is None))
-        or (status == "trusted" and mode != "authorize")
+        or (status == "trusted" and mode not in {"authorize", "authorize-screen"})
         or (
             status == "menu_verified"
             and (
@@ -132,7 +141,11 @@ def _activate(target):
     return True
 
 
-def _read(app, target, probe_menu=False):
+def _read(app, target, probe_menu=False, *, visual=False):
+    if visual:
+        return _validated(
+            _launch(app, [target, "inspect", "visual"]), target, "inspect"
+        )
     result = _validated(_launch(app, [target, "inspect"]), target, "inspect")
     if probe_menu and target == "chatgpt" and result["status"] == "no_verified_switch":
         return _validated(_launch(app, [target, "probe"]), target, "probe")
@@ -140,7 +153,7 @@ def _read(app, target, probe_menu=False):
 
 
 def control(target, mode="inspect", *, activate=False, probe_menu=False):
-    authorize = (target, mode) == ("macos", "authorize")
+    authorize = target == "macos" and mode in ("authorize", "authorize-screen")
     if not authorize and (
         target not in WORK
         or mode not in ("inspect", "chat", WORK[target], *VIEWS[target])
@@ -155,8 +168,15 @@ def control(target, mode="inspect", *, activate=False, probe_menu=False):
     app = helper()
     if not app.is_dir():
         return {"status": "helper_missing"}
-    args = ["authorize"] if authorize else [target, mode]
-    if target == "chatgpt" and mode in VIEWS[target] and probe_menu:
+    visual = (
+        target == "chatgpt"
+        and mode in ("inspect", *VIEWS["chatgpt"])
+        and visual_enabled()
+    )
+    args = [mode] if authorize else [target, mode]
+    if visual:
+        args.append(visual_method())
+    elif target == "chatgpt" and mode in VIEWS[target] and probe_menu:
         args.append("allow-menu")
     try:
         # All projects share one desktop. Do not queue a stale tab change.
@@ -169,7 +189,7 @@ def control(target, mode="inspect", *, activate=False, probe_menu=False):
                 # Only retry a read. A request that might press a tab runs once.
                 for delay in (0.35, 0.65, 1, 2):
                     time.sleep(delay)
-                    probe = _read(app, target, probe_menu)
+                    probe = _read(app, target, probe_menu, visual=visual)
                     if probe["status"] not in {
                         "need_one_visible_window",
                         "app_not_running",
@@ -181,14 +201,14 @@ def control(target, mode="inspect", *, activate=False, probe_menu=False):
                 }:
                     return probe
             if mode == "inspect":
-                return _read(app, target, probe_menu)
+                return _read(app, target, probe_menu, visual=visual)
             if (
                 target == "chatgpt"
                 and mode in VIEWS[target]
                 and not probe_menu
                 and not activate
             ):
-                probe = _read(app, target)
+                probe = _read(app, target, visual=visual)
                 if probe["status"] != "detected":
                     return probe
             result = _validated(_launch(app, args), target, mode)
@@ -197,7 +217,7 @@ def control(target, mode="inspect", *, activate=False, probe_menu=False):
                 # Confirm from fresh reads, never issue a second press.
                 for delay in (0.4, 0.25):
                     time.sleep(delay)
-                    read = _read(app, target, probe_menu)
+                    read = _read(app, target, probe_menu, visual=visual)
                     if (
                         read["status"] not in {"detected", "menu_verified"}
                         or read["active"] != mode
@@ -218,3 +238,13 @@ def enabled():
         and os.environ.get("APPWEFT_ENABLE_MODES") == "1"
         and helper().is_dir()
     )
+
+
+def visual_enabled():
+    return os.environ.get("APPWEFT_VISUAL_MODES") in ("1", "visual", "visual-click")
+
+
+def visual_method():
+    if os.environ.get("APPWEFT_VISUAL_MODES") == "visual-click":
+        return "visual-click"
+    return "visual"

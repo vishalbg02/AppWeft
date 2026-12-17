@@ -304,13 +304,16 @@ func pick<Node>(_ mode: String, initial: Scan<Node>, scan: () -> Scan<Node>,
     for _ in 0..<4 {
         pause()
         let open = scan()
-        guard open.status == nil, open.picker.current == current else { return failure }
+        guard open.status == nil, open.picker.current == current else {
+            return Report(status: "press_unconfirmed", pressed: true, metrics: open.metrics)
+        }
         if open.picker.options.isEmpty { continue }
         guard let node = open.picker.destination(mode), press(node) else { return failure }
         var confirmed = false
         for _ in 0..<7 {
             pause()
             let result = scan()
+            if !confirmed && ["sidebar_unavailable", "product_unreadable", "conflicting_views", "row_unavailable"].contains(result.status ?? "") { continue }
             guard result.status == nil else { break }
             if result.picker.current == mode && result.picker.options.isEmpty {
                 if confirmed { return Report(status: "selected", active: mode, pressed: true) }
@@ -400,7 +403,17 @@ func run(_ args: [String]) -> Report {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
         return Report(status: AXIsProcessTrustedWithOptions(options as CFDictionary) ? "trusted" : "permission_required")
     }
-    guard (args.count == 2 || (args.count == 3 && args.last == "allow-menu")), let client = Client(rawValue: args[0]) else { return Report(status: "invalid_request") }
+    if args == ["authorize-screen"] {
+        return Report(status: CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess()
+            ? "trusted" : "screen_permission_required")
+    }
+    guard args.count == 2 || args.count == 3, let client = Client(rawValue: args[0]),
+          args.count == 2 || ["allow-menu", "visual", "visual-click"].contains(args[2])
+    else { return Report(status: "invalid_request") }
+    let visual = ["visual", "visual-click"].contains(args.last ?? "")
+    if visual && (client != .chatgpt || !["inspect", "chatgpt", "codex"].contains(args[1])) {
+        return Report(status: "invalid_request")
+    }
     guard AXIsProcessTrusted() else { return Report(status: "permission_required") }
     let apps = NSRunningApplication.runningApplications(withBundleIdentifier: client.bundle)
     guard apps.count == 1, let app = apps.first else {
@@ -433,12 +446,19 @@ func run(_ args: [String]) -> Report {
         return Report(status: "need_one_visible_window", metrics: counts)
     }
     func stable() -> Bool { window().map { CFEqual($0, original) } == true }
+    var expectMenu = false
     func scan() -> Scan<AXUIElement> {
         guard stable() else { return Scan(status: "window_changed") }
         var result = inspect(original, client: client)
+        if visual {
+            guard app.isActive else { return Scan(status: "window_changed") }
+            readProduct(&result, app: root, window: original, pid: pid, expectMenu: expectMenu)
+        }
         result.metrics.merge(counts) { _, new in new }
-        return stable() ? result : Scan(status: "window_changed")
+        return stable() && (!visual || app.isActive) ? result : Scan(status: "window_changed")
     }
+    // Never act after an expensive first-use Vision initialization. The user
+    // can run a fresh inspection after the language model is ready.
     let deadline = ProcessInfo.processInfo.systemUptime + 13
     func actionable() -> Bool {
         stable() && app.isActive && ProcessInfo.processInfo.systemUptime < deadline && client.authentic(pid)
@@ -447,13 +467,29 @@ func run(_ args: [String]) -> Report {
         let initial = scan()
         func same(_ a: AXUIElement, _ b: AXUIElement) -> Bool { CFEqual(a, b) }
         func press(_ node: AXUIElement) -> Bool {
-            actionable() && AXUIElementPerformAction(node, kAXPressAction as CFString) == .success
+            guard actionable(), node.belongs(to: original), node.read("AXEnabled") as? Bool != false else { return false }
+            let trigger = initial.picker.triggers.contains { CFEqual($0.1, node) }
+            expectMenu = trigger
+            if args.last == "visual-click" {
+                return pressInApp(node, window: original, app: app)
+            }
+            let useMenu = trigger && !node.pressable && node.supported.contains("AXShowMenu")
+            let action = useMenu ? "AXShowMenu" : "AXPress"
+            return AXUIElementPerformAction(node, action as CFString) == .success
         }
         func pause() { Thread.sleep(forTimeInterval: 0.2) }
+        if visual && initial.status != nil { return initial.result(client) }
         if args[1] == "probe" || (initial.picker.current == nil && args.last == "allow-menu") {
             return menu(args[1], initial: initial, scan: scan, same: same, press: press, pause: pause)
         }
         return pick(args[1], initial: initial, scan: scan, same: same, press: press, pause: pause)
+    }
+    if visual && args[1] == "inspect" {
+        let snapshot = scan()
+        if let current = snapshot.picker.current, snapshot.status == nil {
+            return Report(status: "detected", active: current, observed: [current], metrics: snapshot.metrics)
+        }
+        return Report(status: snapshot.status ?? "no_verified_switch", metrics: snapshot.metrics)
     }
     return select(client, args[1], scan: scan, press: { (tab: AXUIElement) in
         guard actionable(),
@@ -467,6 +503,9 @@ func run(_ args: [String]) -> Report {
 #if !TESTING
 @main struct ModeSelector {
     static func main() throws {
+        if #available(macOS 14.0, *), ["visual", "visual-click", "authorize-screen"].contains(CommandLine.arguments.last ?? "") {
+            SidebarFrame.prepare()
+        }
         let result = run(Array(CommandLine.arguments.dropFirst()))
         FileHandle.standardOutput.write(try JSONEncoder().encode(result))
     }

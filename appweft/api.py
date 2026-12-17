@@ -38,10 +38,12 @@ def operations(bridge):
         mode: Literal[
             "inspect", "chatgpt", "codex", "claude", "code", "chat", "work", "cowork"
         ] = "inspect",
-        activate: bool = False,
+        activate: bool | None = None,
         probe_menu: bool = False,
     ) -> dict[str, Any]:
-        """Experimental Mac tab selector. Inspect first. Set activate to bring the app forward. probe_menu permits opening the sidebar popup to check the marked view. With explicit user direction select chatgpt/codex in ChatGPT or claude/code in Claude. Separate chat/work or chat/cowork requires those exact controls. Changes the visible tab only. Never sends a prompt, reads answers or changes ask tools. Stop on uncertainty. Do not retry."""
+        """Experimental Mac tab selector. Inspect first. Switch requests bring the app forward by default. Use activate for a foreground inspection. Visual mode verifies only ChatGPT product labels on device. probe_menu permits opening the sidebar popup to check the marked view. With explicit user direction select chatgpt/codex in ChatGPT or claude/code in Claude. Separate chat/work or chat/cowork requires those exact controls. Changes the visible tab only. Never sends a prompt, reads answers or changes ask tools. Stop on uncertainty. Do not retry."""
+        if activate is None:
+            activate = mode in modes.VIEWS[target]
         return modes.control(target, mode, activate=activate, probe_menu=probe_menu)
 
     def routing(

@@ -51,10 +51,18 @@ def main():
         action="store_true",
         help="Allow opening the ChatGPT product menu to verify the marked view",
     )
+    parser.add_argument(
+        "--desktop-views",
+        choices=["accessibility", "visual", "visual-click"],
+        help="Enable Mac view switching. Visual also checks ChatGPT sidebar labels locally.",
+    )
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
     try:
+        if args.desktop_views:
+            os.environ["APPWEFT_ENABLE_MODES"] = "1"
+            os.environ["APPWEFT_VISUAL_MODES"] = args.desktop_views
         if args.data_dir:
             os.environ["APPWEFT_DATA"] = args.data_dir
         if os.environ.get("APPWEFT_DATA"):

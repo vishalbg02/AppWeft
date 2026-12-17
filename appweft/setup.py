@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import clients, files, providers
+from . import clients, files, modes, providers
 from .bridge import executable
 
 
@@ -123,6 +123,13 @@ def setup(bridge, action, client):
     mode = os.environ.get("APPWEFT_RUNTIME", "auto")
     if mode != "auto":
         args.extend(["--runtime", mode])
+    if modes.enabled():
+        args.extend(
+            [
+                "--desktop-views",
+                modes.visual_method() if modes.visual_enabled() else "accessibility",
+            ]
+        )
     node = None
     for provider in ("codex", "claude"):
         try:

@@ -159,7 +159,7 @@ These routes cannot select ordinary ChatGPT Chat or Work, or Claude Chat or Cowo
 
 With automatic discovery, each provider can use a different installation. The `runtimes` field in `routing` shows which clients App Weft found. A missing provider leaves the other one available. Use `--runtime desktop` or `--runtime terminal` to restrict discovery for a test. Explicit executable overrides take precedence.
 
-The [experimental Mac view selector](docs/MAC-VIEWS.md) is a separate opt-in tool. It changes the visible view only. Claude switching passed a local round trip. ChatGPT selection and automatic ordinary-chat delivery remain unverified.
+The [experimental Mac view selector](docs/MAC-VIEWS.md) is a separate opt-in tool. It changes the visible view only. Claude switching passed a local round trip. The Mac helper recognized Codex in a live ChatGPT window. Switching between ChatGPT and Codex and automatic ordinary-chat delivery remain unverified.
 
 **Check before sending.** Save the following as `options.json` and run `appweft call routing "@options.json"`. This queries the signed-in client without submitting a model prompt.
 
