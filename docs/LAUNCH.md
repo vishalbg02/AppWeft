@@ -13,7 +13,7 @@ A useful first milestone is five independent testers, three successful two-way h
 
 ## Demo assets
 
-Use the [landscape video](https://vishalbg02.github.io/AppWeft/watch/app-weft.mp4) for desktop and the [portrait video](https://vishalbg02.github.io/AppWeft/watch/app-weft-vertical.mp4) for phones. Both are silent and share [English captions](https://vishalbg02.github.io/AppWeft/watch/captions.vtt). The [transcript and exercise](https://vishalbg02.github.io/AppWeft/watch/#try) explain the guided prompt, the local Codex thread and the separate Python check.
+Use the [landscape video](https://vishalbg02.github.io/AppWeft/watch/app-weft.mp4) for desktop and the [portrait video](https://vishalbg02.github.io/AppWeft/watch/app-weft-vertical.mp4) for phones. Both have an original instrumental soundtrack and share [English captions](https://vishalbg02.github.io/AppWeft/watch/captions.vtt). The [transcript and exercise](https://vishalbg02.github.io/AppWeft/watch/#try) explain the guided prompt, the local Codex thread and the separate Python check.
 
 ## Discovery
 

@@ -105,11 +105,18 @@ def test_public_video_assets(tmp_path):
         "app-weft-vertical.mp4",
     }
     html = (watch / "index.html").read_text(encoding="utf-8")
+    metadata = json.loads(
+        html.split('type="application/ld+json">')[1].split("</script>")[0]
+    )
+    assert metadata["@type"] == "VideoObject"
+    assert metadata["contentUrl"] == metadata["url"] + "app-weft.mp4?v=2"
     assert 'src="captions.vtt"' in html
     assert "00:00:40.500" in (watch / "captions.vtt").read_text(encoding="utf-8")
     for stem in ("app-weft", "app-weft-vertical"):
-        assert f'src="{stem}.mp4"' in html
-        assert f'href="{stem}.mp4" download' in html
+        assert f'src="{stem}.mp4?v=2"' in html
+        assert f'href="{stem}.mp4?v=2" download' in html
         data = (watch / f"{stem}.mp4").read_bytes()
         assert data[4:8] == b"ftyp"
         assert data.index(b"moov") < data.index(b"mdat")
+        header = data[: data.index(b"mdat")]
+        assert b"avc1" in header and b"mp4a" in header
