@@ -5,6 +5,7 @@
 <a href="https://github.com/vishalbg02/AppWeft/releases/tag/v0.3.0"><img alt="Download v0.3.0" src="https://img.shields.io/badge/download-v0.3.0-2341e9"></a>
 <a href="https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml"><img alt="Cross-platform tests" src="https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml/badge.svg?branch=main"></a>
 <a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-2341e9"></a>
+<a href="https://glama.ai/mcp/servers/vishalbg02/AppWeft"><img alt="App Weft on Glama" src="https://glama.ai/mcp/servers/vishalbg02/AppWeft/badges/score.svg"></a>
 </p>
 <p align="center">
   <a href="#quick-start">Install</a> ·

@@ -1,0 +1,43 @@
+name: Publish MCP Registry entry
+on: workflow_dispatch
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'vishalbg02/AppWeft' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check both bundles against the public immutable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/contents/server.json?ref=$GITHUB_SHA" --jq .content | base64 -d > server.json
+          version=$(jq -er '.version | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' server.json)
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" > release.json
+          jq -e --slurpfile release release.json '
+            .name == "io.github.vishalbg02/appweft" and
+            $release[0].immutable and ($release[0].draft | not) and
+            ([.packages[].identifier] | unique | length == 2) and
+            all(.packages[]; . as $p |
+              .registryType == "mcpb" and .transport.type == "stdio" and
+              any($release[0].assets[];
+                .state == "uploaded" and (.name | endswith(".mcpb")) and
+                .browser_download_url == $p.identifier and
+                .digest == ("sha256:" + $p.fileSha256)))
+          ' server.json
+      - name: Verify the pinned registry publisher
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.34/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo '30151c42b54148b753b35822aad96b3c408455adbd253a88a41acf94b00a8692  publisher.tar.gz' | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate
+      - name: Publish using GitHub OIDC
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --skip-existing
