@@ -154,6 +154,26 @@ async def check(base, extension=None):
         print(
             "Portable MCP, queue worker, image attachment and project output verified."
         )
+
+    def terminal(*args, code=0):
+        process = subprocess.run(
+            [exe, *args],
+            cwd=project,
+            env=env,
+            capture_output=True,
+            timeout=35,
+            check=False,
+        )
+        assert process.returncode == code, process.stderr
+        return process.stdout
+
+    assert terminal("wait", job).strip() == b"Orange"
+    assert json.loads(terminal("overview"))[0]["id"] == job
+    terminal("export", job, "second.md")
+    assert (project / "second.md").read_bytes() == b"Orange"
+    terminal("ask", "codex", "unsupported", "--mode", "work", code=2)
+    assert len(json.loads(terminal("overview"))) == 1
+    print("PASS packaged terminal controls and export")
     if extension:
         print("Native extension manifest launched MCP with a selected project.")
     else:

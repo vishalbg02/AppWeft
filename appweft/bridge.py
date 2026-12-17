@@ -212,6 +212,7 @@ class Bridge:
             "id": job_id,
             "thread": thread or identifier(),
             "signature": signature,
+            "runtime": providers.selection(),
             "created": time.time(),
             "updated": time.time(),
             "state": "queued",
@@ -479,8 +480,9 @@ class Bridge:
             self.recover()
             while job_id := self.start():
                 try:
-                    while self.step(job_id):
-                        pass
+                    with providers.runtime(self.inspect(job_id).get("runtime")):
+                        while self.step(job_id):
+                            pass
                 except Exception as exc:  # noqa: BLE001 - keep unrelated jobs running on provider errors
                     with self.transaction() as db:
                         job = self.load(db, job_id)

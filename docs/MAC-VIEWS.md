@@ -1,6 +1,8 @@
 # Desktop views on Mac
 
-This is a development experiment. Keep the public release and Windows handoff on hold.
+The optional view helper remains experimental and is excluded from standard builds. The terminal and Windows runtime checks run independently. The public release remains on hold.
+
+[OpenAI’s shortcut list](https://learn.chatgpt.com/docs/app/commands) documents Control+3 on Mac and Alt+3 on Windows for switching to Codex. We could not verify a matching command back to ChatGPT. App Weft sends no global keystrokes or foreground mouse clicks in its standard workflow. Remove the test helper from Accessibility and Screen & System Audio Recording when finished.
 
 ## Choose the right operation
 
@@ -77,6 +79,6 @@ Set `APPWEFT_BUILD_MODES=1` only when building and smoke-testing experimental Ma
 
 ## Release gates
 
-- Verify both product changes and restoration in the live ChatGPT app. The approved helper recognized Codex but did not confirm the menu rows. A revised candidate passed the screenshot and test-window checks. Live permission is outstanding.
+- Verify both product changes and restoration in the live ChatGPT app. The approved helper recognized Codex but did not confirm the menu rows. A revised candidate passed the screenshot and test-window checks. With permissions granted, both live attempts returned `press_unconfirmed`. A manually opened menu showed both labels in the main window. Recognition alone cannot verify an automatic selection.
 - Independently verify literal Chat and Work or Cowork selection and the requested full prompt and reply flow through a permitted integration. Review [OpenAI's terms](https://openai.com/policies/terms-of-use/) and [Anthropic's terms](https://www.anthropic.com/legal/consumer-terms) before extending the automation.
 - After Mac verification, implement and test the Windows selector. Earlier Windows runtime reports cover the released bridge only.

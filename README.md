@@ -137,11 +137,43 @@ appweft --runtime desktop doctor
 appweft --runtime terminal doctor
 ```
 
-Use the same flag with `dashboard`, `connect`, `config` or `call`, or set `APPWEFT_RUNTIME` to `auto`, `desktop` or `terminal`. Explicit `APPWEFT_CODEX` and `APPWEFT_CLAUDE` paths take priority. Clear overrides before testing a single source. Open the desktop Code view once if a bundled binary is missing. If that version supplies no compatible binary, install the matching standalone client. Reconnect a project if the installation moves. Avoid running workers with different settings against one project.
+Use the same flag with `dashboard`, `connect`, `config` or `call`, or set `APPWEFT_RUNTIME` to `auto`, `desktop` or `terminal`. Explicit `APPWEFT_CODEX` and `APPWEFT_CLAUDE` paths take priority. Clear overrides before testing a single source. Open the desktop Code view once if a bundled binary is missing. If that version supplies no compatible binary, install the matching standalone client. Reconnect a project if the installation moves. New jobs keep the requested discovery mode. Use consistent executable overrides across workers. Conflicting overrides stop the request before sending.
 
 See [Claude Code MCP](https://code.claude.com/docs/en/mcp), [Codex App Server](https://learn.chatgpt.com/docs/app-server) and [verified scenarios and limits](VERIFICATION.md).
 
 </details>
+
+### Run a project from the terminal
+
+These commands are in the development build. From the source checkout use `uv run --locked appweft` in place of `appweft`. For a native build use the executable's full path, or `./appweft` on Mac and `.\appweft.exe` in PowerShell. Run inside your project or add `--project "path to project"`. The dashboard, terminal and MCP share a queue when they use the same folder and data directory.
+
+```sh
+appweft runtimes
+appweft ask codex "Read the brief. List the two biggest risks." --attach brief.md
+appweft ask claude "Suggest a test for each risk." --thread THREAD_ID --output tests.md
+appweft ask codex "Review those tests for gaps." --thread THREAD_ID
+```
+
+Replace `THREAD_ID` with the **App Weft thread** printed by the first command. Each follow-up can see recent replies. Attach any source files needed by the next assistant. Use `--runtime terminal` for standalone clients or `--runtime desktop` for bundled clients. Neither route needs Accessibility or screen recording.
+
+| Dashboard task | Terminal command |
+| --- | --- |
+| Check connections and project | `appweft doctor`, `appweft workspace` |
+| Model, effort and usage | `appweft models codex --usage`, `appweft models claude` |
+| One-off analysis | `appweft ask claude "Summarize totals" --attach report.xlsx --model sonnet --effort medium` |
+| Research with sources | `appweft ask codex "Find the W3C alt text guide" --kind research --output sources.md` |
+| Edit a reference | `appweft ask codex "Replace the sky" --kind image --attach coast.png --region 0 0 100 40 --output new.png` |
+| Image batch | `appweft batch images.txt --sample --detach` with one `filename.png \| prompt` per line |
+| History and files | `appweft overview`, `appweft jobs JOB_ID`, `appweft export JOB_ID copy.png --index 0` |
+| Queue and sample approval | `appweft pause JOB_ID`, `appweft resume JOB_ID`, `appweft cancel JOB_ID`, `appweft wait JOB_ID` |
+| Optional inbox | `appweft reply JOB_ID "My answer"` |
+| Presets, previews, attachments, asset plans and local page review | `appweft tools` lists every MCP operation. Run `appweft call TOOL "@params.json"` with its parameter object. Images return as base64 PNG. |
+
+For a temporary Codex session add `--mode temporary`. For a saved Codex session use `--min-remaining 15` to pause at a 15% usage reserve. Use `--preset NAME` to reuse style, ratio and folder. Image regions use left, top, right and bottom percentages. No prompt is submitted if a batch line is invalid.
+
+Use `-` as the prompt to read standard input. Plain output puts answers on stdout and job IDs, thread IDs and saved paths on stderr. Use `--json` for the job record, which includes prompt and response data. `--detach` prints the job ID immediately, or a summary with `--json`. Reuse `--key NAME` for an identical retry in the same project. Keep private data out of shell history and logs.
+
+`ask`, `batch` and `wait` wait up to 600 seconds by default. Use `--timeout 0` for a snapshot. Exit 0 means success or a detached submission, 1 means failure or cancellation, 2 means unfinished work or invalid command syntax and 130 means interrupted waiting. A timeout or Ctrl-C leaves the job alone. Check `appweft overview` and use `appweft wait JOB_ID` to pick up the reply. Check interrupted jobs before resuming to avoid repeating provider usage.
 
 ### Choose a session, model and effort
 
@@ -244,7 +276,7 @@ To run both steps from the terminal, save this as `handoff.json` in a folder wit
 }
 ```
 
-Run `appweft call submit "@handoff.json"` and check `appweft jobs JOB_ID`. The second step starts automatically. Each direct ask waits up to 25 seconds by default. If still running, poll status with the returned job ID. Reuse the **App Weft** thread field for follow-ups. The separate desktop link opens the persistent local thread. Attach source files again when switching clients. Recent completed replies are shared, limited to 24,000 characters from 20 jobs for text handoffs.
+Run `appweft call submit "@handoff.json"` and check `appweft jobs JOB_ID`. The second step starts automatically. Each MCP ask waits up to 25 seconds by default. If still running, poll status with the returned job ID. Reuse the **App Weft** thread field for follow-ups. The separate desktop link opens the persistent local thread. Attach source files again when switching clients. Recent completed replies are shared, limited to 24,000 characters from 20 jobs for text handoffs.
 
 ### Generate a batch
 

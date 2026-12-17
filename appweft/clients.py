@@ -231,10 +231,11 @@ def resolve_path(name, path, source, platform):
     return Runtime(source, path, [str(path)])
 
 
-def discover(name):
+def discover(name, *, mode=None):
     if name not in ("codex", "claude"):
         raise ValueError("Unknown provider")
-    mode = os.environ.get("APPWEFT_RUNTIME", "auto")
+    if mode is None:
+        mode = os.environ.get("APPWEFT_RUNTIME", "auto")
     if mode not in MODES:
         raise RuntimeError("Choose auto, desktop or terminal for APPWEFT_RUNTIME.")
     override = os.environ.get(f"APPWEFT_{name.upper()}")

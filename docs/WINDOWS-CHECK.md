@@ -24,7 +24,7 @@ uv run --locked python distribution/fieldcheck.py --live --commit (git rev-parse
 
 The final command takes several minutes and writes `dist/AppWeft-results.zip` after each phase. It checks lint, formatting, pytest, the bundle launcher, the standalone build, MCP over stdio, worker restart, dashboard and downloads. It uses existing sign-ins for three real turns, two images with automatic sample approval, document analysis, temporary Codex CLI, a web search and image review. It records only selected evidence. Read `summary.txt` and `checks.json`. Verify every expected check is present. A green offline run alone is insufficient.
 
-- Confirm all 12 MCP tools and the real LARCH sequence 727 → 735 → 731. The same desktop thread must resume, the Claude output must match the saved file and a different process must reopen history.
+- Confirm all 13 MCP tools and the real LARCH sequence 727 → 735 → 731. The same desktop thread must resume, the Claude output must match the saved file and a different process must reopen history.
 - Check both images decode, dimensions and SHA-256 match status, the first file is unchanged after resume, thumbnails work and the exported copy is identical. Claude should identify fox and crab. PDF plus XLSX must produce 20, temporary Codex must produce 313 and research must return a W3C source.
 - If an early failure skips a later phase, run that phase independently with synthetic inputs. Investigate errors locally. Retry only the failed checks first. With an unchanged executable and source, `--only-live --live` repeats the provider checks, including image generation. Check quota and existing jobs before retrying. Never run a tight retry loop.
 

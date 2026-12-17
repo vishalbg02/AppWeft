@@ -32,8 +32,10 @@ async def verify(exe, images, extended):
         env.pop(name, None)
     cmd = [str(exe.resolve())] if exe else [sys.executable, "-I", "-m", "appweft"]
 
-    def cli(action):
-        return json.loads(subprocess.check_output([*cmd, action], cwd=project, env=env))
+    def cli(*args):
+        return json.loads(
+            subprocess.check_output([*cmd, *args], cwd=project, env=env, timeout=60)
+        )
 
     print(platform.system(), platform.release(), platform.machine())
     clients = cli("doctor")
@@ -81,10 +83,12 @@ async def verify(exe, images, extended):
             print("PASS", name, "LARCH", number, flush=True)
             return job
 
+        initial = "Return only LARCH followed by a space and the sum of 315 and 412. Do not use tools."
         a = await turn(
             "ask_chatgpt",
             727,
-            "Return only LARCH followed by a space and the sum of 315 and 412. Do not use tools.",
+            initial,
+            key="terminal-retry",
         )
         b = await turn(
             "ask_claude",
@@ -110,6 +114,17 @@ async def verify(exe, images, extended):
             "Desktop thread changed.",
         )
         print("PASS persistent thread and saved file", flush=True)
+        # A CLI retry of the first MCP request must never start a fourth turn.
+        retry = cli("ask", "codex", initial, "--key", "terminal-retry", "--json")
+        reopened = cli("wait", b["id"], "--json")
+        require(
+            retry["id"] == a["id"]
+            and reopened["thread"] == a["thread"]
+            and reopened["items"][0]["answer"] == b["items"][0]["answer"]
+            and len(cli("overview")) == 3,
+            "Terminal and MCP history differ.",
+        )
+        print("PASS terminal retry and shared history", flush=True)
         if images:
             job = await run(
                 "submit",

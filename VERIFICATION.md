@@ -6,11 +6,15 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
+## Terminal development checks · December 18, 2026
+
+A Mac with both desktop apps installed ran the new commands under terminal-only discovery with standalone Codex 0.178.0 and Claude Code 2.1.301, with API key variables cleared. Using an isolated project with spaces and Unicode in the path, Codex took a piped prompt, detached and returned LARCH 727 through `wait`. Claude produced LARCH 735 on the same App Weft thread and saved the matching file. Codex resumed the original local thread, returned LARCH 731 and showed three jobs in `overview`. This measures forced discovery on one Mac. Results for the released version below do not certify this candidate.
+
 ## Mac sidebar reader · December 18, 2026
 
 - The approved development helper detected Codex in a live ChatGPT window. Neither the Accessibility menu action nor the process-targeted click confirmed a ChatGPT selection. A fresh inspection still reported Codex. A separate System Events test returned assistive access error -25211.
 - The Claude Desktop MCP check used a generated configuration. It changed Code to Claude, checked the new view, confirmed that a repeated request caused no press, restored Code and independently verified it.
-- The revised reader separately recognized both rows in an owner-provided open-menu crop and found no rows in a closed crop. The opt-in ScreenCaptureKit test passed both product titles with open and closed fixture menus. These checks cover recognition. The revised binary returned `permission_required` on a live inspection, so no end-to-end ChatGPT switch is claimed.
+- The revised reader separately recognized both rows in an owner-provided open-menu crop and found no rows in a closed crop. The opt-in ScreenCaptureKit test passed both product titles with open and closed fixture menus. These checks cover recognition. After both permissions were granted, live selection still returned `press_unconfirmed` with both methods. A manual check located both choices in the main window. The automatic round trip is unverified.
 - Local validation passed 137 automated tests, Ruff lint and formatting, JavaScript syntax, the six fixture capture cases and the isolated ZIP and native extension smoke checks. The packaged MCP loaded the generated visual configuration and returned `permission_required` for the revised helper. The binary in the package matched the staged Mac candidate byte for byte.
 - The view selector remains opt-in. Standard handoffs use Codex and Claude Code and require no capture access.
 

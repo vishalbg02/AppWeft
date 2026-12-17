@@ -1,5 +1,6 @@
 """Run the user's native clients without importing account secrets."""
 
+import hashlib
 import json
 import os
 import re
@@ -8,14 +9,61 @@ import subprocess
 import tempfile
 import time
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 from .clients import discover
 from .files import read
 
+_selection = ContextVar("appweft_runtime", default=None)
+
+
+def selection():
+    """Persist a discovery policy, never a command to execute from a job record."""
+    result = {"mode": os.environ.get("APPWEFT_RUNTIME", "auto")}
+    for name in ("codex", "claude", "node"):
+        value = os.environ.get("APPWEFT_" + name.upper())
+        if value:
+            result[name] = hashlib.sha256(os.fsencode(value)).hexdigest()
+    return result
+
+
+@contextmanager
+def runtime(policy):
+    token = _selection.set(policy)
+    try:
+        yield
+    finally:
+        _selection.reset(token)
+
 
 def command(name):
-    return discover(name).command
+    policy = _selection.get()
+    if policy is None:
+        return discover(name).command
+    current = selection()
+    if any(policy.get(k) != current.get(k) for k in (name, "node")):
+        raise RuntimeError(
+            "Executable settings changed. Resume from the original App Weft configuration."
+        )
+    return discover(name, mode=policy["mode"]).command
+
+
+def client_env():
+    env = os.environ.copy()
+    for key in (
+        "CLAUDECODE",
+        "CODEX_THREAD_ID",
+        "CODEX_INTERNAL_ORIGINATOR_OVERRIDE",
+        "OPENAI_API_KEY",
+        "CODEX_API_KEY",
+        "OPENAI_BASE_URL",
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_BASE_URL",
+    ):
+        env.pop(key, None)
+    return env
 
 
 @contextmanager
@@ -25,12 +73,7 @@ def process(args, folder, *, interactive=False):
         if os.name == "nt"
         else {"start_new_session": True}
     )
-    env = os.environ.copy()
-    for key in ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_INTERNAL_ORIGINATOR_OVERRIDE"):
-        env.pop(key, None)
-    if interactive:
-        for key in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"):
-            env.pop(key, None)
+    env = client_env()
     with subprocess.Popen(
         args,
         stdin=subprocess.PIPE,

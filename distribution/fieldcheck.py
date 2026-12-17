@@ -20,6 +20,7 @@ PYTHON = sys.executable
 MARKERS = re.compile(
     r"FAIL (?:PDF and spreadsheet|web research|temporary Codex CLI|image review and export) (?:RuntimeError|OSError|ValueError|KeyError)|"
     r"PASS (?:13 MCP tools|ask_(?:claude|chatgpt) LARCH (?:727|735|731)|"
+    r"terminal retry and shared history|packaged terminal controls and export|"
     r"persistent thread and saved file|paused after first image\. Resuming\.|"
     r"(?:fox|crab)\.png \d{1,5} \d{1,5}(?: [a-f0-9]{64})?|"
     r"unchanged sample and both previews|separate process reopened history|"

@@ -244,6 +244,7 @@ def exercise(mode):
         required = [
             "Native extension manifest launched MCP with a selected project.",
             "Packaged dashboard, shared MCP history and download verified.",
+            "PASS packaged terminal controls and export",
         ]
     else:
         env["APPWEFT_RUNTIME"] = mode
@@ -254,6 +255,7 @@ def exercise(mode):
             "PASS ask_claude LARCH 735",
             "PASS ask_chatgpt LARCH 731",
             "PASS persistent thread and saved file",
+            "PASS terminal retry and shared history",
             "PASS separate process reopened history",
         ]
     p = subprocess.run(

@@ -35,6 +35,24 @@ def overview(bridge):
     return rows
 
 
+def details(bridge, name):
+    if name == "workspace":
+        return {
+            "name": bridge.root.name,
+            "path": str(bridge.root),
+            "clients": clients.availability(),
+        }
+    if name == "runtimes":
+        return clients.availability()
+    if name == "overview":
+        return overview(bridge)
+    if name == "connections":
+        from .setup import doctor
+
+        return doctor(bridge)
+    raise ValueError("Unknown project operation")
+
+
 def dashboard(bridge, port):
     token = secrets.token_urlsafe(32)
 
@@ -100,20 +118,8 @@ def dashboard(bridge, port):
                     return self.send(
                         200, bridge.artifact(item), "application/octet-stream"
                     )
-                if req["tool"] == "workspace":
-                    result = {
-                        "name": bridge.root.name,
-                        "path": str(bridge.root),
-                        "clients": clients.availability(),
-                    }
-                elif req["tool"] == "runtimes":
-                    result = clients.availability()
-                elif req["tool"] == "overview":
-                    result = overview(bridge)
-                elif req["tool"] == "connections":
-                    from .setup import doctor
-
-                    result = doctor(bridge)
+                if req["tool"] in {"workspace", "runtimes", "overview", "connections"}:
+                    result = details(bridge, req["tool"])
                 else:
                     result = invoke(bridge, req["tool"], req.get("params", {}))
                     if req["tool"] == "review":

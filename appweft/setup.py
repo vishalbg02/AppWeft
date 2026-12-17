@@ -36,6 +36,7 @@ def doctor(bridge):
             cmd = runtime.command
             version = subprocess.run(
                 cmd + ["--version"],
+                env=providers.client_env(),
                 capture_output=True,
                 text=True,
                 timeout=10,
@@ -47,7 +48,11 @@ def doctor(bridge):
                 else ["login", "status"]
             )
             check = subprocess.run(
-                cmd + auth, capture_output=True, timeout=15, check=False
+                cmd + auth,
+                env=providers.client_env(),
+                capture_output=True,
+                timeout=15,
+                check=False,
             )
             info[name] = {
                 "source": runtime.source,

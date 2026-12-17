@@ -2,6 +2,8 @@
 
 You are the Windows coding assistant. Finish this acceptance run on the Windows x64 PC while its owner is available. Return just **AppWeft-Windows-Final-Results.zip** for the owner to upload to the original Mac chat. Use the extracted kit in a new short, local, non-synced writable folder. Read candidate.json for the exact release commit and hashes. Use these packaged candidates throughout. Keep the original kit unchanged as a baseline. No clone, GitHub login, separate App Weft account or API key is required.
 
+This is a private development candidate. Do not publish it. Leave the experimental Mac view helper disabled. A Codex sign-in checks local Codex only. A successful handoff does not prove the ability to switch the ordinary ChatGPT or Claude UI.
+
 ## Ask once at the beginning
 
 Confirm the owner is present for sign-ins, trust prompts and the visible desktop checks. Explain the scope before starting. You may send synthetic prompts using the signed-in ChatGPT and Claude subscriptions. The two isolated modes use six short model requests. The three visible tests use three more, plus the host chats themselves. Normal usage limits and history apply. No purchases, real files, image batches or unnecessary retries. Ask for permission to install the temporary unsigned App Weft extension for this folder, temporarily register this project in Claude Code and Codex, and restart idle clients if required. Explain that Codex registration is user-wide while enabled. Group requests where possible. Let the owner handle passwords and any required UI approval. Never ask for credentials in chat. Respect app controls, policy and computer-use restrictions. If UI access is restricted, give the owner the exact short actions below **now** and inspect only the resulting synthetic evidence. Keep this coordinating session open. Use separate new test chats.
@@ -26,7 +28,7 @@ Read each result even if the command exits 1. The runner checks the native ZIP a
 uv run --locked python distribution/final_windows.py live
 ```
 
-The runner clears path overrides and environment API keys, checks both signed-in sources, then runs each ready mode independently. Expect 12 tools, LARCH 727 → 735 → 731, the same local Codex thread, exact saved text and a fresh process reopening history. Inspect local failures and job status before one targeted retry with `live --mode desktop` or `live --mode terminal`. It skips a completed mode. Do not repeat successful prompts. For a blocked mode, investigate in this visit, retain any failed evidence, and rerun preflight after repairs. Never change a check just to get a pass.
+The runner clears path overrides and environment API keys, checks both signed-in sources, then runs each ready mode independently. Expect 13 tools, LARCH 727 → 735 → 731, the same local Codex thread, exact saved text and a fresh process reopening history and the evidence line `PASS terminal retry and shared history`. The packaged terminal check also verifies reading the MCP answer, exporting a second copy and rejecting unsupported chat modes. Inspect local failures and job status before one targeted retry with `live --mode desktop` or `live --mode terminal`. It skips a completed mode. Do not repeat successful prompts. For a blocked mode, investigate in this visit, retain any failed evidence, and rerun preflight after repairs. Never change a check just to get a pass.
 
 ## Visible app checks
 
