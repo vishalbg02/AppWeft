@@ -1,14 +1,14 @@
 # Signing App Weft for distribution
 
-This is a release procedure. The 0.3.0 test builds are unsigned previews. The Mac executable has an ad hoc signature, which does not identify a publisher. The Windows executable lacks an embedded Authenticode signature. Both MCP bundles are unsigned.
+The 0.3.0 downloads have GitHub build attestations and no trusted publisher signatures. The Mac executable has an ad hoc signature, which does not identify a publisher. The Windows executable lacks an embedded Authenticode signature. Both MCP bundles are unsigned.
 
 ## GitHub-only distribution
 
-Start with [the pinned source install](../README.md#quick-start) or a verified download. Both work without an app store. The source install pins App Weft to a reviewed commit. It resolves third-party Python dependencies at install time. A source install is still a decision to trust the project and its dependencies.
+Start with a [verified download](../README.md#portable-builds) or the [terminal install](../README.md#terminal-install). Both work without an app store. The terminal install pins the App Weft wheel and resolves third-party Python dependencies at install time.
 
 For new pushes to main, [the workflow](../.github/workflows/checks.yml) builds and checks the packages on three operating systems. When all checks pass, a separate job with no source checkout collects the six named downloads, checks their hashes, and creates a single SHA256SUMS file. It uses [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) to bind the seven files to the source commit and workflow. The job verifies every attestation before uploading the **AppWeft-verified** artifact. No long-lived signing key is required. Public build attestations use Sigstore’s public transparency log.
 
-For a future GitHub release, choose a successful run for the exact reviewed commit. Download its verified artifact and attach the inner files unchanged. Verify each with the [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) and the intended source digest. Check the published assets again. Do not copy attestations between builds. Consider [immutable GitHub releases](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity) before publication. These checks identify the build origin. A checksum alone detects a change against a known value. Neither replaces the operating system’s publisher verification.
+For a future GitHub release, choose a successful run for the exact reviewed commit. Download its verified artifact and attach the inner files unchanged. Verify each with the [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) and the intended source digest. Check the published assets again. Do not copy attestations between builds. The repository uses [immutable GitHub releases](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity). Confirm the release tag and every asset before publishing because corrections require a new version. These checks identify the build origin. A checksum alone detects a change against a known value. Neither replaces the operating system’s publisher verification.
 
 ## Optional publisher signing
 

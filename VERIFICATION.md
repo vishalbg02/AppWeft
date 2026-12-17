@@ -6,9 +6,9 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
-## 0.3.0 preview
+## 0.3.0
 
-- The [cross-platform run](https://github.com/vishalbg02/AppWeft/actions/runs/49714210324) passed on all three systems. Test data for provider replies is synthetic in CI.
+- The [initial cross-platform run](https://github.com/vishalbg02/AppWeft/actions/runs/49714210324) passed on all three systems. Test data for provider replies is synthetic in CI.
 - The [deployed sample](https://vishalbg02.github.io/AppWeft/) loaded on Chromium at 1440 and 390 pixels. A visitor opened an example image and simulated a Claude job. Automated network checks recorded only static GETs from the sample site. The local test also exercises search, approval, saved replies, resetting the sample and layout down to 320 pixels.
 - A separate macOS test installed 0.3.0 from the public Git repository at `9728eb1` into a clean tool folder. An MCP client discovered 12 tools. The local desktop thread returned LARCH 727. Claude added eight on the same App Weft thread and saved LARCH 735 in the project. The original desktop thread then subtracted four from Claude’s total and returned LARCH 731. No inbox step was used.
 
@@ -85,7 +85,7 @@ Add `--live` to send synthetic prompts, generate two images, approve the sample 
 
 - Separate clean installations with only one runtime source have not been tested with live accounts. The Windows field tests isolated each mode on a mixed PC. The focused Store check confirmed the extension used Store Codex on that PC.
 - Codex CLI 0.178.0 on macOS installed a generated plugin in a fresh Codex home. With no direct registration, the local app server listed all 12 tools both before and after starting an ephemeral thread. A previous build with a competing root plugin manifest listed zero. This verifies discovery independently of login and model calls. The final Windows report also recorded 12 tools from the isolated plugin. The automatic route uses local Codex desktop threads. Ordinary cloud ChatGPT conversation control, a remote connector and a public plugin listing are outside the verified scope.
-- The small launcher distribution requires uv and internet on first use. The separate standalone ZIP includes the runtime. Its smoke test unpacks to a new path, discovers tools via stdio, reads an image and completes an inbox request using detached workers. Trusted publisher signing, macOS notarization, clean-machine onboarding and a release review remain before general distribution.
+- The small launcher distribution requires uv and internet on first use. The separate standalone ZIP includes the runtime. Its smoke test unpacks to a new path, discovers tools via stdio, reads an image and completes an inbox request using detached workers. The GitHub edition ships without trusted publisher signing or macOS notarization. First-run behavior on clean machines with default protections remains unverified.
 
 ### One-visit Windows kit
 
