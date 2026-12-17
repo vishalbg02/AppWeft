@@ -12,7 +12,15 @@ Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed a
 - The [deployed sample](https://vishalbg02.github.io/AppWeft/) loaded on Chromium at 1440 and 390 pixels. A visitor opened an example image and simulated a Claude job. Automated network checks recorded only static GETs from the sample site. The local test also exercises search, approval, saved replies, resetting the sample and layout down to 320 pixels.
 - A separate macOS test installed 0.3.0 from the public Git repository at `9728eb1` into a clean tool folder. An MCP client discovered 12 tools. The local desktop thread returned LARCH 727. Claude added eight on the same App Weft thread and saved LARCH 735 in the project. The original desktop thread then subtracted four from Claude’s total and returned LARCH 731. No inbox step was used.
 
-### Final Windows 11 x64 field report
+### Windows Store recheck
+
+The [rebuilt candidate](https://github.com/vishalbg02/AppWeft/actions/runs/50008770344) at `ff7d753` passed all seven checks in the focused Windows 11 x64 report. The hash supplied with the result ZIP, three internal checksums, kit metadata, [runner](https://github.com/vishalbg02/AppWeft/actions/runs/50009597540), executable and both Windows packages matched the reviewed copies. The test machine also had standalone clients installed.
+
+- Four automated checks verified package integrity, signed-in Store paths for Claude Code 2.1.345 and Codex 0.178.0-alpha.5, a live exchange, and a matching automatic job and output file. The live exchange discovered 12 tools and returned LARCH 727 → 735 → 731, resumed the desktop thread and reopened history from another process.
+- The operator reported three additional passes. A fresh Claude Chat visibly used the extension and returned ASPEN 64. The process observer matched the Store Codex executable under App Weft. Cleanup removed the test extension and preserved direct MCP settings. The temporary standalone copy from the earlier test was absent. The operator reported no fallback or PATH changes.
+- These results close the earlier Store discovery issue for the tested configuration. They cover the unsigned candidate. Signed downloads and clean-machine installation require separate release checks. See [the test procedure](docs/STORE-RECHECK.md) and [signing guide](docs/SIGNING.md).
+
+### Previous Windows 11 x64 field report
 
 The four checksums in the returned archive matched. The commit, runner, two distribution hashes and extracted executable hash matched the [b25033f kit](#one-visit-windows-kit). The machine had both terminal and desktop clients. The operator tested each runtime source separately on that machine.
 
@@ -75,7 +83,7 @@ Add `--live` to send synthetic prompts, generate two images, approve the sample 
 
 ## Open release checks
 
-- Separate clean installations with only one runtime source have not been tested with live accounts. The Windows field tests isolated each mode on a mixed PC. The visible extension check used a standalone Codex workaround. Its Store-only route has not been observed in the GUI on the integrated build.
+- Separate clean installations with only one runtime source have not been tested with live accounts. The Windows field tests isolated each mode on a mixed PC. The focused Store check confirmed the extension used Store Codex on that PC.
 - Codex CLI 0.178.0 on macOS installed a generated plugin in a fresh Codex home. With no direct registration, the local app server listed all 12 tools both before and after starting an ephemeral thread. A previous build with a competing root plugin manifest listed zero. This verifies discovery independently of login and model calls. The final Windows report also recorded 12 tools from the isolated plugin. The automatic route uses local Codex desktop threads. Ordinary cloud ChatGPT conversation control, a remote connector and a public plugin listing are outside the verified scope.
 - The small launcher distribution requires uv and internet on first use. The separate standalone ZIP includes the runtime. Its smoke test unpacks to a new path, discovers tools via stdio, reads an image and completes an inbox request using detached workers. Trusted publisher signing, macOS notarization, clean-machine onboarding and a release review remain before general distribution.
 

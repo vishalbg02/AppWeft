@@ -120,7 +120,7 @@ Run `appweft call submit "@handoff.json"` and check `appweft jobs JOB_ID`. The s
 
 ## Portable builds
 
-Choose the **0.3.0 preview** on [GitHub Releases](https://github.com/vishalbg02/AppWeft/releases) or get a build from a successful [Actions run](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml). GitHub requires sign-in for Actions artifacts. If you use Actions, extract the outer artifact first.
+The 0.3.0 preview is in testing. Check [GitHub Releases](https://github.com/vishalbg02/AppWeft/releases) for published builds or get a test build from a successful [Actions run](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml). GitHub requires sign-in for Actions artifacts. If you use Actions, extract the outer artifact first.
 
 | Platform | Archive | Start |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ Choose the **0.3.0 preview** on [GitHub Releases](https://github.com/vishalbg02/
 
 Compare the ZIP’s SHA-256 with the matching checksum using `shasum -a 256 FILENAME.zip` on macOS or `Get-FileHash FILENAME.zip -Algorithm SHA256` in PowerShell. Extract the whole folder. The standalone apps include Python. Enter a trusted project folder and select which clients to connect. Keep the installation in place while it is connected.
 
-**Unsigned preview.** Use the source installation if your OS blocks the executable. Authenticated handoffs were observed on macOS and Windows. On a mixed Windows installation, the tester used Claude Chat’s extension, Claude Local Code and a local ChatGPT Desktop conversation. A temporary Codex path was needed for the extension. A separate Windows build with Store discovery passed the desktop-mode exchange. See [known limitations](VERIFICATION.md#open-release-checks).
+**Unsigned preview.** Use the source installation if your OS blocks the executable. Authenticated handoffs were observed on macOS and Windows. On Windows 11, the rebuilt extension ran from Claude Chat using the installed Microsoft Store Codex runtime without a PATH change or standalone fallback. The PC also had terminal software installed. See the [Store verification](VERIFICATION.md#windows-store-recheck) and [signing procedure](docs/SIGNING.md). See [known limitations](VERIFICATION.md#open-release-checks).
 
 The smaller cross-platform ZIP requires uv and internet for first launch. Run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` for an installation check without client registration.
 
