@@ -7,6 +7,8 @@ on:
       - demo/**
       - docs/fox.png
       - docs/crab.png
+      - docs/dashboard.png
+      - server.json
       - LICENSE
       - NOTICE
       - .github/workflows/pages.yml

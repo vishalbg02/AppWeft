@@ -12,6 +12,7 @@
   <a href="#terminal-install">Terminal</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
   <a href="https://vishalbg02.github.io/AppWeft/">Try the demo</a> ·
+  <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest">MCP Registry</a> ·
   <a href="#mcp-tools">12 MCP tools</a>
 </p>
 

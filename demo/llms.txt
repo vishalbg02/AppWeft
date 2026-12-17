@@ -1,0 +1,17 @@
+# App Weft
+
+> Open-source local stdio MCP server for Claude Code and Codex on macOS and Windows. The browser demo uses simulated replies. Real requests use signed-in clients and send selected content to the chosen provider. ChatGPT Desktop handoffs use a local Codex thread. Ordinary cloud chats are separate.
+
+## Get started
+
+- [Install and try a handoff](https://github.com/vishalbg02/AppWeft#quick-start) – Standalone downloads, terminal install and Claude Desktop extensions.
+- [Interactive demo](https://vishalbg02.github.io/AppWeft/) – Open fox.png and choose Ask Claude to simulate image review.
+- [MCP tools](https://github.com/vishalbg02/AppWeft#mcp-tools) – Questions, shared threads, attachments, image generation, queue controls, presets and exports.
+- [Examples](https://github.com/vishalbg02/AppWeft#examples) – Review a file with both assistants or approve an image before generating a batch.
+
+## Trust and access
+
+- [Security](https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md) – Connect a dedicated trusted folder. Connected clients can read the project and history.
+- [Releases](https://github.com/vishalbg02/AppWeft/releases/latest) – Use the release checksums and GitHub attestations. Version 0.3.0 lacks trusted OS publisher signatures.
+- [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest) – Published desktop bundles and hashes.
+- [Verification](https://github.com/vishalbg02/AppWeft/blob/main/VERIFICATION.md) – Tested scenarios and limitations.

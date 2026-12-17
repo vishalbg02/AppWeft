@@ -1,5 +1,6 @@
 """Exercise the static site from a subdirectory, as deployed on Pages."""
 
+import json
 import subprocess
 import sys
 from functools import partial
@@ -14,6 +15,13 @@ def test_sample_is_static_and_resettable(tmp_path):
     build = Path(__file__).resolve().parents[1] / "demo/build.py"
     subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
     site = tmp_path / "dist/site"
+    root = build.parents[1]
+    assert (site / "dashboard.png").read_bytes() == (
+        root / "docs/dashboard.png"
+    ).read_bytes()
+    assert (site / "server.json").read_bytes() == (root / "server.json").read_bytes()
+    registry_name = json.loads((site / "server.json").read_text())["name"]
+    assert registry_name.replace("/", "%2F") in (site / "llms.txt").read_text()
     server = ThreadingHTTPServer(
         ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=site.parent)
     )
@@ -33,6 +41,12 @@ def test_sample_is_static_and_resettable(tmp_path):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("request", lambda req: requests.append((req.method, req.url)))
         page.goto(url)
+        expect(page.locator('meta[property="og:image"]')).to_have_attribute(
+            "content", "https://vishalbg02.github.io/AppWeft/dashboard.png"
+        )
+        expect(page.get_by_role("link", name="Get App Weft")).to_have_attribute(
+            "href", "https://github.com/vishalbg02/AppWeft#quick-start"
+        )
         expect(page.locator(".art img[src]")).to_have_count(4)
         page.evaluate("Promise.all(Array.from(document.images, image=>image.decode()))")
         page.locator("#search").fill("crab.png")

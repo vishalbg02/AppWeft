@@ -26,7 +26,7 @@ def main():
         if release["draft"]:
             continue
         for item in release["assets"]:
-            if item["name"].endswith(".zip"):
+            if item["name"].endswith((".zip", ".mcpb", ".whl")):
                 print(item["name"], "downloads", item["download_count"])
     try:
         views = read("/traffic/views")
@@ -41,6 +41,14 @@ def main():
     print(
         "These numbers include testing and automated downloads. They do not measure active users."
     )
+    try:
+        sources = read("/traffic/popular/referrers")
+    except subprocess.CalledProcessError:
+        print("Referral data unavailable.")
+        return
+    print("Top referring sites over 14 days (unique visitors per site)")
+    for source in sources:
+        print(source["referrer"], source["uniques"])
 
 
 if __name__ == "__main__":
