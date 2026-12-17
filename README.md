@@ -8,8 +8,8 @@
 
 <p align="center">
   <strong><a href="https://vishalbg02.github.io/AppWeft/">Try the interactive demo</a></strong> ·
-  <a href="#quick-start">Install from source</a> ·
-  <a href="#portable-builds">Mac and Windows downloads</a> ·
+  <a href="#quick-start">Install from GitHub</a> ·
+  <a href="#portable-builds">Verify downloads</a> ·
   <a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Give feedback</a>
 </p>
 
@@ -57,20 +57,26 @@ Read about [desktop modes](https://learn.chatgpt.com/docs/use-chatgpt), [shared 
 
 ## Quick start
 
-For the source install on macOS or Windows, install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use your desktop runtimes or install [Claude Code](https://code.claude.com/docs/en/quickstart) and [Codex CLI](https://developers.openai.com/codex/cli/). Sign in to the clients you plan to use. Choose **Sign in with ChatGPT** in Codex. Some desktop versions manage sign-in separately. A desktop login alone does not guarantee the runtime is ready.
+**Mac and Windows · GitHub only.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. In Terminal or PowerShell, install App Weft from the [reviewed source revision](https://github.com/vishalbg02/AppWeft/tree/ff7d7534dd00dbfb41bd54b3de190f253527a0d0). No Git checkout, separate Python setup or app store account is needed. The first install downloads Python if needed and resolves dependencies from the configured Python package index.
 
 ```sh
-uv tool install --python 3.12 git+https://github.com/vishalbg02/AppWeft.git
+uv tool install --no-config --python 3.12 https://github.com/vishalbg02/AppWeft/archive/ff7d7534dd00dbfb41bd54b3de190f253527a0d0.zip
 ```
 
-If needed, run `uv tool update-shell` and open a new terminal. **Change to your target project directory** before connecting. Run the connect commands only for hosts you want to use. You can run the dashboard on its own.
+If your shell cannot find `appweft`, run `uv tool update-shell` and open a new terminal. Open a terminal in **a dedicated project folder** and run the following to see the local dashboard. This does not register any clients.
 
 ```sh
-appweft doctor
-appweft connect claude
-appweft connect chatgpt
 appweft dashboard
 ```
+
+**Connect only what you use.** Sign in to Claude Code or Codex through your installed clients. For Codex use **Sign in with ChatGPT**. In the project folder, run `appweft doctor` to check availability. It prints local paths, versions and sign-in status. Use the dashboard’s MCP setup or the command for your host.
+
+| Host | Command | Access |
+| --- | --- | --- |
+| Claude Code | `appweft connect claude` | Current project |
+| ChatGPT Desktop local Codex or Codex CLI | `appweft connect chatgpt` | User-wide registration pointing at this folder |
+
+To remove a connection, run the same command with `disconnect` in the original folder. Then remove the tool with `uv tool uninstall appweft`. Project files and local job history remain.
 
 For Claude Desktop, use Local Code in the connected project or try the [desktop extension](#claude-desktop-extension). The legacy `appweft connect claude-desktop` command writes a JSON entry that some Chat versions do not surface. Restart clients when convenient to reload MCP. ChatGPT Desktop and Codex share the local host registration, so choose either `connect chatgpt` or `connect codex`. Claude Code is project-local. **Codex and Claude Desktop registrations are user-wide**, pinned to one project each. Review [what access this grants](SECURITY.md) first.
 
@@ -120,7 +126,15 @@ Run `appweft call submit "@handoff.json"` and check `appweft jobs JOB_ID`. The s
 
 ## Portable builds
 
-The 0.3.0 preview is in testing. Check [GitHub Releases](https://github.com/vishalbg02/AppWeft/releases) for published builds or get a test build from a successful [Actions run](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml). GitHub requires sign-in for Actions artifacts. If you use Actions, extract the outer artifact first.
+The 0.3.0 preview is in testing. For the simplest setup use [Quick start](#quick-start). For prebuilt files, choose **AppWeft-verified** from a successful [main branch push](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml?query=branch%3Amain+event%3Apush) that includes the provenance job. GitHub requires sign-in for Actions artifacts. Extract the outer archive once. Keep the inner downloads intact for verification.
+
+**Verify before opening.** With the [GitHub CLI](https://cli.github.com/) installed and signed in, run this in the extracted folder. Replace the filename with the ZIP, wheel or extension you chose. For stronger verification, add `--source-digest` followed by the full commit shown on the run.
+
+```sh
+gh attestation verify App-Weft-0.3.0-Windows-amd64.zip --repo vishalbg02/AppWeft --signer-workflow vishalbg02/AppWeft/.github/workflows/checks.yml --source-ref refs/heads/main --deny-self-hosted-runners
+```
+
+A successful check ties the file to this GitHub workflow. It does not establish Apple or Microsoft publisher trust, certify that code is harmless or cover earlier builds. If verification fails, stop. Never disable OS protections. See [how the builds are verified](docs/SIGNING.md).
 
 | Platform | Archive | Start |
 | --- | --- | --- |

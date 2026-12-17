@@ -20,6 +20,19 @@ jobs:
           enable-cache: true
       - run: node --check appweft/static/ui.js
       - run: node --check demo/demo.js
+      - name: Check the pinned GitHub install in a separate tool environment
+        if: github.repository == 'vishalbg02/AppWeft'
+        env:
+          UV_TOOL_DIR: ${{ runner.temp }}/tools-test
+          UV_TOOL_BIN_DIR: ${{ runner.temp }}/tools-test-bin
+          APPWEFT_DATA: ${{ runner.temp }}/isolated-data
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv tool install --no-config --python 3.12 https://github.com/vishalbg02/AppWeft/archive/ff7d7534dd00dbfb41bd54b3de190f253527a0d0.zip
+          cd "$RUNNER_TEMP"
+          ./tools-test-bin/appweft tools > tool-list.json
+          node -e "const tools=require('./tool-list.json'); if (Object.keys(tools).length !== 12 || !tools.ask_claude || !tools.ask_chatgpt) process.exit(1)"
       - run: uv sync --locked
       - run: uv run --locked ruff check appweft tests distribution demo
       - run: uv run --locked ruff format --check appweft tests distribution demo
@@ -66,3 +79,71 @@ jobs:
       - name: Rehearse the focused Store test without provider credentials
         if: runner.os == 'Windows'
         run: uv run --locked python distribution/windows_kit.py ${{ github.sha }} dist --store --rehearse
+
+  provenance:
+    needs: verify
+    if: github.repository == 'vishalbg02/AppWeft' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      # No repository checkout or execution of build outputs in the signing job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: appweft-*
+          path: builds
+          digest-mismatch: error
+      - name: Collect only tested downloads and check their SHA-256 values
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir verified
+          collect() {
+            local src="builds/appweft-$1" file="$2" manifest="$3"
+            test -f "$src/$file" && test ! -L "$src/$file" || exit 1
+            local line
+            line=$(cd "$src" && sha256sum "$file")
+            grep -Fxq -- "$line" "$src/$manifest"
+            cp "$src/$file" verified/
+          }
+          collect ubuntu-latest App-Weft-0.3.0.zip SHA256SUMS
+          collect ubuntu-latest appweft-0.3.0-py3-none-any.whl SHA256SUMS
+          for pair in macos-15:macOS-arm64 windows-latest:Windows-amd64; do
+            base="App-Weft-0.3.0-${pair#*:}"
+            collect "${pair%:*}" "$base.zip" "$base.sha256"
+            collect "${pair%:*}" "$base.mcpb" "$base.mcpb.sha256"
+          done
+          cd verified
+          sha256sum *.mcpb *.zip *.whl > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - name: Attest six downloads and their checksum file together
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: verified/*
+          create-storage-record: false
+      - name: Verify provenance against this workflow and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for file in verified/*; do
+            for attempt in 1 2 3; do
+              if gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+                --source-digest "$GITHUB_SHA" --source-ref refs/heads/main \
+                --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/checks.yml" \
+                --deny-self-hosted-runners; then
+                break
+              fi
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              sleep 5
+            done
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AppWeft-verified
+          path: verified/*
+          if-no-files-found: error
+          compression-level: 0
