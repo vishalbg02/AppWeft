@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from fieldcheck import ROOT, sha
 
 
-def build(rev, assets, output, label="Windows-amd64"):
+def build(rev, assets, output, label="Windows-amd64", *, store=False):
     if not re.fullmatch(r"[a-f0-9]{40}", rev):
         raise ValueError("Use a full commit ID")
     native = assets / f"App-Weft-0.3.0-{label}.zip"
@@ -23,6 +23,8 @@ def build(rev, assets, output, label="Windows-amd64"):
         "native": native.name,
         "hashes": {p.name: sha(p) for p in files},
     }
+    if store:
+        spec["profile"] = "store"
     runner = ROOT / "distribution/final_windows.py"
     spec["runner_sha256"] = sha(runner)
     source = subprocess.check_output(["git", "archive", "--format=zip", rev], cwd=ROOT)
@@ -34,13 +36,15 @@ def build(rev, assets, output, label="Windows-amd64"):
                 not in (
                     "distribution/final_windows.py",
                     "docs/FINAL-WINDOWS.md",
+                    "docs/STORE-RECHECK.md",
                     "distribution/windows_kit.py",
                 )
                 and not path.endswith("/")
             ):
                 z.writestr(path, tree.read(path))
         z.write(runner, "distribution/final_windows.py")
-        z.write(ROOT / "docs/FINAL-WINDOWS.md", "START-HERE.md")
+        procedure = "STORE-RECHECK.md" if store else "FINAL-WINDOWS.md"
+        z.write(ROOT / "docs" / procedure, "START-HERE.md")
         for file in files:
             z.write(file, "dist/" + file.name)
         z.writestr("candidate.json", json.dumps(spec, indent=2))
@@ -67,6 +71,18 @@ def rehearse(kit):
         with ZipFile(base / "AppWeft-Windows-Final-Results.zip") as z:
             data = json.loads(z.read("checks.json"))
             steps = {a["step"]: a["result"] for a in data["attempts"]}
+            if data.get("profile") == "store":
+                if (
+                    not data["reviewed_notes"]
+                    or steps.get("integrity") != "PASS"
+                    or steps.get("store-paths") not in ("PASS", "BLOCKED")
+                    or steps.get("store-file") != "BLOCKED"
+                    or not {"desktop-live", "store-process", "claude-chat-extension"}
+                    <= set(data["outstanding"])
+                ):
+                    raise RuntimeError("Store check misreported coverage")
+                print("Offline Store rehearsal passed. No live checks claimed.")
+                return
             if (
                 not data["reviewed_notes"]
                 or steps.get("packaged-smoke") != "PASS"
@@ -83,9 +99,14 @@ if __name__ == "__main__":
     parser.add_argument("commit")
     parser.add_argument("assets", type=Path)
     parser.add_argument("--rehearse", action="store_true")
+    parser.add_argument("--store", action="store_true")
     args = parser.parse_args()
-    out = ROOT / "dist/AppWeft-Windows-Final-Kit.zip"
+    out = (
+        ROOT
+        / "dist"
+        / ("AppWeft-Store-Check.zip" if args.store else "AppWeft-Windows-Final-Kit.zip")
+    )
     out.parent.mkdir(exist_ok=True)
-    build(args.commit, args.assets, out)
+    build(args.commit, args.assets, out, store=args.store)
     if args.rehearse:
         rehearse(out)

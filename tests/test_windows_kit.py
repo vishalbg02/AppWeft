@@ -115,3 +115,56 @@ def test_invalid_client_source_and_key_isolation(runner, monkeypatch):
     monkeypatch.setattr(runner, "run", doctor)
     assert runner.probe("desktop")[0] == "BLOCKED"
     assert runner.probe("terminal")[0] == "PASS"
+
+
+def test_store_mode_rejects_workarounds(runner, monkeypatch, tmp_path):
+    codex = "C:/Program Files/WindowsApps/OpenAI.Codex_26.1212.4238.0_x64__2p2nqsd0c76g0/app/resources/codex.exe"
+    claude = "C:/local/Claude-Data/anthropicpbc.claude_fnn82j28hfe8t/claude-code/2.1.345/abcdef123456/claude.exe"
+    paths = {"claude": claude, "codex": codex}
+    monkeypatch.setattr(
+        runner,
+        "run",
+        lambda *_: {
+            k: {"source": "desktop", "authenticated": True, "executable": [v]}
+            for k, v in paths.items()
+        },
+    )
+    status, evidence = runner.probe("desktop", store=True)
+    assert status == "PASS" and "C:/" not in str(evidence)
+    paths["codex"] = "C:/Programs/codex/codex.exe"
+    assert runner.probe("desktop", store=True)[0] == "BLOCKED"
+    data = {
+        "commit": "a" * 40,
+        "platform": "Windows",
+        "profile": "store",
+        "attempts": [],
+    }
+    (tmp_path / "WINDOWS.md").write_text("cleanup PASS removed extension")
+    runner.pack(data, True)
+    assert set(data["outstanding"]) == {
+        "integrity",
+        "store-paths",
+        "desktop-live",
+        "store-file",
+        "claude-chat-extension",
+        "store-process",
+    }
+
+
+def test_store_result_requires_job(runner, monkeypatch, tmp_path):
+    (tmp_path / "store.txt").write_bytes(b"ASPEN 64")
+    jobs = []
+    monkeypatch.setattr(runner, "run", lambda *_: jobs)
+    assert runner.store_file()[0] == "BLOCKED"
+    item = {
+        "target": "chatgpt",
+        "kind": "text",
+        "output": "store.txt",
+        "answer": "ASPEN 64",
+        "transport": "codex-app-server",
+        "desktop_thread": "id",
+    }
+    jobs.append({"state": "done", "items": [item]})
+    assert runner.store_file()[0] == "PASS"
+    item["kind"] = "inbox"
+    assert runner.store_file()[0] == "BLOCKED"

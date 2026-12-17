@@ -70,9 +70,19 @@ def run(cmd, env, timeout=90):
     return json.loads(p.stdout)
 
 
-def manual_results(notes):
+def store_check(data):
+    return data.get("profile") == "store"
+
+
+def observations(data):
+    if store_check(data):
+        return ("claude-chat-extension", "store-process", "cleanup")
+    return MANUAL
+
+
+def manual_results(notes, labels=MANUAL):
     result = {}
-    for name in MANUAL:
+    for name in labels:
         matches = re.findall(
             rf"^{name} (PASS|FAIL|BLOCKED|PENDING) +(.+)$", notes, re.MULTILINE
         )
@@ -105,9 +115,14 @@ def pack(data, reviewed=False):
                 raise ValueError(
                     "Check reviewed files for private data or large/binary content"
                 )
-    data["manual"] = manual_results(notes)
+    data["manual"] = manual_results(notes, observations(data))
     latest = {a["step"]: a["result"] for a in data["attempts"]}
-    statuses = {k: latest.get(k, "PENDING") for k in STEPS}
+    steps = (
+        ("integrity", "store-paths", "desktop-live", "store-file")
+        if store_check(data)
+        else STEPS
+    )
+    statuses = {k: latest.get(k, "PENDING") for k in steps}
     statuses.update(data["manual"])
     data["outstanding"] = [k for k, v in statuses.items() if v != "PASS"]
     data["reviewed_notes"] = reviewed
@@ -183,7 +198,7 @@ def check_packages(spec):
     return "PASS", ["native and extension verified", sha(EXE)]
 
 
-def probe(mode):
+def probe(mode, *, store=False):
     env = clean_env()
     env["APPWEFT_DATA"] = str(RUN / "state")
     info = run([EXE, "--project", UI, "--runtime", mode, "doctor"], env)
@@ -199,6 +214,18 @@ def probe(mode):
         )
         auth = item.get("authenticated") is True
         ready &= auth and (mode == "auto" or source == mode)
+        if store:
+            # Only the two reported Store layouts count. Never return private paths.
+            command = item.get("executable") or [""]
+            path = str(command[0]).replace(chr(92), "/").lower()
+            pattern = (
+                r"/openai\.codex_[^/]+__2p2nqsd0c76g0/app/resources/codex\.exe$"
+                if name == "codex"
+                else r"/claude-data/anthropicpbc\.claude_fnn82j28hfe8t/claude-code/[^/]+/[0-9a-f]{8,64}/claude\.exe$"
+            )
+            matches = bool(re.search(pattern, path))
+            evidence.append({"provider": name, "store_layout": matches})
+            ready &= matches
         evidence.append(
             {
                 "provider": name,
@@ -294,6 +321,26 @@ def plugin():
             return "PASS", ["isolated plugin, 12 tools"]
 
 
+def store_file():
+    file = UI / "store.txt"
+    if file.is_symlink() or not file.is_file() or file.read_bytes() != b"ASPEN 64":
+        return "BLOCKED", ["missing or incorrect store.txt"]
+    for job in run([EXE, "--project", UI, "jobs"], clean_env()):
+        if job["state"] != "done" or len(job["items"]) != 1:
+            continue
+        item = job["items"][0]
+        if (
+            item.get("target") == "chatgpt"
+            and item.get("kind") != "inbox"
+            and item.get("transport") == "codex-app-server"
+            and item.get("desktop_thread")
+            and item.get("output") == "store.txt"
+            and item.get("answer") == "ASPEN 64"
+        ):
+            return "PASS", ["automatic desktop job and store.txt matched"]
+    return "BLOCKED", ["missing automatic job"]
+
+
 def visible():
     jobs = run([EXE, "--project", UI, "jobs"], clean_env())
     evidence = []
@@ -354,7 +401,8 @@ def main():
     notes = RUN / "WINDOWS.md"
     if not notes.exists():
         notes.write_text(
-            "\n".join(f"{name} PENDING add observation" for name in MANUAL) + "\n",
+            "\n".join(f"{name} PENDING add observation" for name in observations(spec))
+            + "\n",
             encoding="utf8",
         )
     if RESULT.exists():
@@ -395,6 +443,19 @@ def main():
 
     if not record("integrity", check_packages, spec):
         return 1
+    if store_check(spec):
+        if args.action == "visible":
+            return int(not record("store-file", store_file))
+        ready = record("store-paths", lambda: probe("desktop", store=True))
+        if args.action == "preflight" or not ready:
+            return int(not ready)
+        if any(
+            a["step"] == "desktop-live" and a["result"] == "PASS"
+            for a in data["attempts"]
+        ):
+            print("Already completed desktop")
+            return 0
+        return int(not record("desktop-live", exercise, "desktop"))
     if args.action == "visible":
         return int(not record("visible-files", visible))
     ok = True

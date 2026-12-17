@@ -63,3 +63,6 @@ jobs:
       - name: Rehearse the final Windows kit without provider credentials
         if: runner.os == 'Windows'
         run: uv run --locked python distribution/windows_kit.py ${{ github.sha }} dist --rehearse
+      - name: Rehearse the focused Store test without provider credentials
+        if: runner.os == 'Windows'
+        run: uv run --locked python distribution/windows_kit.py ${{ github.sha }} dist --store --rehearse
