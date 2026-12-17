@@ -1,0 +1,39 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.500
+Claude Code meets Codex through App Weft.
+
+00:00:03.500 --> 00:00:07.200
+Delivery is free from $50.
+Why does a $50 cart still pay $5?
+
+00:00:07.200 --> 00:00:11.800
+Claude Code sends shipping.py
+to Codex for review.
+
+00:00:11.800 --> 00:00:16.100
+Codex spots the bug.
+The cutoff excludes exactly $50.
+
+00:00:16.100 --> 00:00:19.700
+Claude Code changes greater than
+to greater than or equal to.
+
+00:00:19.700 --> 00:00:23.800
+Codex checks the updated file
+in the same thread.
+
+00:00:23.800 --> 00:00:28.300
+The dashboard opens review.md.
+A $50 cart now gets free delivery.
+
+00:00:28.300 --> 00:00:32.800
+View Job shows the verification request,
+attachment and reply.
+
+00:00:32.800 --> 00:00:36.300
+The $49, $50 and $51 checks all pass.
+
+00:00:36.300 --> 00:00:40.500
+Try App Weft on macOS or Windows.
+github.com/vishalbg02/AppWeft

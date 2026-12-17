@@ -1,0 +1,50 @@
+@font-face {
+  font-family: Manrope;
+  src: url(../Manrope.ttf) format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  font: 16px/1.65 Manrope, system-ui, sans-serif;
+  color: #101c33;
+  background: radial-gradient(ellipse at 86% 16%, #e3ebff, transparent 49%), #f8faff;
+  min-height: 100%;
+  --accent: #153ad9;
+}
+body { max-width: 1230px; margin: auto; padding: 0 5% 60px }
+a { color: var(--accent); font-weight: 750; text-underline-offset: 4px }
+a:hover { text-decoration: underline }
+header, nav, .brand { display: flex; align-items: center; gap: 22px }
+header { justify-content: space-between; padding: 22px 0; border-bottom: 1px solid #d7dfef }
+header a, nav a, figcaption a { text-decoration: none; font-size: 14px }
+.brand { color: inherit; font-size: 21px; letter-spacing: -1px; gap: 6px }
+section { display: grid; grid-template-columns: 4fr 7fr; gap: 5%; align-items: center; margin: 6% 0 }
+small { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #006957; font-size: 12px }
+h1 { font-size: clamp(38px,4.3vw,62px); line-height: 1.05; letter-spacing: -.062em; margin: 18px 0 }
+em { font-style: normal; color: var(--accent) }
+p, figcaption { color: #43526c }
+nav { margin-top: 28px; flex-wrap: wrap; gap: 14px 20px }
+.button { padding: 13px 20px; border-radius: 11px; background: var(--accent); color: white }
+figure { margin: 0; min-width: 0 }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0e1c36 url(app-weft.jpg) center/contain no-repeat; border-radius: 18px; box-shadow: 0 24px 52px #22479920, 0 0 0 1px #1033701c }
+figcaption { text-align: center; font-size: 14px; margin-top: 14px }
+article { max-width: 760px; margin: auto }
+#about { font-size: 14px; margin-bottom: 24px }
+details { border-top: 1px solid #cbd6eb; padding: 18px 0 }
+summary { cursor: pointer; font-weight: 800; font-size: 19px; letter-spacing: -.03em }
+summary:hover { color: var(--accent) }
+pre { padding: 18px; color: #fff; border-radius: 12px; background: #101c33; overflow: auto }
+blockquote { border-left: 3px solid #01c8ae; padding-left: 18px; margin: 18px 0 }
+@media (max-width: 900px) {
+  section { grid-template-columns: 1fr; gap: 24px; max-width: 690px; margin: 32px auto }
+  h1 { font-size: clamp(32px,7vw,48px); margin: 10px 0 }
+  nav { margin-top: 14px }
+  header { padding: 10px 0 }
+  .button { padding: 10px 14px }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  section { margin-top: 20px }
+  section p { font-size: 15px; margin: 8px 0 }
+  video { aspect-ratio: 9 / 16; max-width: 37svh; margin: auto; background-image: url(app-weft-vertical.jpg) }
+  figcaption, figcaption a { font-size: 13px }
+}

@@ -338,6 +338,9 @@ nav h3 {
   text-decoration: none;
   font-weight: 600;
 }
+.demo a + a {
+  margin-left: 0;
+}
 .demo a:hover {
   text-decoration: underline;
 }

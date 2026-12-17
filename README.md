@@ -11,7 +11,8 @@
   <a href="#quick-start">Install</a> ·
   <a href="#terminal-install">Terminal</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
-  <a href="https://vishalbg02.github.io/AppWeft/">Try the demo</a> ·
+  <a href="https://vishalbg02.github.io/AppWeft/watch/">Watch the handoff</a> ·
+  <a href="https://vishalbg02.github.io/AppWeft/">Try the sample</a> ·
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest">MCP Registry</a> ·
   <a href="#mcp-tools">12 MCP tools</a>
 </p>
@@ -19,6 +20,12 @@
 Ask Claude to get a code review from Codex, send the findings back to Claude and save a test plan in your project. The assistants share a thread through App Weft, so you can skip copying replies between windows.
 
 App Weft runs on your computer and speaks the **Model Context Protocol (MCP)** over stdio. It uses the clients you already sign in to. **No separate App Weft account or API key is required.** Your provider plans, limits and permissions still apply. ChatGPT Desktop uses a **local Codex thread**. Ordinary cloud chats are separate.
+
+[**Watch Claude Code and Codex fix a checkout bug in 41 seconds →**](https://vishalbg02.github.io/AppWeft/watch/)
+
+<a href="https://vishalbg02.github.io/AppWeft/watch/"><img width="520" src="demo/watch/app-weft.jpg" alt="Play the App Weft demo. Claude Code meets Codex."></a>
+
+A $50 cart should qualify for free delivery. Codex spots the boundary error, Claude changes `>` to `>=` and App Weft saves the follow-up in `review.md`. The video pairs an edited transcript of a real run with dashboard footage. [Try the same example](https://vishalbg02.github.io/AppWeft/watch/#try).
 
 ## Quick start
 

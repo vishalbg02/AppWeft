@@ -1,4 +1,4 @@
-"""Publish only the dashboard and an allowlist of synthetic example files."""
+"""Publish the sample dashboard and selected public demo assets."""
 
 import shutil
 from pathlib import Path
@@ -30,6 +30,18 @@ def build(dest):
         "NOTICE",
     ):
         shutil.copyfile(root / file, dest / Path(file).name)
+    watch = dest / "watch"
+    watch.mkdir(exist_ok=True)
+    for name in (
+        "index.html",
+        "watch.css",
+        "captions.vtt",
+        "app-weft.jpg",
+        "app-weft.mp4",
+        "app-weft-vertical.jpg",
+        "app-weft-vertical.mp4",
+    ):
+        shutil.copyfile(root / "demo/watch" / name, watch / name)
     html = (static / "index.html").read_text(encoding="utf-8")
     html = html.replace('<html lang="en">', '<html lang="en" data-sample>')
     html = html.replace(

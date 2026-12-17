@@ -4,22 +4,16 @@ Start with developers who already use Claude Code and Codex. Show them a single 
 
 ## A first-week experiment
 
-1. **Day 1.** Record a short real handoff in a disposable project. Show the question in Claude Code, the desktop answer, Claude’s follow-up and the saved file. Hide paths, IDs and account details. Use the [sample workspace](https://vishalbg02.github.io/AppWeft/) for a no-install walkthrough and label it as simulated.
+1. **Day 1.** Share the [41-second handoff](https://vishalbg02.github.io/AppWeft/watch/) with the reproducible checkout example. The film combines a real run’s edited transcript with dashboard footage. The [sample workspace](https://vishalbg02.github.io/AppWeft/) uses simulated data.
 2. **Days 2–3.** Invite five developers who already use both clients to try the README exercise, including users on both platforms. Ask what they expected, where they got stuck and whether they finished without help. Collect feedback through the [first-run form](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml). Do not request private logs.
 3. **Days 4–5.** Fix the most common setup problem. Ask the same testers to use App Weft on a second day for a task of their choice. Count repeat use only when they confirm it.
 4. **Days 6–7.** Share a reproducible example in an appropriate developer community after checking its rules. For [Show HN](https://news.ycombinator.com/showhn.html), link to something people can try and stay available to answer technical questions. Avoid coordinated voting, paid stars and mass messages.
 
 A useful first milestone is five independent testers, three successful two-way handoffs and two people who choose to use it again. These are targets. Compare [GitHub traffic](https://github.com/vishalbg02/AppWeft/graphs/traffic) and stars weekly. Run `python distribution/stats.py` with an authenticated GitHub CLI for a snapshot. GitHub reports [views and clones over 14 days](https://docs.github.com/en/rest/metrics/traffic). Overlapping windows must not be added together. Downloads and clones can include bots, CI, maintainers and repeated installs.
 
-## Draft launch post
+## Demo assets
 
-**Show HN: App Weft – a local MCP server for Claude Code and Codex**
-
-I kept copying answers and files between assistants. I built App Weft so Claude Code can ask Codex to review an idea, then use the reply to write a test in the same project. The same queue can generate a batch of website images, pause for approval and send the results to Claude for review.
-
-It uses existing client sign-ins. The ChatGPT Desktop integration works with local Codex threads. It can’t take over an ordinary cloud chat. The first release has GitHub build attestations and lacks Apple and Windows publisher signatures.
-
-[Try the simulated workspace](https://vishalbg02.github.io/AppWeft/) or [install App Weft](https://github.com/vishalbg02/AppWeft#quick-start). Which step of your first handoff was hardest to understand?
+Use the [landscape video](https://vishalbg02.github.io/AppWeft/watch/app-weft.mp4) for desktop and the [portrait video](https://vishalbg02.github.io/AppWeft/watch/app-weft-vertical.mp4) for phones. Both are silent and share [English captions](https://vishalbg02.github.io/AppWeft/watch/captions.vtt). The [transcript and exercise](https://vishalbg02.github.io/AppWeft/watch/#try) explain the guided prompt, the local Codex thread and the separate Python check.
 
 ## Discovery
 

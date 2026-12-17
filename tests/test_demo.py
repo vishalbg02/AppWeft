@@ -89,3 +89,27 @@ def test_sample_is_static_and_resettable(tmp_path):
             method == "GET" and path in allowed for method, path in requests
         )
         browser.close()
+
+
+def test_public_video_assets(tmp_path):
+    build = Path(__file__).resolve().parents[1] / "demo/build.py"
+    subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
+    watch = tmp_path / "dist/site/watch"
+    assert {file.name for file in watch.iterdir()} == {
+        "index.html",
+        "watch.css",
+        "captions.vtt",
+        "app-weft.jpg",
+        "app-weft-vertical.jpg",
+        "app-weft.mp4",
+        "app-weft-vertical.mp4",
+    }
+    html = (watch / "index.html").read_text(encoding="utf-8")
+    assert 'src="captions.vtt"' in html
+    assert "00:00:40.500" in (watch / "captions.vtt").read_text(encoding="utf-8")
+    for stem in ("app-weft", "app-weft-vertical"):
+        assert f'src="{stem}.mp4"' in html
+        assert f'href="{stem}.mp4" download' in html
+        data = (watch / f"{stem}.mp4").read_bytes()
+        assert data[4:8] == b"ftyp"
+        assert data.index(b"moov") < data.index(b"mdat")

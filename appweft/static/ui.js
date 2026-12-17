@@ -726,6 +726,7 @@ function buildNav() {
     banner.append(
       el("b", "Interactive demo"),
       el("span", "Sample data only · No model calls"),
+      external("Watch real run", "watch/"),
       external("Get App Weft", repo + "#quick-start"),
     );
     $("surface").prepend(banner);

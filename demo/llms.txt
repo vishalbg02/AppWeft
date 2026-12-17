@@ -5,6 +5,7 @@
 ## Get started
 
 - [Install and try a handoff](https://github.com/vishalbg02/AppWeft#quick-start) – Standalone downloads, terminal install and Claude Desktop extensions.
+- [Video and reproducible checkout example](https://vishalbg02.github.io/AppWeft/watch/) – Edited transcript of a real Claude Code to Codex review with recorded dashboard footage.
 - [Interactive demo](https://vishalbg02.github.io/AppWeft/) – Open fox.png and choose Ask Claude to simulate image review.
 - [MCP tools](https://github.com/vishalbg02/AppWeft#mcp-tools) – Questions, shared threads, attachments, image generation, queue controls, presets and exports.
 - [Examples](https://github.com/vishalbg02/AppWeft#examples) – Review a file with both assistants or approve an image before generating a batch.
