@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Run the commands in the README from a clean checkout. The local macOS run passed 60 pytest cases, Ruff lint and formatting, and `node --check appweft/static/ui.js`. [GitHub Actions](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml) records each commit's OS-specific results. Use the run matching the commit under review.
+Run the commands in the README from a clean checkout. The suite includes pytest, Ruff lint and formatting, and `node --check appweft/static/ui.js`. [GitHub Actions](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml) records each commit's OS-specific results. Use the run matching the commit under review.
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
@@ -12,7 +12,21 @@ Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed a
 - The [deployed sample](https://vishalbg02.github.io/AppWeft/) loaded on Chromium at 1440 and 390 pixels. A visitor opened an example image and simulated a Claude job. Automated network checks recorded only static GETs from the sample site. The local test also exercises search, approval, saved replies, resetting the sample and layout down to 320 pixels.
 - A separate macOS test installed 0.3.0 from the public Git repository at `9728eb1` into a clean tool folder. An MCP client discovered 12 tools. The local desktop thread returned LARCH 727. Claude added eight on the same App Weft thread and saved LARCH 735 in the project. The original desktop thread then subtracted four from Claude’s total and returned LARCH 731. No inbox step was used.
 
-### Windows 11 x64 field report
+### Final Windows 11 x64 field report
+
+The four checksums in the returned archive matched. The commit, runner, two distribution hashes and extracted executable hash matched the [b25033f kit](#one-visit-windows-kit). The machine had both terminal and desktop clients. The operator tested each runtime source separately on that machine.
+
+| Check | Evidence |
+| --- | --- |
+| Packaged app, extension and plugin | The original executable and extension passed the offline MCP and worker checks. The isolated Codex plugin exposed 12 tools. |
+| Terminal live | The runner recorded LARCH 727 → 735 → 731, the same Codex thread, exact saved text and a history check in a fresh process. This required temporary PATH entries for the standalone clients. |
+| Desktop live | The original runner recorded two blocked checks, desktop discovery and the live exchange. The accompanying notes report that a separate build with the Store repair passed both, with Claude 2.1.345 and Codex 0.178.0-alpha.5. The repaired binaries were outside the return archive. |
+| Visible apps | The operator observed ordinary Claude Chat using the extension with a temporary standalone Codex path (ELM 84) and Claude Desktop Local Code using direct registration (PINE 341). The owner confirmed the desktop link and reverse call from local ChatGPT Desktop (PINE 332). The runner matched the three files to automatic jobs, including the shared PINE thread. |
+| Cleanup | The operator reported removing the test registrations, extension and temporary standalone copy. Disposable files, workspace trust and synthetic history may remain on that PC. |
+
+The integrated repair looks up the registered Windows Codex package and versioned Claude-Data slots. It also recognizes the cached standalone npm Claude executable and distinguishes Store paths from terminal installations. Regression tests cover the reported layouts. The signed-in observations above predate the integrated rebuild.
+
+### Earlier Windows 11 x64 field report
 
 The supplied acceptance ZIP was checked against all four SHA-256 entries. Applying the reviewed patch to `82421d9` reproduced its recorded source fingerprint. The machine-readable report is for seven offline phases after the patch. The following signed-in evidence comes from the accompanying Windows test notes.
 
@@ -61,9 +75,8 @@ Add `--live` to send synthetic prompts, generate two images, approve the sample 
 
 ## Open release checks
 
-- Verify desktop-only and terminal-only discovery on separate signed-in Windows installations. The earlier field report exercised a mixed PC. CI uses fixtures and unpacked programs.
-- Verify the new extension in ordinary Claude Chat and confirm the visible ChatGPT Desktop reverse handoff and thread link. Client policy and release channel may limit discovery.
-- Codex CLI 0.178.0 on macOS installed a generated plugin in a fresh Codex home. With no direct registration, the local app server listed all 12 tools both before and after starting an ephemeral thread. A previous build with a competing root plugin manifest listed zero. This verifies discovery independently of login and model calls. Windows plugin discovery remains a separate check. The automatic route uses local Codex desktop threads. Ordinary cloud ChatGPT conversation control, a remote connector and a public plugin listing are outside the verified scope.
+- Separate clean installations with only one runtime source have not been tested with live accounts. The Windows field tests isolated each mode on a mixed PC. The visible extension check used a standalone Codex workaround. Its Store-only route has not been observed in the GUI on the integrated build.
+- Codex CLI 0.178.0 on macOS installed a generated plugin in a fresh Codex home. With no direct registration, the local app server listed all 12 tools both before and after starting an ephemeral thread. A previous build with a competing root plugin manifest listed zero. This verifies discovery independently of login and model calls. The final Windows report also recorded 12 tools from the isolated plugin. The automatic route uses local Codex desktop threads. Ordinary cloud ChatGPT conversation control, a remote connector and a public plugin listing are outside the verified scope.
 - The small launcher distribution requires uv and internet on first use. The separate standalone ZIP includes the runtime. Its smoke test unpacks to a new path, discovers tools via stdio, reads an image and completes an inbox request using detached workers. Trusted publisher signing, macOS notarization, clean-machine onboarding and a release review remain before general distribution.
 
 ### One-visit Windows kit

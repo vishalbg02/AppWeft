@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 MODES = ("auto", "desktop", "terminal")
+CLAUDE_FAMILY = "anthropicpbc.claude_fnn82j28hfe8t"
+CODEX_FAMILY = "OpenAI.Codex_2p2nqsd0c76g0"
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,37 @@ def windows_roots(home):
     roaming = Path(os.environ.get("APPDATA") or home / "AppData/Roaming")
     local = Path(os.environ.get("LOCALAPPDATA") or home / "AppData/Local")
     return roaming, local
+
+
+def _codex_packages():
+    """Query the current user's registered package without listing WindowsApps."""
+    if sys.platform != "win32":
+        return
+    import ctypes as c
+
+    try:
+        kernel = c.WinDLL("kernel32")
+        query = kernel.GetPackagesByPackageFamily
+        locate = kernel.GetPackagePathByFullName
+    except (AttributeError, OSError):
+        return  # The regular desktop installation may still be usable.
+    uint_ptr = c.POINTER(c.c_uint32)
+    chars = c.POINTER(c.c_wchar)
+    query.argtypes = [c.c_wchar_p, uint_ptr, c.POINTER(c.c_wchar_p), uint_ptr, chars]
+    locate.argtypes = [c.c_wchar_p, uint_ptr, chars]
+    query.restype = locate.restype = c.c_long
+    count, size = c.c_uint32(), c.c_uint32()
+    if query(CODEX_FAMILY, c.byref(count), None, c.byref(size), None) != 122:
+        return  # ERROR_INSUFFICIENT_BUFFER means package names are available.
+    names = (c.c_wchar_p * count.value)()
+    buffer = c.create_unicode_buffer(size.value)
+    if query(CODEX_FAMILY, c.byref(count), names, c.byref(size), buffer):
+        return
+    for name in names[: count.value]:
+        length = c.c_uint32(32768)
+        folder = c.create_unicode_buffer(length.value)
+        if name and not locate(name, c.byref(length), folder):
+            yield Path(folder.value)
 
 
 def desktop_paths(name, home, platform):
@@ -61,6 +94,8 @@ def desktop_paths(name, home, platform):
     elif platform == "win32":
         roaming, local = windows_roots(home)
         if name == "codex":
+            for package in _codex_packages():
+                yield package / "app/resources/codex.exe"
             for base in [
                 local / "OpenAI/Codex",
                 local / "Programs/OpenAI/Codex",
@@ -69,6 +104,11 @@ def desktop_paths(name, home, platform):
                 yield base / "bin/codex.exe"
                 yield base / "resources/codex.exe"
         else:
+            support = local / "Claude-Data" / CLAUDE_FAMILY / "claude-code"
+            for version in _versions(support):
+                for slot in version.glob("*"):
+                    if re.fullmatch("[a-f0-9]{8,64}", slot.name):
+                        yield slot / "claude.exe"
             for base in (roaming, local):
                 for version in _versions(base / "Claude/claude-code"):
                     yield version / "claude.exe"
@@ -81,14 +121,22 @@ def desktop_paths(name, home, platform):
 
 def _desktop(path):
     normalized = "/" + path.as_posix().lower().strip("/") + "/"
+    if re.search(
+        r"/openai\.codex_[^/]+__2p2nqsd0c76g0/app/resources/codex\.exe/$", normalized
+    ):
+        return True
     return any(
         part in normalized
         for part in (
             "/chatgpt.app/contents/",
             "/codex.app/contents/",
             "/claude/claude-code/",
+            f"/claude-data/{CLAUDE_FAMILY}/claude-code/",
             "/claude/claude-code-fixed/",
             "/openai/codex/bin/",
+            "/openai/codex/resources/",
+            "/microsoft/windowsapps/codex.exe/",
+            f"/microsoft/windowsapps/{CODEX_FAMILY.lower()}/codex.exe/",
             "/programs/codex/resources/",
         )
     )
@@ -102,6 +150,15 @@ def terminal_paths(name, home, platform):
     if platform == "win32":
         roaming, local = windows_roots(home)
         paths.extend([roaming / "npm", local / "Programs" / name])
+        if name == "claude":
+            # npm can install a standalone CLI in the Store app's virtualized
+            # roaming directory. This is separate from its bundled Code runtime.
+            cache = local / "Packages" / CLAUDE_FAMILY / "LocalCache/Roaming/npm"
+            paths.append(cache)
+            paths.extend(
+                base / "node_modules/@anthropic-ai/claude-code/bin"
+                for base in (roaming / "npm", cache)
+            )
     else:
         paths.extend(
             [

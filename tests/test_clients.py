@@ -124,3 +124,94 @@ def test_legacy_registration_removal(isolated, monkeypatch):
         configure_desktop(path, name, {**entry, "command": "elsewhere"}, True)
     configure_desktop(path, name, entry, True)
     assert json.loads(path.read_text()) == {"mcpServers": {}}
+
+
+def test_store_runtimes(isolated, monkeypatch):
+    package = isolated / "WindowsApps/OpenAI.Codex_1.0.0.0_x64__2p2nqsd0c76g0"
+    codex = executable(package / "app/resources/codex.exe")
+    root = isolated / "local/Claude-Data/anthropicpbc.claude_fnn82j28hfe8t/claude-code"
+    claude = executable(root / "2.1.345/abcdef123456/claude.exe")
+    executable(root / "2.1.345/not-a-hash/claude.exe")
+    monkeypatch.setattr(
+        clients, "_codex_packages", lambda: iter([package]), raising=False
+    )
+    assert codex in clients.desktop_paths("codex", isolated, "win32")
+    paths = list(clients.desktop_paths("claude", isolated, "win32"))
+    assert claude in paths
+    assert not any("not-a-hash" in str(p) for p in paths)
+    for binary in (codex, claude):
+        assert clients._desktop(binary)
+        monkeypatch.setenv("APPWEFT_RUNTIME", "terminal")
+        monkeypatch.setenv("PATH", str(binary.parent))
+        monkeypatch.setattr(
+            clients, "terminal_paths", lambda *args, binary=binary: iter([binary])
+        )
+        with pytest.raises(RuntimeError):
+            clients.discover(binary.stem)
+
+
+def test_windows_cached_cli_and_store_alias(isolated, monkeypatch):
+    cache = (
+        isolated
+        / "local/Packages/anthropicpbc.claude_fnn82j28hfe8t/LocalCache/Roaming/npm"
+    )
+    standalone = executable(
+        cache / "node_modules/@anthropic-ai/claude-code/bin/claude.exe"
+    )
+    bundled = executable(
+        isolated
+        / "local/Claude-Data/anthropicpbc.claude_fnn82j28hfe8t/claude-code/2.1.345/abcdef123456/claude.exe"
+    )
+    alias = executable(isolated / "local/Microsoft/WindowsApps/codex.exe")
+    assert clients._desktop(alias)
+    assert not clients._desktop(standalone)
+    assert standalone in clients.terminal_paths("claude", isolated, "win32")
+    assert bundled not in clients.terminal_paths("claude", isolated, "win32")
+    if sys.platform == "win32":
+        monkeypatch.setenv("PATH", str(alias.parent))
+        monkeypatch.setenv("APPWEFT_RUNTIME", "terminal")
+        assert clients.discover("claude").path == standalone
+        with pytest.raises(RuntimeError):
+            clients.discover("codex")
+        monkeypatch.setenv("APPWEFT_RUNTIME", "desktop")
+        assert clients.discover("claude").path == bundled
+
+
+def test_package_lookup(isolated, monkeypatch):
+    import ctypes as c
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    def write(ptr, value):
+        c.cast(ptr, c.POINTER(c.c_uint32))[0] = value
+
+    def query(family, count, names, size, buffer):
+        assert family == "OpenAI.Codex_2p2nqsd0c76g0"
+        if names is None:
+            write(count, 2)
+            write(size, 100)
+            return 122
+        names[0] = "unavailable"
+        names[1] = "installed"
+        return 0
+
+    def locate(name, length, folder):
+        if name == "unavailable":
+            return 2
+        folder.value = str(isolated / "package")
+        return 0
+
+    kernel = SimpleNamespace(
+        GetPackagesByPackageFamily=Mock(side_effect=query),
+        GetPackagePathByFullName=Mock(side_effect=locate),
+    )
+    monkeypatch.setattr(clients, "sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(c, "WinDLL", lambda _: kernel, raising=False)
+    assert list(clients._codex_packages()) == [isolated / "package"]
+    kernel.GetPackagesByPackageFamily.side_effect = None
+    kernel.GetPackagesByPackageFamily.return_value = 0
+    assert not list(clients._codex_packages())
+    del kernel.GetPackagePathByFullName
+    assert isolated / "local/OpenAI/Codex/bin/codex.exe" in clients.desktop_paths(
+        "codex", isolated, "win32"
+    )

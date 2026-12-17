@@ -130,7 +130,7 @@ Choose the **0.3.0 preview** on [GitHub Releases](https://github.com/vishalbg02/
 
 Compare the ZIP’s SHA-256 with the matching checksum using `shasum -a 256 FILENAME.zip` on macOS or `Get-FileHash FILENAME.zip -Algorithm SHA256` in PowerShell. Extract the whole folder. The standalone apps include Python. Enter a trusted project folder and select which clients to connect. Keep the installation in place while it is connected.
 
-**Unsigned preview.** Use the source installation if your OS blocks the executable. Authenticated handoffs were observed on macOS and Windows. The Windows report covered a mixed installation. Desktop-only discovery on Windows and the in-chat extension UI still need live confirmation. See [known limitations](VERIFICATION.md#open-release-checks).
+**Unsigned preview.** Use the source installation if your OS blocks the executable. Authenticated handoffs were observed on macOS and Windows. On a mixed Windows installation, the tester used Claude Chat’s extension, Claude Local Code and a local ChatGPT Desktop conversation. A temporary Codex path was needed for the extension. A separate Windows build with Store discovery passed the desktop-mode exchange. See [known limitations](VERIFICATION.md#open-release-checks).
 
 The smaller cross-platform ZIP requires uv and internet for first launch. Run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` for an installation check without client registration.
 
