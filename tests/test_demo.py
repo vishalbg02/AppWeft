@@ -6,6 +6,7 @@ import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 from test_ui import running
@@ -88,6 +89,31 @@ def test_sample_is_static_and_resettable(tmp_path):
         assert requests and all(
             method == "GET" and path in allowed for method, path in requests
         )
+        page = browser.new_page()
+        page.goto(url + "watch/#try", wait_until="domcontentloaded")
+        expect(page.locator(".boundary")).to_contain_text("Fail", use_inner_text=True)
+        expect(page.locator(".results code")).to_have_text(
+            "return 0 if cart > 50 else 5", use_inner_text=True
+        )
+        page.get_by_text("After the fix", exact=True).click()
+        expect(page.locator(".boundary td").first).to_have_text(
+            "$0", use_inner_text=True
+        )
+        expect(page.locator(".boundary td").last).to_have_text(
+            "Pass", use_inner_text=True
+        )
+        expect(page.locator(".results code")).to_have_text(
+            "return 0 if cart >= 50 else 5", use_inner_text=True
+        )
+        for width in (1440, 390, 320):
+            page.set_viewport_size({"width": width, "height": 840})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        with page.expect_download() as downloaded:
+            page.get_by_role("link", name="Download example ZIP").click()
+        assert (
+            downloaded.value.path().read_bytes()
+            == (site / "watch/checkout.zip").read_bytes()
+        )
         browser.close()
 
 
@@ -99,6 +125,7 @@ def test_public_video_assets(tmp_path):
         "index.html",
         "watch.css",
         "captions.vtt",
+        "checkout.zip",
         "app-weft.jpg",
         "app-weft-vertical.jpg",
         "app-weft.mp4",
@@ -120,3 +147,40 @@ def test_public_video_assets(tmp_path):
         assert data.index(b"moov") < data.index(b"mdat")
         header = data[: data.index(b"mdat")]
         assert b"avc1" in header and b"mp4a" in header
+
+
+def test_checkout_exercise(tmp_path):
+    build = Path(__file__).resolve().parents[1] / "demo/build.py"
+    subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
+    with ZipFile(tmp_path / "dist/site/watch/checkout.zip") as bundle:
+        assert sorted(bundle.namelist()) == [
+            "checkout/README.md",
+            "checkout/check.py",
+            "checkout/shipping.py",
+        ]
+        bundle.extractall(tmp_path)
+    project = tmp_path / "checkout"
+
+    def check():
+        return subprocess.run(
+            [sys.executable, "-B", "check.py"],
+            cwd=project,
+            check=False,
+            text=True,
+            capture_output=True,
+        )
+
+    before = check()
+    assert before.returncode == 1
+    assert before.stdout.splitlines() == [
+        "$49 cart   $5 shipping   PASS",
+        "$50 cart   $5 shipping   FAIL",
+        "$51 cart   $0 shipping   PASS",
+    ]
+    shipping = project / "shipping.py"
+    shipping.write_text(shipping.read_text().replace("cart > 50", "cart >= 50"))
+    after = check()
+    assert after.returncode == 0
+    assert after.stdout == before.stdout.replace(
+        "$5 shipping   FAIL", "$0 shipping   PASS"
+    )

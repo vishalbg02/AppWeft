@@ -72,20 +72,43 @@
         <p><strong>Codex</strong> · “A $50 cart now correctly qualifies for free delivery.”</p>
         <p><strong>Dashboard</strong> · Open <code>review.md</code> to read the saved reply, then view the job behind it. The separate check now shows $5, $0 and $0 shipping for carts of $49, $50 and $51. All three pass.</p>
       </details>
-      <details id="try" open>
-        <summary>Try it in your own project</summary>
-        <p>Connect <a href="https://github.com/vishalbg02/AppWeft#quick-start">App Weft</a> to Claude Code and Codex in a fresh folder. Both clients need a sign-in. The selected file goes to the provider and usage limits apply.</p>
-        <p>Save this as <code>shipping.py</code>.</p>
-        <pre><code>def fee(cart):
-    """Free delivery from $50, otherwise $5."""
-    return 0 if cart &gt; 50 else 5</code></pre>
-        <p>Give Claude Code this prompt. Approve only the actions you expect.</p>
-        <blockquote>Use App Weft’s ask_chatgpt with shipping.py attached to ask Codex to find the bug in one sentence. Wait for the result. Make the smallest fix in shipping.py. Use ask_chatgpt again on the same App Weft thread with the updated file attached. Ask Codex to verify the fix and save its reply as review.md. Wait for completion.</blockquote>
-        <p>Inspect the edit and open <code>review.md</code>. Replies can vary. To check the behavior yourself, run this in Python from the same folder before and after the edit. The middle value should change from 5 to 0.</p>
-        <pre><code>from shipping import fee
-print([fee(n) for n in (49, 50, 51)])</code></pre>
-        <p><a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Tell us how your first handoff went →</a></p>
-      </details>
+      <div id="try">
+        <small>Try the checkout example</small>
+        <h2>What happens at exactly $50?</h2>
+        <p>Compare the three test cases. This preview works without a sign-in and makes no model calls.</p>
+        <fieldset>
+          <legend>Choose a version of shipping.py</legend>
+          <input id="before" type="radio" name="version" checked>
+          <label for="before">Before</label>
+          <input id="after" type="radio" name="version">
+          <label for="after">After the fix</label>
+          <div class="results" aria-live="polite">
+            <pre><code>return 0 if cart &gt;<span class="new">=</span> 50 else 5</code></pre>
+            <table>
+              <thead><tr><th scope="col">Cart</th><th scope="col">Shipping</th><th scope="col">Test</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">$49</th><td>$5</td><td>Pass</td></tr>
+                <tr class="boundary"><th scope="row">$50</th><td><span class="old">$5</span><span class="new">$0</span></td><td><span class="old">Fail</span><span class="new">Pass</span></td></tr>
+                <tr><th scope="row">$51</th><td>$0</td><td>Pass</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </fieldset>
+        <h3>Run the same check locally</h3>
+        <nav>
+          <a class="button" href="checkout.zip" download>Download example ZIP ↓</a>
+          <a href="https://github.com/vishalbg02/AppWeft/tree/main/demo/checkout">Inspect the files ↗</a>
+        </nav>
+        <p>Extract the ZIP. Open a terminal in the folder containing <code>shipping.py</code> and <code>check.py</code>. With Python 3 installed, run <code>python3 check.py</code> on macOS or <code>py check.py</code> on Windows. The $50 case should fail.</p>
+        <p><a href="https://github.com/vishalbg02/AppWeft#quick-start">Connect App Weft</a> to that folder and sign in to both assistants. The selected file goes to the provider and usage limits apply. Give Claude Code this prompt.</p>
+        <blockquote>Use App Weft’s ask_chatgpt to ask Codex to find the bug in shipping.py. Attach the file and wait for the result. Make the smallest fix in shipping.py. Call ask_chatgpt on the same App Weft thread with the updated file attached. Ask Codex to verify the change. Set output to review.md and wait for completion. Leave check.py unchanged.</blockquote>
+        <p>Inspect the edit, open <code>review.md</code> and run the check again. All three cases should pass.</p>
+        <details>
+          <summary>Start in Codex instead</summary>
+          <p>Ask Claude to design the tests first. Give this prompt to Codex in a fresh copy of the folder.</p>
+          <blockquote>Use App Weft’s ask_claude with shipping.py attached. Ask Claude for the expected fees for carts of $49, $50 and $51 in a table. Save the reply to cases.md and wait for it. Compare it with shipping.py and explain any mismatch without changing the code.</blockquote>
+        </details>
+      </div>
       <p>Have a workflow to share? <a href="https://github.com/vishalbg02/AppWeft/discussions/2">Join the discussion on GitHub</a>.</p>
     </article>
   </main>

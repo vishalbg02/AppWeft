@@ -2,6 +2,7 @@
 
 import shutil
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 def build(dest):
@@ -42,6 +43,14 @@ def build(dest):
         "app-weft-vertical.mp4",
     ):
         shutil.copyfile(root / "demo/watch" / name, watch / name)
+    with ZipFile(watch / "checkout.zip", "w") as bundle:
+        for name in ("shipping.py", "check.py", "README.md"):
+            source = root / "demo/checkout" / name
+            bundle.writestr(
+                ZipInfo(f"checkout/{name}"),
+                source.read_text(encoding="utf-8"),
+                compress_type=ZIP_DEFLATED,
+            )
     html = (static / "index.html").read_text(encoding="utf-8")
     html = html.replace('<html lang="en">', '<html lang="en" data-sample>')
     html = html.replace(

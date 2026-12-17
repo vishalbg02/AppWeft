@@ -17,15 +17,24 @@
   <a href="#mcp-tools">12 MCP tools</a>
 </p>
 
-Ask Claude to get a code review from Codex, send the findings back to Claude and save a test plan in your project. The assistants share a thread through App Weft, so you can skip copying replies between windows.
+**Ask for a second opinion without copying code between chats.** Claude Code can send a file to Codex, make an edit, then ask Codex to check the new version on the same thread. Or start in Codex and ask Claude to write a test plan. App Weft saves the reply in your project.
 
-App Weft runs on your computer and speaks the **Model Context Protocol (MCP)** over stdio. It uses the clients you already sign in to. **No separate App Weft account or API key is required.** Your provider plans, limits and permissions still apply. ChatGPT Desktop uses a **local Codex thread**. Ordinary cloud chats are separate.
+<p align="center">
+  <a href="https://vishalbg02.github.io/AppWeft/watch/"><img width="660" src="demo/watch/app-weft.jpg" alt="Play the App Weft demo. Claude Code and Codex fix a checkout bug."></a><br>
+  <a href="https://vishalbg02.github.io/AppWeft/watch/"><strong>▶ Watch the 41-second review</strong></a> ·
+  <a href="https://vishalbg02.github.io/AppWeft/watch/#try">Try the $50 checkout example</a>
+</p>
 
-[**Watch Claude Code and Codex fix a checkout bug in 41 seconds →**](https://vishalbg02.github.io/AppWeft/watch/)
+The video combines an edited transcript of a real run with dashboard footage. A separate Python check verifies the change.
 
-<a href="https://vishalbg02.github.io/AppWeft/watch/"><img width="520" src="demo/watch/app-weft.jpg" alt="Play the App Weft demo. Claude Code meets Codex."></a>
+| What you want to do | Where to start |
+| --- | --- |
+| Explore without signing in | [Try the sample dashboard](https://vishalbg02.github.io/AppWeft/) with simulated replies. |
+| Connect your assistants | [Mac and Windows downloads](#quick-start) · [Terminal](#terminal-install) · [Claude Desktop Chat](#claude-desktop-extension) |
+| Review a change or save a test plan | [Run the checkout exercise](#fix-the-checkout-bug) with Claude Code or Codex. |
+| Generate website assets | [Name each image, approve a sample and resume the batch](#generate-a-batch). |
 
-A $50 cart should qualify for free delivery. Codex spots the boundary error, Claude changes `>` to `>=` and App Weft saves the follow-up in `review.md`. The video pairs an edited transcript of a real run with dashboard footage. [Try the same example](https://vishalbg02.github.io/AppWeft/watch/#try).
+App Weft runs on your computer and speaks the **Model Context Protocol (MCP)** over stdio. **No separate App Weft account or API key is required.** Requests send selected content to the providers using your signed-in clients. Their plans, limits and permissions apply. ChatGPT Desktop handoffs use a **local Codex thread**. Ordinary cloud chats are separate.
 
 ## Quick start
 
@@ -38,7 +47,7 @@ Sign in to the assistants you use. For desktop apps, open Claude Desktop’s **C
 
 Both ZIPs include Python. [Verify your download](#portable-builds) before opening it. **These builds lack Apple and Windows publisher signatures.** If your system blocks the app, keep protections enabled and use the [terminal install](#terminal-install).
 
-1. Paste the full path to a **dedicated project folder**. For your first run, use an empty folder.
+1. Paste the full path to a **dedicated project folder**. Use an empty folder or the [checkout example](#fix-the-checkout-bug).
 2. Type `y` for the clients you want to connect. Press Enter to skip the others. For Claude Desktop **Chat**, skip the legacy `claude-desktop` prompt and use the [extension](#claude-desktop-extension).
 3. Restart the connected client and open your project. Keep the setup window open while using the browser dashboard. MCP works after the dashboard closes. Keep the extracted files in place.
 
@@ -135,6 +144,35 @@ See [Claude Code MCP](https://code.claude.com/docs/en/mcp), [Codex App Server](h
 </details>
 
 ## Examples
+
+### Fix the checkout bug
+
+The store promises free delivery from $50. A cart of exactly $50 still pays $5. [Compare the cases in your browser](https://vishalbg02.github.io/AppWeft/watch/#try) or [download the exercise ZIP](https://vishalbg02.github.io/AppWeft/watch/checkout.zip). It contains [two short Python files and instructions](demo/checkout/).
+
+Extract the example, inspect both files and connect App Weft to the extracted folder. With Python 3 installed, run `python3 check.py` on macOS or `py check.py` on Windows. Expect the middle case to fail. Choose a starting point below.
+
+**Claude Code → Codex** · Find, fix and recheck the bug.
+
+```text
+Use App Weft’s ask_chatgpt with shipping.py attached. Ask Codex to find
+the bug and wait for the result. Make the smallest fix in shipping.py.
+Use ask_chatgpt again on the same App Weft thread with the updated file
+attached. Ask Codex to verify the fix. Set output to review.md and wait
+for completion. Leave check.py unchanged.
+```
+
+Inspect the change and `review.md`, then run the check again. Shipping on carts of $49, $50 and $51 should now cost **$5, $0 and $0**. All three cases should pass.
+
+**Codex → Claude Code** · Ask for tests before changing anything in a fresh copy.
+
+```text
+Use App Weft’s ask_claude with shipping.py attached. Ask for the expected
+shipping fees for carts of $49, $50 and $51 in a table. Set output to
+cases.md and wait for the result. Compare that table with shipping.py.
+Explain the mismatch without editing the code.
+```
+
+Open `cases.md` and compare it with the failing case. A shared thread carries past replies. Attach the latest version of a file whenever you want a new review.
 
 ### Review a file with both assistants
 
@@ -256,12 +294,12 @@ uv run --locked python distribution/build.py
 
 Build outputs are the wheel, launcher ZIP and SHA256SUMS in dist. Native builds also produce a platform-specific Claude Desktop extension. For a standalone build on macOS or Windows run `uv run --locked python distribution/native.py` and then `uv run --locked python distribution/smoke.py`. GitHub Actions tests the unpacked launcher on each target OS. Full provider tests require a signed-in machine and are kept separate from CI.
 
-Build the public sample with `python demo/build.py`, then serve `dist/site` with a local static HTTP server. It contains only the dashboard, sample data and licenses.
+Build the public sample with `python demo/build.py`, then serve `dist/site` with a local static HTTP server. The build copies a fixed set of sample and video assets and packages three files from `demo/checkout`.
 
 ## Community
 
 If App Weft helped you finish a task, [star the project](https://github.com/vishalbg02/AppWeft) or [tell us how your first handoff went](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml). A report of where you got stuck is just as valuable.
 
-[Contributing](CONTRIBUTING.md) · [Community guidelines](https://github.com/vishalbg02/AppWeft/blob/main/CODE_OF_CONDUCT.md) · [Report a security concern](SECURITY.md) · [Architecture](PLAN.md) · [Test evidence](VERIFICATION.md)
+[Discussions](https://github.com/vishalbg02/AppWeft/discussions/2) · [Contributing](CONTRIBUTING.md) · [Community guidelines](https://github.com/vishalbg02/AppWeft/blob/main/CODE_OF_CONDUCT.md) · [Report a security concern](SECURITY.md) · [Architecture](PLAN.md) · [Test evidence](VERIFICATION.md)
 
 App Weft is independent of OpenAI and Anthropic. Licensed under [Apache 2.0](LICENSE).
