@@ -24,6 +24,7 @@ def main():
         "action",
         choices=[
             "mcp",
+            "modes",
             "worker",
             "dashboard",
             "tools",
@@ -39,6 +40,16 @@ def main():
     parser.add_argument("name", nargs="?", help="Tool name or client")
     parser.add_argument(
         "params", nargs="?", default="{}", help="JSON, @filename, or - for stdin"
+    )
+    parser.add_argument(
+        "--activate",
+        action="store_true",
+        help="Bring a verified desktop app forward for modes",
+    )
+    parser.add_argument(
+        "--probe-menu",
+        action="store_true",
+        help="Allow opening the ChatGPT product menu to verify the marked view",
     )
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--no-open", action="store_true")
@@ -56,6 +67,23 @@ def main():
             path = getattr(args, provider + "_exe")
             if path and path.is_absolute() and path.is_file():
                 os.environ.setdefault("APPWEFT_" + provider.upper(), str(path))
+        if args.action == "modes":
+            from .modes import control
+
+            mode = "inspect" if args.params == "{}" else args.params
+            result = control(
+                args.name, mode, activate=args.activate, probe_menu=args.probe_menu
+            )
+            print(json.dumps(result, indent=2))
+            if result["status"] not in {
+                "trusted",
+                "detected",
+                "menu_verified",
+                "selected",
+                "already_selected",
+            }:
+                parser.exit(1)
+            return
         bridge = Bridge(args.project)
         if args.action == "worker":
             return bridge.worker()

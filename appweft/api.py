@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import validate_call
 
-from . import files
+from . import files, modes
 from . import routing as routes
 from .bridge import Preset, Task
 
@@ -33,18 +33,38 @@ def thumbnail(data):
 
 
 def operations(bridge):
+    def desktop_mode(
+        target: Literal["chatgpt", "claude"],
+        mode: Literal[
+            "inspect", "chatgpt", "codex", "claude", "code", "chat", "work", "cowork"
+        ] = "inspect",
+        activate: bool = False,
+        probe_menu: bool = False,
+    ) -> dict[str, Any]:
+        """Experimental Mac tab selector. Inspect first. Set activate to bring the app forward. probe_menu permits opening the sidebar popup to check the marked view. With explicit user direction select chatgpt/codex in ChatGPT or claude/code in Claude. Separate chat/work or chat/cowork requires those exact controls. Changes the visible tab only. Never sends a prompt, reads answers or changes ask tools. Stop on uncertainty. Do not retry."""
+        return modes.control(target, mode, activate=activate, probe_menu=probe_menu)
+
     def routing(
         target: Literal["chatgpt", "codex", "claude"] = "chatgpt",
         include_usage: bool = False,
     ) -> dict[str, Any]:
-        """Discover session types and model choices without sending a prompt. ChatGPT means local Codex. Set include_usage for Codex windows only. Claude names are suggestions. No automatic Chat, Work or Cowork tab switching."""
+        """Discover session types and model choices without sending a prompt. ChatGPT means local Codex. Set include_usage for Codex windows only. Claude names are suggestions. Desktop view selection is separate from prompt delivery."""
         from . import desktop
-        from .clients import discover
+        from .clients import availability
 
+        runtimes = availability()
+        client = runtimes["claude" if target == "claude" else "codex"]
+        details = {
+            "target": target,
+            "runtimes": runtimes,
+            "desktop_view_tool": "desktop_mode" if modes.enabled() else None,
+            "source": client.get("source"),
+        }
+        if not client["available"]:
+            return {**details, "modes": [], "models": [], "note": client["error"]}
         if target == "claude":
             return {
-                "target": target,
-                "source": discover("claude").source,
+                **details,
                 "modes": ["temporary"],
                 "unavailable_modes": ["chat", "cowork"],
                 "catalog": "suggestions",
@@ -60,8 +80,7 @@ def operations(bridge):
                 "note": "Claude Code accepts aliases or a full model ID. Availability and effort depend on the installed client and plan. Chat and Cowork are unavailable.",
             }
         return {
-            "target": target,
-            "source": discover("codex").source,
+            **details,
             "modes": ["saved", "temporary"] if target == "chatgpt" else ["temporary"],
             "unavailable_modes": ["chat", "work"],
             "catalog": "codex",
@@ -253,6 +272,7 @@ def operations(bridge):
             ask_chatgpt,
             ask_claude,
             routing,
+            *((desktop_mode,) if modes.enabled() else ()),
             submit,
             status,
             jobs,

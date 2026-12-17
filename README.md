@@ -157,6 +157,10 @@ In **New job**, choose **Send to**, then expand **Model, effort and usage**. Sel
 
 These routes cannot select ordinary ChatGPT Chat or Work, or Claude Chat or Cowork. Explicit requests for unsupported modes fail before queueing. A different session or model does not guarantee a separate allowance. [OpenAI describes how usage varies by plan](https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex).
 
+With automatic discovery, each provider can use a different installation. The `runtimes` field in `routing` shows which clients App Weft found. A missing provider leaves the other one available. Use `--runtime desktop` or `--runtime terminal` to restrict discovery for a test. Explicit executable overrides take precedence.
+
+The [experimental Mac view selector](docs/MAC-VIEWS.md) is a separate opt-in tool. It changes the visible view only. Claude switching passed a local round trip. ChatGPT selection and automatic ordinary-chat delivery remain unverified.
+
 **Check before sending.** Save the following as `options.json` and run `appweft call routing "@options.json"`. This queries the signed-in client without submitting a model prompt.
 
 ```json

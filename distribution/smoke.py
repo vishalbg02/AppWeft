@@ -65,6 +65,24 @@ async def check(base, extension=None):
     project.mkdir()
     exe = base / "appweft" / ("appweft.exe" if os.name == "nt" else "appweft")
     env = {**os.environ, "APPWEFT_DATA": str(base / "private")}
+    env.pop("APPWEFT_ENABLE_MODES", None)
+    if sys.platform == "darwin" and os.environ.get("APPWEFT_BUILD_MODES") == "1":
+        helper = exe.parent / "App Weft Views.app"
+        await asyncio.to_thread(
+            subprocess.run,
+            ["/usr/bin/codesign", "--verify", "--strict", helper],
+            check=True,
+        )
+        listed = await asyncio.to_thread(
+            subprocess.run,
+            [exe, "tools"],
+            cwd=project,
+            capture_output=True,
+            check=True,
+            env={**env, "APPWEFT_ENABLE_MODES": "1", "APPWEFT_RUNTIME": "auto"},
+        )
+        assert "desktop_mode" in json.loads(listed.stdout)
+        print("Verified optional Mac helper signature and tool registration.")
     result = await asyncio.to_thread(
         subprocess.run,
         [str(exe), "config"],

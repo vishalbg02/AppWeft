@@ -43,6 +43,7 @@ def main():
         "PLAN.md",
         "docs/dashboard.png",
         "docs/reference-edit.png",
+        "docs/MAC-VIEWS.md",
         "LICENSE",
         "NOTICE",
         "SECURITY.md",
@@ -75,6 +76,10 @@ def main():
     system = {"Darwin": "macOS"}.get(platform.system(), platform.system())
     label = f"App-Weft-0.3.0-{system}-{platform.machine().lower()}"
     if sys.platform == "darwin":
+        if os.environ.get("APPWEFT_BUILD_MODES") == "1":
+            from macos.build import build as build_modes
+
+            build_modes(root)
         archive = Path("dist", label + ".zip")
         subprocess.run(
             ["ditto", "-c", "-k", "--keepParent", str(root), str(archive)], check=True

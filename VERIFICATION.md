@@ -6,6 +6,26 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
+## Mac desktop experiments · December 17, 2026
+
+The development build remains local. The [Mac view check](docs/MAC-VIEWS.md) and the signed-in runtime check measure different things.
+
+| Live Mac test | Result |
+| --- | --- |
+| Desktop Codex and desktop Claude Code | Passed with desktop discovery enforced |
+| Terminal Codex and terminal Claude Code | Passed with terminal discovery enforced and a temporary standalone Codex installation |
+| Desktop Codex and terminal Claude Code | Passed with automatic discovery |
+| Terminal Codex and desktop Claude Code | Passed with an explicit executable path for the desktop Claude runtime |
+| Claude Desktop view control | Passed Code → Claude → Code over stdio MCP with fresh state checks after each change |
+| ChatGPT Desktop product menu | Blocked. The popup probe returned `press_unconfirmed`. The helper could not verify a marked choice. |
+| Separate Chat and Work or Cowork | Blocked. The visible product pickers and accessibility scans did not establish separate tabs. |
+
+Each of the four runtime tests ran `distribution/live.py --live` with API key variables removed. Each reported 727 → 735 → 731, checked the saved reply against the project file, resumed the original Codex thread and reopened history in a fresh process. These tests restricted discovery on a single signed-in Mac. They do not cover fresh installations or delivering a prompt through an ordinary chat composer.
+
+The local suite passed 124 tests, Ruff lint and format checks, and JavaScript syntax validation. The isolated development ZIP and extension passed the portable smoke checks with `APPWEFT_BUILD_MODES=1`. The optional helper passed local signature verification and opt-in tool registration in both packages. Accessibility testing used the helper built in the checkout. The package smoke checks did not grant Accessibility or control live apps.
+
+The automatic view selector and end-to-end Chat or Work requests are not release-ready. Windows testing and publication remain on hold.
+
 ## Local routing work · December 17, 2026
 
 - The macOS checkout exposed 13 MCP tools. The signed-in Codex app server listed nine models and two usage windows. The dashboard displayed model and effort choices at 1280 and 390 pixels.
