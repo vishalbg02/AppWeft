@@ -246,6 +246,19 @@ def test_mcp_round_trip(project):
                 t.name for t in tools.tools
             }
 
+            schemas = {t.name: t.inputSchema for t in tools.tools}
+            assert "routing" in schemas
+            assert {"model", "effort", "mode", "min_remaining"} <= set(
+                schemas["ask_chatgpt"]["properties"]
+            )
+            for unsupported in ("chat", "work"):
+                reply = await session.call_tool(
+                    "ask_chatgpt",
+                    {"prompt": "Must not send", "mode": unsupported, "wait": 0},
+                )
+                assert reply.isError
+            assert project.inspect() == []
+
             async def call(name, **kw):
                 reply = await session.call_tool(name, kw)
                 assert not reply.isError, reply.content

@@ -49,8 +49,8 @@ async def verify(exe, images, extended):
     params = StdioServerParameters(**entry, env=env, cwd=project)
     async with stdio_client(params) as streams, ClientSession(*streams) as session:
         await session.initialize()
-        require(len((await session.list_tools()).tools) == 12, "Expected 12 MCP tools.")
-        print("PASS 12 MCP tools", flush=True)
+        require(len((await session.list_tools()).tools) == 13, "Expected 13 MCP tools.")
+        print("PASS 13 MCP tools", flush=True)
 
         async def call(name, **args):
             response = await session.call_tool(name, args)

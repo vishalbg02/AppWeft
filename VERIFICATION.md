@@ -6,6 +6,13 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
+## Local routing work · December 17, 2026
+
+- The macOS checkout exposed 13 MCP tools. The signed-in Codex app server listed nine models and two usage windows. The dashboard displayed model and effort choices at 1280 and 390 pixels.
+- Through stdio MCP, a saved Codex request with `gpt-6.2-sol` and low effort returned 63. Claude Code with `sonnet` and low effort returned 66 using the previous answer. A follow-up returned 68 on the original Codex thread. The test checked all three output files and the thread ID. A separate temporary Codex request returned 49. The request options were passed to the clients. These answers do not prove which internal inference settings a provider used.
+- The isolated macOS build and extension passed the portable MCP smoke test. A 100% reserve paused a signed-in packaged request before the model turn. Fixture tests exercise unavailable limits, a low second window and resuming without repeating completed items.
+- The installed clients offered no verified automatic switch to ordinary ChatGPT Chat or Work, or Claude Chat or Cowork. Requests for unsupported modes were rejected. No new Windows build or live Windows handoff was verified for this branch. The older Windows results below apply only to the released version.
+
 ## 0.3.0
 
 - The [initial cross-platform run](https://github.com/vishalbg02/AppWeft/actions/runs/49714210324) passed on all three systems. Test data for provider replies is synthetic in CI.

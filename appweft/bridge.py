@@ -16,7 +16,7 @@ from filelock import FileLock, Timeout
 from platformdirs import user_data_path
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import files, providers
+from . import files, providers, routing
 
 
 class Task(BaseModel):
@@ -26,9 +26,21 @@ class Task(BaseModel):
     kind: Literal["text", "image", "research", "inbox"] = "text"
     attachments: list[str] = Field(default_factory=list, max_length=5)
     output: str = ""
+    mode: routing.Mode = "auto"
+    model: routing.ModelName = ""
+    effort: routing.Effort = ""
+    min_remaining: routing.Reserve = 0
+
     region: tuple[int, int, int, int] | None = Field(
         default=None, description="Reference edit box, left/top/right/bottom in percent"
     )
+
+    def specification(self):
+        # Preserve v0.3 idempotency keys when no new setting is requested.
+        defaults = {"mode": "auto", "model": "", "effort": "", "min_remaining": 0}
+        return self.model_dump(
+            exclude={k for k, v in defaults.items() if getattr(self, k) == v}
+        )
 
 
 class Preset(BaseModel):
@@ -129,7 +141,7 @@ class Bridge:
         if sample and (len(tasks) < 2 or any(t.kind != "image" for t in tasks)):
             raise ValueError("Sample approval requires multiple images")
         spec = json.dumps(
-            [[t.model_dump() for t in tasks], thread, preset, sample], sort_keys=True
+            [[t.specification() for t in tasks], thread, preset, sample], sort_keys=True
         )
         signature = files.digest(spec.encode())
         job_id = identifier() if not key else files.digest(key.encode())[:32]
@@ -175,6 +187,9 @@ class Bridge:
                         "Select a valid region on the first reference image for a single edit"
                     )
             item = task.model_dump()
+            item["target"] = routing.resolve(task)
+            if task.kind != "inbox":
+                item["mode"] = "saved" if item["target"] == "chatgpt" else "temporary"
             if task.output:
                 name = "/".join(filter(None, [settings.folder, task.output])).replace(
                     "\\", "/"
@@ -422,6 +437,9 @@ class Bridge:
         def cancelled():
             return self.inspect(job_id)["state"] == "cancelling"
 
+        options = {
+            k: item[k] for k in ("model", "effort", "min_remaining") if item.get(k)
+        }
         if item["target"] == "chatgpt":
             from . import desktop
 
@@ -441,13 +459,14 @@ class Bridge:
                 prompt,
                 images,
                 cancelled,
+                **options,
             )
             item["desktop_thread"] = thread
             item["desktop_url"] = "codex://threads/" + thread
             item["transport"] = "codex-app-server"
         else:
             answer, data = providers.request(
-                item["target"], item["kind"], prompt, images, cancelled
+                item["target"], item["kind"], prompt, images, cancelled, **options
             )
         self.stage(job, item, answer, data)
         with self.transaction() as db:
@@ -465,9 +484,14 @@ class Bridge:
                 except Exception as exc:  # noqa: BLE001 - keep unrelated jobs running on provider errors
                     with self.transaction() as db:
                         job = self.load(db, job_id)
-                        job["state"] = (
-                            "cancelled" if job["state"] == "cancelling" else "failed"
-                        )
+                        blocked = isinstance(exc, routing.ReserveStop)
+                        if job["state"] == "cancelling":
+                            job["state"] = "cancelled"
+                        else:
+                            job["state"] = "paused" if blocked else "failed"
+                        for item in job["items"]:
+                            if item["state"] == "running":
+                                item["state"] = "pending" if blocked else job["state"]
                         job["error"] = str(exc)[:1000]
                         self.save(db, job)
 

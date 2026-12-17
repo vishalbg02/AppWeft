@@ -257,6 +257,136 @@ function sourceLabel(source) {
     }[source] || ""
   );
 }
+// Model discovery is opt-in. A refresh must never replace a user's selection.
+function routingControls(target, kind) {
+  const group = el("details", "", "routing");
+  const summary = el("summary", "Model, effort and usage");
+  const options = el("div", "", "routing-options");
+  const models = el("datalist");
+  models.id = "available-models";
+  const model = field("Model", "model");
+  model.placeholder = "Client default";
+  model.setAttribute("list", models.id);
+  model.autocomplete = "off";
+  model.maxLength = 96;
+  model.pattern = "[A-Za-z0-9][A-Za-z0-9._:\\-]{0,95}";
+  const effort = field("Reasoning effort", "effort", [""]);
+  const reserve = field("Stop at or below (%)", "min_remaining");
+  reserve.type = "number";
+  reserve.min = "0";
+  reserve.max = "100";
+  reserve.step = "1";
+  reserve.placeholder = "Off";
+  const status = el("div", "", "routing-note");
+  status.setAttribute("role", "status");
+  const limits = el("div", "", "usage-windows");
+  const note = el("div", "", "routing-note");
+  const load = button("Load models", refreshOptions);
+  options.append(model.parentNode, effort.parentNode, reserve.parentNode, load);
+  group.append(summary, options, models, limits, status, note);
+  $("fields").append(group);
+  let current = "", catalog = [], sequence = 0;
+  function renderEfforts() {
+    const value = effort.value;
+    const selected = catalog.find((m) =>
+      model.value ? m.id === model.value : m.default,
+    );
+    if (target.value === "chatgpt" && catalog.length && model.value)
+      model.setCustomValidity(selected ? "" : "Choose a model available in this client.");
+    else model.setCustomValidity("");
+    const levels = selected?.efforts ||
+      (target.value === "claude"
+        ? ["low", "medium", "high", "xhigh", "max"]
+        : ["minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent"]);
+    effort.replaceChildren(new Option("Client default", ""));
+    for (const level of levels) effort.add(new Option(level, level));
+    if (value && !levels.includes(value))
+      effort.add(new Option(value + " · unavailable", value));
+    effort.value = value;
+    effort.setCustomValidity(
+      value && !levels.includes(value)
+        ? "Select a supported effort or use the client default."
+        : "",
+    );
+  }
+  function describe() {
+    summary.textContent = [
+      "Model & effort",
+      model.value,
+      effort.value,
+      reserve.valueAsNumber > 0 ? "Stop at " + reserve.value + "%" : "",
+    ].filter(Boolean).join(" · ");
+    if (effort.validationMessage || model.validationMessage || reserve.validationMessage)
+      group.open = true;
+  }
+  model.oninput = () => { renderEfforts(); describe(); };
+  effort.onchange = () => { renderEfforts(); describe(); };
+  reserve.oninput = describe;
+  group.addEventListener("invalid", () => { group.open = true; }, true);
+  async function refreshOptions() {
+    const token = ++sequence;
+    const saved = target.value === "chatgpt";
+    status.textContent = "Checking the client…";
+    limits.replaceChildren();
+    try {
+      const info = await api("routing", {
+        target: target.value,
+        include_usage: saved,
+      });
+      if (sequence !== token || !group.isConnected) return;
+      catalog = info.models;
+      models.replaceChildren(...catalog.map((m) => new Option(m.id, m.id)));
+      renderEfforts();
+      describe();
+      const usage = info.usage;
+      for (const w of usage?.windows || []) {
+        const minutes = w.minutes;
+        const label = !minutes ? w.window : minutes % 1440 === 0
+          ? minutes / 1440 + "d" : minutes % 60 === 0
+            ? minutes / 60 + "h" : minutes + "m";
+        const row = el("div");
+        row.append(el("b", label + " · " + w.remaining + "% left"));
+        if (w.resets_at)
+          row.append(el("span", "Resets " + new Date(w.resets_at * 1000).toLocaleString()));
+        limits.append(row);
+      }
+      status.textContent = (demo ? "Sample · " : "") +
+        (target.value === "claude" ? "Suggested aliases only. A full model ID also works." :
+          catalog.length + " models. Select the model field for choices.") +
+        (saved && (!usage?.windows?.length || usage.allowed !== true)
+          ? " Included usage is unavailable or unconfirmed." : "");
+    } catch (error) {
+      if (sequence === token) status.textContent = error.message;
+    }
+  }
+  return () => {
+    const inbox = kind?.value === "inbox";
+    group.hidden = inbox;
+    const saved = target.value === "chatgpt";
+    model.disabled = effort.disabled = inbox;
+    reserve.disabled = inbox || !saved;
+    reserve.parentNode.hidden = !saved;
+    const next = inbox ? "inbox" : target.value;
+    if (current === next) return;
+    current = next;
+    sequence++;
+    catalog = [];
+    model.value = effort.value = reserve.value = "";
+    models.replaceChildren();
+    limits.replaceChildren();
+    status.textContent = "";
+    load.textContent = saved ? "Load models & usage" : target.value === "claude"
+      ? "Show model aliases" : "Load models";
+    note.textContent = saved
+      ? "Local Codex only. Chat and Work tabs are unavailable. A reserve pauses the queue before sending when usage is low or unknown. It cannot cap the cost of a turn."
+      : target.value === "claude"
+        ? "Claude Code uses a temporary session. Chat and Cowork are unavailable. Effort support depends on the model."
+        : "Temporary Codex session. App Weft still saves this job. This does not change your ChatGPT allowance.";
+    renderEfforts();
+    summary.textContent = saved ? "Model, effort and usage" : "Model and effort";
+  };
+}
+
 async function compose(
   thread = "",
   source = "",
@@ -273,6 +403,9 @@ async function compose(
     const common = {
       target: data.target,
       kind: data.kind,
+      model: data.model || "",
+      effort: data.effort || "",
+      min_remaining: Number(data.min_remaining || 0),
       attachments: lines(data.files),
       region:
         data.kind === "image" && source && lines(data.files)[0] === source
@@ -318,7 +451,7 @@ async function compose(
     initialTarget || defaultTarget(),
   );
   target.options[0].text = "Codex · saved thread";
-  target.options[1].text = "Claude Code";
+  target.options[1].text = "Claude Code · temporary";
   target.options[2].text = "Codex · temporary";
   ["Question", "Image batch", "Web research"].forEach(
     (name, i) => (kind.options[i].text = name),
@@ -326,7 +459,9 @@ async function compose(
   kind.options[3].text = "Manual inbox";
   const hint = el("small");
   $("fields").append(hint);
+  const updateRouting = routingControls(target, kind);
   target.onchange = () => {
+    updateRouting();
     if (demo) {
       hint.textContent =
         "Try a sample reply. No model calls or access to your files. Reload to reset.";
@@ -413,6 +548,7 @@ function savePreset(profile = "", settings = {}) {
 async function plan() {
   if (!demo) workspace.clients = await api("runtimes");
   form("Plan images from a screenshot", "Create plan", async (data) => {
+    data.min_remaining = Number(data.min_remaining || 0);
     const job = await api("asset_plan", data);
     selected = job.id;
     view = "jobs";
@@ -429,7 +565,9 @@ async function plan() {
   );
   const hint = el("small");
   $("fields").append(hint);
+  const updateRouting = routingControls(target);
   target.onchange = () => {
+    updateRouting();
     const client = clientFor(target.value);
     $("send").disabled = !client.available;
     hint.textContent = client.error || sourceLabel(client.source);
@@ -442,6 +580,7 @@ function tools() {
     return JSON.stringify(result, null, 2);
   });
   const examples = {
+    routing: { target: "chatgpt", include_usage: true },
     ask_chatgpt: { prompt: "Check this idea for edge cases" },
     ask_claude: { prompt: "Suggest a test for the preceding answer" },
     asset_plan: { screenshot: "screenshots/home.png", target: "codex" },
@@ -1021,7 +1160,7 @@ function drawJob(job) {
   };
   for (const action of controls[job.state] || []) {
     const label =
-      action === "resume" && job.sample && job.state === "paused"
+      action === "resume" && job.sample && job.state === "paused" && !job.error
         ? "Approve & resume"
         : action[0].toUpperCase() + action.slice(1);
     actions.append(
@@ -1112,6 +1251,11 @@ function drawJob(job) {
         state(item.state),
       ),
     );
+    if (item.kind !== "inbox" && (item.mode || item.model || item.effort || item.min_remaining))
+      article.append(el("small", [
+        item.mode, item.model, item.effort && item.effort + " effort",
+        item.min_remaining ? "Stop at " + item.min_remaining + "%" : "",
+      ].filter(Boolean).join(" · ")));
     if (job.items.length > 1 || item.prompt.length > 90)
       article.append(el("p", item.prompt));
     if (item.attachments.length)

@@ -6,11 +6,12 @@ import os
 import queue
 import re
 import subprocess
+import tempfile
 import threading
 import time
 from pathlib import Path
 
-from . import files, providers
+from . import files, providers, routing
 
 
 class AppServer:
@@ -84,7 +85,7 @@ class AppServer:
             ):
                 self.pending.append(msg)
 
-    def open(self, folder, previous, kind):
+    def initialize(self):
         self.call("initialize", clientInfo={"name": "appweft", "version": "0.3.0"})
         self.send({"method": "initialized"})
         account = self.call("account/read", refreshToken=False).get("account") or {}
@@ -92,6 +93,11 @@ class AppServer:
             raise RuntimeError(
                 "ChatGPT sign-in required. Choose Sign in with ChatGPT in Codex. API key accounts are not used for desktop handoffs."
             )
+
+    def open(self, folder, previous, kind, *, model="", effort="", min_remaining=0):
+        self.initialize()
+        routing.guard(self, min_remaining)
+        self.options = routing.selection(self, model, effort)
         config = self.call("config/read").get("config", {})
         overrides = {
             f"mcp_servers.{name}.enabled": False
@@ -110,10 +116,14 @@ class AppServer:
             "config": overrides,
             "modelProvider": "openai",
         }
+        if self.options:
+            kwargs["model"] = self.options["model"]
         if previous:
             opened = self.call("thread/resume", threadId=previous, **kwargs)
         else:
             opened = self.call("thread/start", ephemeral=False, **kwargs)
+        if self.options and opened.get("model") != self.options["model"]:
+            raise RuntimeError("Codex opened a different model. No prompt sent.")
         thread = opened["thread"]["id"]
         if not re.fullmatch(r"[a-zA-Z0-9_-]{8,100}", thread) or (
             previous and thread != previous
@@ -140,7 +150,9 @@ class AppServer:
         return thread
 
     def turn(self, thread, inputs):
-        result = self.call("turn/start", threadId=thread, input=inputs)
+        result = self.call(
+            "turn/start", threadId=thread, input=inputs, **getattr(self, "options", {})
+        )
         turn = result["turn"]["id"]
         items = []
         try:
@@ -209,11 +221,39 @@ def output(thread, kind, items):
     raise RuntimeError("The desktop server did not provide a local image")
 
 
-def request(folder, previous, kind, prompt, images, cancelled):
-    folder.mkdir(exist_ok=True, mode=0o700)
+def arguments():
     args = providers.command("codex") + ["app-server"]
     for feature in ("shell_tool", "apps", "plugins", "hooks", "multi_agent"):
         args.extend(["--disable", feature])
+    return args
+
+
+def capabilities(include_usage):
+    with (
+        tempfile.TemporaryDirectory(prefix="appweft-models-") as folder,
+        providers.process(arguments(), Path(folder), interactive=True) as child,
+    ):
+        server = AppServer(child, lambda: False, timeout=20)
+        server.initialize()
+        response = {"models": routing.models(server)}
+        if include_usage:
+            try:
+                response["usage"] = routing.usage(server)
+            except (
+                ValueError,
+                KeyError,
+                TypeError,
+                AttributeError,
+                RuntimeError,
+                TimeoutError,
+            ):
+                response["usage"] = None
+        return response
+
+
+def request(folder, previous, kind, prompt, images, cancelled, **options):
+    folder.mkdir(exist_ok=True, mode=0o700)
+    args = arguments()
     if kind == "image":
         prompt = (
             "Use the built-in image generation tool once and return one image. "
@@ -230,7 +270,7 @@ def request(folder, previous, kind, prompt, images, cancelled):
         )
     with providers.process(args, folder, interactive=True) as child:
         server = AppServer(child, cancelled)
-        thread = server.open(folder, previous, kind)
+        thread = server.open(folder, previous, kind, **options)
         items = server.turn(thread, inputs)
         child.stdin.close()
         try:

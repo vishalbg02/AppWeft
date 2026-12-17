@@ -93,7 +93,7 @@ def run(args, folder, prompt, cancelled, timeout=600):
     return events
 
 
-def codex(folder, prompt, images, kind, cancelled):
+def codex(folder, prompt, images, kind, cancelled, *, model="", effort=""):
     args = command("codex") + [
         "exec",
         "--json",
@@ -115,6 +115,10 @@ def codex(folder, prompt, images, kind, cancelled):
         "-c",
         'web_search="live"' if kind == "research" else 'web_search="disabled"',
     ]
+    if model:
+        args.extend(["--model", model])
+    if effort:
+        args.extend(["-c", "model_reasoning_effort=" + json.dumps(effort)])
     if kind != "image":
         args.extend(["--disable", "image_generation"])
     else:
@@ -150,7 +154,7 @@ def codex(folder, prompt, images, kind, cancelled):
     return answer, read(files[0])
 
 
-def request(target, kind, prompt, images, cancelled):
+def request(target, kind, prompt, images, cancelled, *, model="", effort=""):
     with tempfile.TemporaryDirectory(prefix="appweft-") as tmp:
         folder = Path(tmp)
         paths = []
@@ -159,7 +163,9 @@ def request(target, kind, prompt, images, cancelled):
             path.write_bytes(data)
             paths.append(path)
         if target == "codex":
-            return codex(folder, prompt, paths, kind, cancelled)
+            return codex(
+                folder, prompt, paths, kind, cancelled, model=model, effort=effort
+            )
         args = command("claude") + [
             "-p",
             "--restricted",
@@ -172,6 +178,10 @@ def request(target, kind, prompt, images, cancelled):
             "--tools",
             "Read" if paths else "",
         ]
+        if model:
+            args.extend(["--model", model])
+        if effort:
+            args.extend(["--effort", effort])
         if paths:
             args.extend(["--allowedTools", "Read"])
             prompt += "\nInspect the attached images with Read: " + ", ".join(

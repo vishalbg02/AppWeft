@@ -94,8 +94,15 @@ async def check(base, extension=None):
     ):
         await session.initialize()
         tools = {tool.name for tool in (await session.list_tools()).tools}
-        assert len(tools) == 12
-        assert {"ask_claude", "ask_chatgpt", "submit", "control", "status"} <= tools
+        assert len(tools) == 13
+        assert {
+            "ask_claude",
+            "ask_chatgpt",
+            "submit",
+            "control",
+            "status",
+            "routing",
+        } <= tools
 
         async def call(tool, **kw):
             result = await session.call_tool(tool, kw)

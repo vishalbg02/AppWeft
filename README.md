@@ -14,7 +14,7 @@
   <a href="https://vishalbg02.github.io/AppWeft/watch/">Watch the handoff</a> ·
   <a href="https://vishalbg02.github.io/AppWeft/">Try the sample</a> ·
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest">MCP Registry</a> ·
-  <a href="#mcp-tools">12 MCP tools</a>
+  <a href="#mcp-tools">MCP tools</a>
 </p>
 
 **Ask for a second opinion without copying code between chats.** Claude Code can send a file to Codex, make an edit, then ask Codex to check the new version on the same thread. Or start in Codex and ask Claude to write a test plan. App Weft saves the reply in your project.
@@ -143,6 +143,51 @@ See [Claude Code MCP](https://code.claude.com/docs/en/mcp), [Codex App Server](h
 
 </details>
 
+### Choose a session, model and effort
+
+**Local development build only.** The published 0.3.0 downloads have 12 tools. This branch adds the `routing` tool. Keep older workers closed when testing these options and use a separate test folder and data directory.
+
+In **New job**, choose **Send to**, then expand **Model, effort and usage**. Select **Load models & usage** for choices from the signed-in Codex runtime. Pick a model and effort or leave the controls blank to use the client settings. For Claude Code, select **Show model aliases** or enter a full model ID. Changing the destination clears its model, effort and reserve.
+
+| Destination | MCP request | Session and usage |
+| --- | --- | --- |
+| Codex · saved thread | `ask_chatgpt` with `mode="saved"` | Reuses a local Codex thread. Supports an optional usage reserve. |
+| Codex · temporary | `ask_chatgpt` with `mode="temporary"` | Runs Codex CLI in an ephemeral session. The App Weft job and any saved files remain. |
+| Claude Code · temporary | `ask_claude` | Starts a fresh Claude Code process. Pass the App Weft thread ID for prior replies. |
+
+These routes cannot select ordinary ChatGPT Chat or Work, or Claude Chat or Cowork. Explicit requests for unsupported modes fail before queueing. A different session or model does not guarantee a separate allowance. [OpenAI describes how usage varies by plan](https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex).
+
+**Check before sending.** Save the following as `options.json` and run `appweft call routing "@options.json"`. This queries the signed-in client without submitting a model prompt.
+
+```json
+{"target":"chatgpt","include_usage":true}
+```
+
+The response lists available model IDs, supported effort levels, and any reported Codex usage windows with remaining percentages and reset times. Account IDs and credit balances are omitted. Claude aliases are suggestions. The client and plan determine which choices it honors.
+
+**Protect a reserve.** Send this object to `ask_chatgpt` to request a saved session and stop before a turn when any reported Codex window has 15% or less remaining.
+
+```json
+{
+  "prompt": "Review the attached checkout rule for a boundary error.",
+  "attachments": ["shipping.py"],
+  "mode": "saved",
+  "effort": "low",
+  "min_remaining": 15,
+  "output": "review.md"
+}
+```
+
+Add `model` with an ID returned by `routing` to request a specific model. On the saved route, effort alone selects the catalog default model. A resumed thread may inherit earlier settings. If the client cannot confirm included usage, App Weft pauses the guarded job. Resume explicitly to check again. Completed items stay completed. A reserve checks availability before sending and cannot predict the cost of the next turn. Zero or omission disables this check.
+
+For the reverse direction, send this object to `ask_claude`.
+
+```json
+{"prompt":"Suggest three edge cases for shipping.py.","attachments":["shipping.py"],"model":"sonnet","effort":"low","output":"cases.md"}
+```
+
+Each `submit` task also accepts these controls. Choose `target="chatgpt"` for a saved Codex task. The default batch target is temporary Codex. Inbox tasks have no model settings.
+
 ## Examples
 
 ### Fix the checkout bug
@@ -229,7 +274,8 @@ Run `appweft tools` for descriptions. Each operation accepts a JSON object throu
 
 | Tool | Use |
 | --- | --- |
-| ask_chatgpt | Start or continue a persistent local desktop thread with ChatGPT sign-in. |
+| routing (development) | [Check available models and effort levels](#choose-a-session-model-and-effort). Optionally include Codex usage windows. |
+| ask_chatgpt | Start or continue a local Codex thread with ChatGPT sign-in. The development build also supports temporary requests. |
 | ask_claude | Request a reply from the installed Claude Code client. |
 | submit | Queue 1–100 ordered tasks. Options include thread, preset, sample and key. Each task takes prompt, target, kind, attachments, output and optional region. |
 | jobs / status | Filter recent work by thread or inspect a job by ID. Status can wait up to 30 seconds. |

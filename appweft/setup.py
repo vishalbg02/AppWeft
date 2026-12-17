@@ -162,7 +162,10 @@ description: Send an explicit project handoff to Claude Code or Codex and retrie
 ---
 Use the App Weft MCP tools for the connected folder. Call jobs to find prior work.
 Use ask_claude to request Claude Code or ask_chatgpt to request a ChatGPT-authenticated
-local Codex desktop thread. Neither requires a manual inbox reply. Use submit for
+local Codex thread. Call routing for model and effort choices. Check usage only
+when asked. Never silently substitute Codex or Claude Code for an explicit Chat,
+Work or Cowork request. A usage reserve can pause a saved turn. Ask before
+resuming or reducing it. Neither client needs a manual inbox reply. Use submit for
 image, research or multi-step tasks. Only use inbox for an explicit human handoff.
 Send only requested text and selected relative attachments. Use the existing
 thread ID for follow-ups. Poll status with wait up to 25 seconds until work pauses,

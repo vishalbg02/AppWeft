@@ -141,6 +141,13 @@ window.weftSample = (() => {
     if (tool === "workspace")
       return { name: "Paper Studio", path: "Sample workspace" };
     if (tool === "overview" || tool === "jobs") return jobs.map(summary);
+    if (tool === "routing") return {
+      models: [{ id: p.target === "claude" ? "sonnet" : "sample-model", default: true,
+        efforts: ["low", "medium", "high"] }],
+      usage: p.include_usage ? { allowed: true, windows: [
+        { minutes: 300, remaining: 72 }, { minutes: 10080, remaining: 48 },
+      ] } : null,
+    };
     if (tool === "presets") {
       if (p.name && p.value) profiles.set(p.name, p.value);
       return Object.fromEntries(profiles);
@@ -157,6 +164,7 @@ window.weftSample = (() => {
             : [
                 {
                   target: tool === "ask_claude" ? "claude" : "chatgpt",
+                  model: p.model, effort: p.effort, min_remaining: p.min_remaining,
                   prompt: p.prompt || "Plan images for the homepage",
                 },
               ];
@@ -176,6 +184,9 @@ window.weftSample = (() => {
           ? t.kind
           : "text",
         prompt: t.prompt,
+        model: t.model,
+        effort: t.effort,
+        min_remaining: t.min_remaining,
         attachments: Array.isArray(t.attachments) ? t.attachments : [],
         output: t.output
           ? [folder, String(t.output)].filter(Boolean).join("/")

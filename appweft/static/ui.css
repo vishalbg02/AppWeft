@@ -1256,3 +1256,46 @@ pre {
     height: 29px;
   }
 }
+.routing {
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.routing summary {
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.routing-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0 12px;
+}
+.routing-options > button {
+  margin-top: 12px;
+  font-size: 13px;
+  min-height: 43px;
+  justify-content: center;
+}
+.routing-note:not(:empty), .usage-windows:not(:empty) {
+  margin-top: 10px;
+  color: var(--dim);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.usage-windows > div {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 4px 0;
+}
+@media (max-width: 520px) {
+  .routing-options { grid-template-columns: minmax(0, 1fr); }
+}

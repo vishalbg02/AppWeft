@@ -249,7 +249,7 @@ def exercise(mode):
         env["APPWEFT_RUNTIME"] = mode
         cmd = [sys.executable, "distribution/live.py", "--live", "--exe", EXE]
         required = [
-            "PASS 12 MCP tools",
+            "PASS 13 MCP tools",
             "PASS ask_chatgpt LARCH 727",
             "PASS ask_claude LARCH 735",
             "PASS ask_chatgpt LARCH 731",
@@ -314,11 +314,11 @@ def plugin():
                 "data"
             ]
             tools = next((row["tools"] for row in rows if row["name"] == name), {})
-            if len(tools) != 12 or not {"ask_claude", "ask_chatgpt", "status"}.issubset(
+            if len(tools) != 13 or not {"ask_claude", "ask_chatgpt", "status"}.issubset(
                 tools
             ):
                 return "FAIL", [len(tools)]
-            return "PASS", ["isolated plugin, 12 tools"]
+            return "PASS", ["isolated plugin, 13 tools"]
 
 
 def store_file():
