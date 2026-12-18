@@ -7,6 +7,8 @@
 <a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-2341e9"></a>
 <a href="https://glama.ai/mcp/servers/vishalbg02/AppWeft"><img alt="App Weft on Glama" src="https://glama.ai/mcp/servers/vishalbg02/AppWeft/badges/score.svg"></a>
 </p>
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-vishalbg02-appweft-5d40570e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-vishalbg02-appweft-5d40570e)
+
 <p align="center">
   <a href="#quick-start">Install</a> ·
   <a href="https://www.npmjs.com/package/appweft/v/0.4.2">npm</a> · <a href="https://pypi.org/project/appweft/">PyPI</a> ·
