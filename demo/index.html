@@ -82,14 +82,14 @@
 
 <section class="wrap recipe"><div><div class="label">Run the same review</div>
 <h2>Three turns.<br>One command.</h2>
-<p>Download the example and open <code>index.html</code> to see the shop offline. To run the review, <a href="#install">install the CLI</a>, sign in to both assistants and open the extracted folder in your terminal.</p>
+<p>Download the example and open <code>index.html</code> to see the shop offline. To run the review, check the <a href="#install">Node requirements</a>, sign in to both assistants and open the extracted folder in your terminal.</p>
 <a class="button" href="paper-club.zip" download>Download project ↓</a></div>
 <div class="steps">
 <ol><li><b>Claude reads the offer.</b> It compares <a href="gallery/offer.pdf">offer.pdf</a> with <a href="gallery/prices.xlsx">prices.xlsx</a> and writes <code>promise.md</code>.</li>
 <li><b>Codex checks the math against the code.</b> It inspects <code>shipping.py</code> and suggests an edit in <code>diagnosis.md</code>.</li>
 <li><b>Claude checks the suggestion.</b> It saves <code>cases.md</code>. You can apply the fix and rerun <code>python check.py</code>.</li></ol>
 <p>Inspect <a href="gallery/launch.json">launch.json</a> first. This sends sample files and thread context to the selected providers. Usage limits apply.</p>
-<div class="command"><code>appweft call submit "@launch.json"</code><button>Copy</button></div>
+<div class="command"><code>npx --yes appweft@0.4.1 call submit "@launch.json"</code><button>Copy</button></div>
 </div></section>
 
 <section class="tint" id="models"><div class="wrap split">
@@ -114,8 +114,12 @@
 <section class="wrap split install" id="install"><div class="start">
 <div class="label">Get started</div><h2>Use the clients<br>you already have.</h2>
 <p>Choose an empty or trusted project folder. Sign in to each assistant you plan to use. Either can work alone. Two-way reviews need both.</p>
-<div class="command"><code>npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz dashboard</code><button>Copy</button></div>
-<small>Node 20+ on Apple Silicon and Windows x64. The <a href="https://github.com/vishalbg02/AppWeft#try-with-npx">GitHub-hosted launcher</a> checks the native ZIP before installing it in your home directory. No Python setup needed.</small>
+<div class="choices" role="group" aria-label="Choose a setup" id="setup-options" hidden>
+<button data-setup="dashboard" aria-pressed="true">Dashboard</button><button data-setup="tools" aria-pressed="false">Tools</button><button data-setup="config" aria-pressed="false">MCP JSON</button>
+</div>
+<div class="command"><code id="setup-code">npx --yes appweft@0.4.1 dashboard</code><button aria-label="Copy setup">Copy</button></div>
+<small id="setup-hint" aria-live="polite">Run in Terminal or PowerShell to open the local dashboard. Keep the terminal open while using it.</small>
+<small>Node 20+ on Apple Silicon and Windows x64. The <a href="https://www.npmjs.com/package/appweft/v/0.4.1">npm launcher</a> checks the native ZIP before installing it in your home directory. <a href="https://github.com/vishalbg02/AppWeft#try-with-npx">Setup guide ↗</a></small>
 <div class="links"><a class="button" href="https://github.com/vishalbg02/AppWeft#quick-start">Mac &amp; Windows ↗</a><a class="textlink" href="https://github.com/vishalbg02/AppWeft#terminal-install">Terminal setup ↗</a></div></div>
 <div class="faq">
 <details open><summary>Where does my code go?</summary><p>The server runs locally. Connected clients can read project files and history. Prompts, selected files and thread context go to the providers you choose. <a href="https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md">Review permissions</a>.</p></details>

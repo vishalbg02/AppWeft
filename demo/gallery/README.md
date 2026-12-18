@@ -4,11 +4,11 @@ Open `index.html` locally to see the finished gallery. Both PNG images and the e
 
 ## Catch a $5 checkout mistake
 
-Start here for the main film. Install the CLI as below and sign in to both clients. Inspect `launch.json`. It shares only the example offer, spreadsheet, Python file and prior answers with the selected providers. Run from the extracted folder.
+For the walkthrough, sign in to Claude Code and Codex. On Apple Silicon or Windows x64 with Node 20+, use [the npm launcher](https://github.com/vishalbg02/AppWeft#try-with-npx). It downloads and verifies the native ZIP on first run. If you already installed the CLI, replace `npx --yes appweft@0.4.1` with `appweft` in these commands. Inspect `launch.json`. It shares only the example offer, spreadsheet, Python file and prior answers with the selected providers. Run from the extracted folder.
 
 ```sh
-appweft call submit "@launch.json"
-appweft overview
+npx --yes appweft@0.4.1 call submit "@launch.json"
+npx --yes appweft@0.4.1 overview
 ```
 
 Check `promise.md`, `diagnosis.md` and `cases.md`. The two paper kits cost $24 and $26. Delivery should be free at $50. Run `python check.py` with Python 3. The initial failure is deliberate. Change `cart > 50` to `cart >= 50` in `shipping.py` and rerun the checks. The HTML storefront illustrates the fixed price and runs independently of this Python exercise.

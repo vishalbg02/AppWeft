@@ -302,6 +302,26 @@ def test_shop_launch(tmp_path):
         for width in [1440, 840, 768, 390, 320]:
             page.set_viewport_size({"width": width, "height": 840})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        pkg = json.loads((build.parents[1] / "npm/package.json").read_text())
+        spec = f"{pkg['name']}@{pkg['version']}"
+        launch = f"npx --yes {spec}"
+        setup = page.locator("#setup-code")
+        expect(setup).to_have_text(f"{launch} dashboard")
+        page.locator("[data-setup=tools]").click()
+        expect(setup).to_have_text(f"{launch} tools")
+        page.locator("[data-setup=config]").click()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        config = json.loads(setup.text_content())
+        assert config["mcpServers"]["appweft"] == {
+            "command": "npx",
+            "args": ["--yes", spec, "--project", "/absolute/path/to/project", "mcp"],
+        }
+        page.locator("[data-setup=dashboard]").click()
+        expect(setup).to_have_text(f"{launch} dashboard")
+        expect(page.locator(".recipe code").last).to_contain_text(
+            f"{launch} call submit"
+        )
+        expect(page.locator("#ask")).to_contain_text(f"{launch} ask codex")
         for before, after, price in [(54, 54, 49), (55, 50, 50), (51, 51, 51)]:
             page.locator(f'[data-price="{price}"]').click()
             expect(page.locator("#total")).to_have_text(f"${before}")

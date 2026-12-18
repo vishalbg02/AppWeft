@@ -43,12 +43,37 @@ function checkout() {
 for (const b of $$("[data-price]")) b.onclick = () => { price = +b.dataset.price; checkout(); };
 $("#fix").onclick = () => { fixed = !fixed; checkout(); };
 
+const setup = $("#setup-code");
+const dashboard = setup.textContent;
+const [runner, flag, packageSpec] = dashboard.split(" ");
+const launcher = [runner, flag, packageSpec].join(" ");
+const setupModes = {
+  dashboard: [dashboard, $("#setup-hint").textContent],
+  tools: [launcher + " tools", "Run in Terminal or PowerShell to list all 13 tools without sending a prompt."],
+  config: [
+    JSON.stringify({mcpServers: {appweft: {
+      command: runner,
+      args: [flag, packageSpec, "--project", "/absolute/path/to/project", "mcp"]
+    }}}, null, 2),
+    "Replace the project path with your trusted folder. Merge the appweft entry into a client that supports mcpServers JSON. On Windows, use forward slashes."
+  ]
+};
+const modes = $$("[data-setup]");
+for (const button of modes) button.onclick = () => {
+  for (const b of modes) b.setAttribute("aria-pressed", String(b === button));
+  const [code, hint] = setupModes[button.dataset.setup];
+  setup.textContent = code;
+  setup.nextElementSibling.textContent = "Copy";
+  $("#setup-hint").textContent = hint;
+};
+$("#setup-options").hidden = false;
+
 let agent = "codex";
 const model = $("#model"), effort = $("#effort");
 function command() {
   const prompt = agent === "claude" ? "Check the free shipping rule at USD 49, 50 and 51." : "Look for a boundary bug in the delivery fee.";
   const options = [model.value && "--model " + model.value, effort.value && "--effort " + effort.value].filter(Boolean);
-  $("#ask").textContent = ["appweft ask",agent,'"' + prompt + '"',"--attach shipping.py", ...options].join(" ");
+  $("#ask").textContent = [launcher,"ask",agent,'"' + prompt + '"',"--attach shipping.py", ...options].join(" ");
 }
 function levels() {
   effort.disabled = model.value === "haiku";
@@ -66,7 +91,7 @@ function configure(name) {
   for (const value of agent === "claude" ? ["sonnet","opus","haiku"] : ["gpt-6.2-sol"])
     model.add(new Option(value,value));
   model.selectedIndex = 1;
-  $("#availability").textContent = "Examples from the paper shop. Check your own options with appweft models " + agent + ". Run inside the extracted folder. Only the command preview changes here.";
+  $("#availability").textContent = "Examples from the paper shop. Check your own options with " + launcher + " models " + agent + ". Run inside the extracted folder. Only the command preview changes here.";
   levels();
 }
 model.onchange = levels;

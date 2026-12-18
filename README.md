@@ -9,7 +9,7 @@
 </p>
 <p align="center">
   <a href="#quick-start">Install</a> ·
-  <a href="#try-with-npx">npx</a> ·
+  <a href="#try-with-npx">npx &amp; MCP config</a> ·
   <a href="#terminal-install">Terminal</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
   <a href="https://vishalbg02.github.io/AppWeft/#movie">Watch the film</a> ·
@@ -37,11 +37,11 @@ The shop promises free delivery from $50. The fox kit costs $24 and the crab cos
 | Codex checks the shipping function against Claude’s calculation. It spots `>` where the offer requires `>=`. | `diagnosis.md` |
 | Claude Code independently checks the proposed change at $49, $50 and $51. | `cases.md` |
 
-After [installing the CLI](#terminal-install) and signing in to both clients, unzip the example and open the `paper-club` folder. Inspect [the three requests](demo/gallery/launch.json), then run the review.
+With [Node 20+](#try-with-npx) and both clients signed in, unzip the example and open the `paper-club` folder in your terminal. Inspect [the three requests](demo/gallery/launch.json), then run the review.
 
 ```sh
-appweft call submit "@launch.json"
-appweft overview
+npx --yes appweft@0.4.1 call submit "@launch.json"
+npx --yes appweft@0.4.1 overview
 ```
 
 You control the edit. Run `python check.py` with Python 3 before and after changing `shipping.py`. Expect one initial failure and three passing checks after the fix. The film combines edited real runs, dashboard captures and an example storefront. The [sample dashboard](https://vishalbg02.github.io/AppWeft/sample.html) uses simulated replies.
@@ -79,15 +79,15 @@ Open `weft-check.txt` in the project. Look for **735**. Use a fresh filename for
 
 ### Try with npx
 
-On Apple Silicon or Windows x64 with Node 20+, run this in a dedicated project directory. It opens the local dashboard. No Python setup is needed.
+On Apple Silicon or Windows x64 with Node 20+, open Terminal or PowerShell in a trusted project folder. This opens the dashboard for that folder. It does not register App Weft in your clients. For that, use the MCP configuration below or the [setup wizard](#quick-start).
 
 ```sh
-npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz dashboard
+npx --yes appweft@0.4.1 dashboard
 ```
 
-The [launcher](npm/appweft.mjs) comes from GitHub Pages. On first use it downloads the native ZIP from GitHub, checks the pinned SHA-256 before extraction and caches the app in `~/.appweft/releases`. Subsequent launches use that copy. Protect this folder like an installed app. OS publisher signatures are unavailable. Review the launcher and use only trusted project folders.
+The [npm package](https://www.npmjs.com/package/appweft/v/0.4.1) has no dependencies or install scripts. The [launcher](npm/appweft.mjs) runs when you invoke the command. On first use it downloads the native ZIP from GitHub, checks the pinned SHA-256 before extraction and caches the app in `~/.appweft/releases`. Subsequent launches use that copy. Protect this folder like an installed app. OS publisher signatures are unavailable. Review the launcher and use only trusted project folders.
 
-Replace `dashboard` with `tools` for discovery or `mcp` for stdio. To use the other terminal examples without installing the CLI, replace the first word `appweft` with `npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz`.
+Replace `dashboard` with `tools` for discovery or `mcp` for stdio. To use the other terminal examples without installing the CLI, replace the first word `appweft` with `npx --yes appweft@0.4.1`.
 
 <details>
 <summary>Example for clients supporting mcpServers JSON</summary>
@@ -99,10 +99,19 @@ Replace the project placeholder with the absolute path to your trusted project. 
   "mcpServers": {
     "appweft": {
       "command": "npx",
-      "args": ["--yes", "https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz", "--project", "/absolute/path/to/project", "mcp"]
+      "args": ["--yes", "appweft@0.4.1", "--project", "/absolute/path/to/project", "mcp"]
     }
   }
 }
+```
+
+</details>
+
+<details>
+<summary>Run the same version directly from GitHub Pages</summary>
+
+```sh
+npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz dashboard
 ```
 
 </details>

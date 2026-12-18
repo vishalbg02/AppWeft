@@ -34,3 +34,22 @@ jobs:
           node -e 'const t=require("./tools.json"); if(Object.keys(t).length!==13 || !t.asset_plan || !t.routing) process.exit(1)'
           npm exec --yes --package="./$file" -- appweft tools > cached.json
           cmp tools.json cached.json
+      - name: Verify the public npm package from an empty project
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./npm/package.json").version')
+          export npm_config_cache="$RUNNER_TEMP/npm-fresh"
+          mkdir "empty project"
+          cd "empty project"
+          file=$(npm pack --ignore-scripts --silent "appweft@$version")
+          node - "$file" "$version" <<'JS'
+          const release = require("../npm/release.json");
+          const bytes = require("fs").readFileSync(process.argv[2]);
+          const hash = require("crypto").createHash("sha256").update(bytes).digest("hex");
+          if (process.argv[3] !== release.version || hash !== release.sha256)
+            throw Error("Unexpected npm tarball");
+          JS
+          npx --ignore-scripts --yes "appweft@$version" tools > actual.json
+          cmp ../npm/tools.json actual.json
