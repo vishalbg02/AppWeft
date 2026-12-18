@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -21,6 +22,22 @@ from PIL import Image
 def require(ok, message):
     if not ok:
         raise RuntimeError(message)
+
+
+def cites_alt_tree(text):
+    """Recognize a direct WAI decision-tree citation in plain text or Markdown."""
+    for token in re.findall(r"""https?://[^\s<>"']+""", text, re.IGNORECASE):
+        try:
+            url = urlsplit(token.rstrip(".,;:!)]}"))
+        except ValueError:
+            continue
+        if (
+            url.scheme == "https"
+            and url.netloc.lower() in {"www.w3.org", "w3.org"}
+            and url.path.rstrip("/") == "/WAI/tutorials/images/decision-tree"
+        ):
+            return True
+    return False
 
 
 async def verify(exe, images, extended):
@@ -226,9 +243,8 @@ async def verify(exe, images, extended):
                     ],
                 )
                 require(
-                    "w3.org/"
-                    in (project / "source.md").read_text(encoding="utf-8").lower(),
-                    "Missing W3C citation.",
+                    cites_alt_tree((project / "source.md").read_text(encoding="utf-8")),
+                    "Missing direct W3C image decision tree citation.",
                 )
 
             async def review():
