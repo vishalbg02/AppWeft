@@ -344,9 +344,14 @@ def test_shop_launch(tmp_path):
         }
         page.locator("[data-setup=start]").click()
         expect(setup).to_have_text(f"{launch} dashboard")
-        expect(page.locator(".recipe code").last).to_contain_text(
-            f"{launch} call submit"
+        expect(page.locator("#launch-command")).to_have_text(
+            f'{launch} call submit "@launch.json"'
         )
+        page.locator("#restore summary").click()
+        recovery = page.locator("#restore .command code")
+        expect(recovery).to_be_visible()
+        expect(recovery).to_have_text(f"{launch} export JOB_ID recovered.md --index 1")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         expect(page.locator("#ask")).to_contain_text(f"{launch} ask codex")
         for before, after, price in [(54, 54, 49), (55, 50, 50), (51, 51, 51)]:
             page.locator(f'[data-price="{price}"]').click()

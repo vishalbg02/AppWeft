@@ -88,8 +88,12 @@
 <ol><li><b>Claude reads the offer.</b> It compares <a href="gallery/offer.pdf">offer.pdf</a> with <a href="gallery/prices.xlsx">prices.xlsx</a> and writes <code>promise.md</code>.</li>
 <li><b>Codex checks the math against the code.</b> It inspects <code>shipping.py</code> and suggests an edit in <code>diagnosis.md</code>.</li>
 <li><b>Claude checks the suggestion.</b> It saves <code>cases.md</code>. You can apply the fix and rerun <code>python check.py</code>.</li></ol>
-<p>Inspect <a href="gallery/launch.json">launch.json</a> first. This sends sample files and thread context to the selected providers. Usage limits apply. With pip, replace <code>npx --yes appweft@0.4.2</code> with <code>appweft</code>.</p>
-<div class="command"><code>npx --yes appweft@0.4.2 call submit "@launch.json"</code><button>Copy</button></div>
+<p>Inspect <a href="gallery/launch.json">launch.json</a> first. This sends sample files and thread context to the selected providers. Usage limits apply. With pip, replace <code>npx --yes appweft@0.4.3</code> with <code>appweft</code>.</p>
+<div class="command"><code id="launch-command">npx --yes appweft@0.4.3 call submit "@launch.json"</code><button>Copy</button></div>
+<details id="restore"><summary>Lost the diagnosis? Restore it locally.</summary>
+<p>After the run, replace <code>JOB_ID</code> with the ID from the first command. The second step has index 1. This copies its saved report without using either assistant again.</p>
+<div class="command"><code>npx --yes appweft@0.4.3 export JOB_ID recovered.md --index 1</code><button aria-label="Copy recovery command">Copy</button></div>
+<p>Check <code>recovered.md</code> in the same folder. If the file already exists with different content, choose another Markdown filename.</p></details>
 </div></section>
 
 <section class="tint" id="models"><div class="wrap split">
@@ -133,9 +137,9 @@
 <div class="choices" role="group" aria-label="Setup step">
 <button data-setup="start" aria-pressed="true">Start</button><button data-setup="tools" aria-pressed="false">Check tools</button><button data-setup="config" aria-pressed="false">MCP JSON</button>
 </div></div>
-<div class="command"><code id="setup-code">npx --yes appweft@0.4.2 dashboard</code><button aria-label="Copy setup">Copy</button></div>
+<div class="command"><code id="setup-code">npx --yes appweft@0.4.3 dashboard</code><button aria-label="Copy setup">Copy</button></div>
 <small id="setup-hint" aria-live="polite">Run in Terminal or PowerShell to open the local dashboard. Keep the terminal open while using it.</small>
-<small>Choose one install. <a href="https://www.npmjs.com/package/appweft/v/0.4.2">npm</a> needs Node 20+ on Apple Silicon or Windows x64. <a href="https://pypi.org/project/appweft/">PyPI</a> needs Python 3.11+. <a href="tools/">Browse all 13 tools ↗</a></small>
+<small>Choose one install. <a href="https://www.npmjs.com/package/appweft/v/0.4.3">npm</a> needs Node 20+ on Apple Silicon or Windows x64. <a href="https://pypi.org/project/appweft/">PyPI</a> needs Python 3.11+. <a href="tools/">Browse all 13 tools ↗</a></small>
 <div class="links"><a class="button" href="https://github.com/vishalbg02/AppWeft#quick-start">Mac &amp; Windows ↗</a><a class="textlink" href="https://github.com/vishalbg02/AppWeft#terminal-install">Python setup ↗</a></div></div>
 <div class="faq">
 <details open><summary>Where does my code go?</summary><p>The server runs locally. Connected clients can read project files and history. Prompts, selected files and thread context go to the providers you choose. <a href="https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md">Review permissions</a>.</p></details>

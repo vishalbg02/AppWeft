@@ -1,6 +1,6 @@
 {
   "name": "appweft",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Run the local App Weft MCP server for two-way Claude Code and Codex reviews",
   "license": "Apache-2.0",
   "repository": {"type":"git","url":"git+https://github.com/vishalbg02/AppWeft.git","directory":"npm"},

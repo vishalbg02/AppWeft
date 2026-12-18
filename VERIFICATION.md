@@ -6,6 +6,15 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
+## 0.4.3 · Model choices, job controls and file recovery
+
+[Release source](https://github.com/vishalbg02/AppWeft/commit/3a2d3c31b94600b615128d96df21125a1c482bfd) · [Build and attestations](https://github.com/vishalbg02/AppWeft/actions/runs/50250130709) · [Swift review](https://github.com/vishalbg02/AppWeft/actions/runs/50247741972/job/154975347770)
+
+- macOS passed 171 tests. Windows and Linux each passed 170 and skipped the macOS Swift SDK check. Windows package tests used fixtures without a live provider sign-in.
+- All seven release files matched the build attestations for this commit. The wheel matched the Python source. On Apple Silicon, the wheel and standalone served the same 13 tool descriptions over stdio. Both produced the expected pixel changes in the four [cover comparison](https://vishalbg02.github.io/AppWeft/#compare) screenshots.
+- On a signed-in Mac, the wheel ran the [Paper Club exercise](demo/gallery/launch.json) with Claude Code, Codex and Claude Code in order. The native executable found the same completed job. The three reports described the free shipping rule, the $55 checkout and the $49, $50 and $51 test cases.
+- Two exports with `--index 1` matched `diagnosis.md` byte for byte. Exporting that report over the different `promise.md` failed as intended. The suite also checks that replacing a preset clears settings omitted from its replacement.
+
 ## 0.4.2 · Page comparisons through MCP
 
 [Release source](https://github.com/vishalbg02/AppWeft/commit/f7ef14bf3a33296d0dc44336248d6cab9aa64730) · [Cross-platform build and attestations](https://github.com/vishalbg02/AppWeft/actions/runs/50243584897)

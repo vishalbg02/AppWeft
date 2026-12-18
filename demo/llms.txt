@@ -6,9 +6,9 @@
 
 - [Python package](https://pypi.org/project/appweft/) – Install with `python -m pip install --upgrade appweft` in a Python 3.11+ virtual environment. Run `appweft tools` to verify. In the trusted project, run `appweft config` to generate MCP JSON with absolute paths for desktop clients.
 - [MCP tool reference](https://vishalbg02.github.io/AppWeft/tools/) – All 13 tools with input descriptions and JSON examples.
-- [npm package](https://www.npmjs.com/package/appweft/v/0.4.2) – Verified launcher for Apple Silicon and Windows x64.
+- [npm package](https://www.npmjs.com/package/appweft/v/0.4.3) – Verified launcher for Apple Silicon and Windows x64.
 
-- [One-command Node launcher](https://github.com/vishalbg02/AppWeft#try-with-npx) – Run `npx --yes appweft@0.4.2 dashboard` from a trusted project using Node 20+ on Apple Silicon or Windows x64.
+- [One-command Node launcher](https://github.com/vishalbg02/AppWeft#try-with-npx) – Run `npx --yes appweft@0.4.3 dashboard` from a trusted project using Node 20+ on Apple Silicon or Windows x64.
 
 - [Paper Club shop launch](https://vishalbg02.github.io/AppWeft/#shop) – Try a shipping fee regression, download the example project and run a three-turn document and code review.
 - [Watch the 96-second film](https://vishalbg02.github.io/AppWeft/#movie) – From two product prices to working checkout logic and reviewed product illustrations.
@@ -28,6 +28,6 @@
 
 - [Security](https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md) – Connect a dedicated trusted folder. Connected clients can read the project and history.
 - [Compare two covers](https://vishalbg02.github.io/AppWeft/#compare) – Run review over MCP or from the terminal on the sample storefront. No model request required.
-- [Releases](https://github.com/vishalbg02/AppWeft/releases/latest) – Use the release checksums and GitHub attestations. Version 0.4.2 lacks trusted OS publisher signatures.
+- [Releases](https://github.com/vishalbg02/AppWeft/releases/latest) – Use the release checksums and GitHub attestations. Version 0.4.3 lacks trusted OS publisher signatures.
 - [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest) – Published desktop bundles and hashes.
 - [Verification](https://github.com/vishalbg02/AppWeft/blob/main/VERIFICATION.md) – Tested scenarios and limitations.

@@ -21,13 +21,17 @@ Use the [landscape video](https://vishalbg02.github.io/AppWeft/watch/app-weft.mp
 
 ## Discovery
 
-Link to the [interactive tool reference](https://vishalbg02.github.io/AppWeft/tools/) for inputs and copyable examples. Offer [npm](https://www.npmjs.com/package/appweft/v/0.4.2) for Node 20+ users on Apple Silicon and Windows x64 or [PyPI](https://pypi.org/project/appweft/) for Python 3.11+ environments. The [setup guide](https://vishalbg02.github.io/AppWeft/#install) includes both commands and an MCP configuration.
+Link to the [interactive tool reference](https://vishalbg02.github.io/AppWeft/tools/) for inputs and copyable examples. Offer [npm](https://www.npmjs.com/package/appweft/v/0.4.3) for Node 20+ users on Apple Silicon and Windows x64 or [PyPI](https://pypi.org/project/appweft/) for Python 3.11+ environments. The [setup guide](https://vishalbg02.github.io/AppWeft/#install) includes both commands and an MCP configuration.
 
 Use accurate phrases developers search for, such as “Claude Code Codex MCP server”, “ChatGPT Desktop local Codex thread” and “batch image generation”. Keep a working example next to each claim. [GitHub topics](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics) describe the implemented features.
 
 App Weft is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest), [Glama](https://glama.ai/mcp/servers/vishalbg02/AppWeft) and [mcp.tc](https://mcp.tc/i/app-weft). Before submitting to a new directory, check for an existing listing by repository and registry name. Count only publicly accessible listings.
 
 For future releases, update the version, bundle URLs and SHA-256 values in `server.json` after publishing the immutable GitHub release. Validate with `mcp-publisher validate`, then run **Publish MCP Registry entry** from main. It checks both files against the release metadata and uses GitHub OIDC. Check the public registry record before announcing the update.
+
+## Checkout exercise
+
+The [AI Lounge project](https://ai.lounge.ai/@vishalbg02/appweft) links to the repository and film. The [Testing and Evals discussion](https://ai.lounge.ai/p/would-your-coding-agent-catch-a-5-checkout-bug-if-the-rule-dec-18-2026) asks for other examples of requirements that code gets almost right. Follow up there with useful test cases. Ask for a minimal public example or made-up numbers so people can participate without sharing internal documents.
 
 ## Page comparison example
 

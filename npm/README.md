@@ -11,3 +11,9 @@ To remove the cached app, close it and delete only the corresponding version fol
 ## Try a local page comparison
 
 [Download the cover example](https://vishalbg02.github.io/AppWeft/cover.zip) and follow its README. With the sample server running, open the extracted `cover` folder and run `npx appweft call review "@review.json"`. Compare the original and candidate images at desktop and phone widths. This needs Chrome or Playwright Chromium and makes no model requests.
+
+## Run a two-way code review
+
+[Download the Paper Club project](https://vishalbg02.github.io/AppWeft/paper-club.zip) and inspect `launch.json`. In the extracted folder with both clients signed in, run `npx appweft call submit "@launch.json"`. Claude Code reads the offer, Codex checks the shipping function and Claude Code checks the fix at three prices. Use `npx appweft overview` to follow the job.
+
+After completion, replace `JOB_ID` in `npx appweft export JOB_ID recovered.md --index 1` to recover the second report from the archive without spending more provider usage. [Choose a model and reasoning effort](https://vishalbg02.github.io/AppWeft/models/) for each assistant on your next run.

@@ -12,9 +12,9 @@ concurrency:
   group: pypi-release
   cancel-in-progress: false
 env:
-  VERSION: 0.4.2
-  SHA256: 443dd75e1fd5387ddd6807da5e9e7581011c19da5f7777d430dbd57760e81e21
-  SOURCE: f7ef14bf3a33296d0dc44336248d6cab9aa64730
+  VERSION: 0.4.3
+  SHA256: 192ea03c2e3c4f427bd6be61ca505ec7e6c12d43446417b3dda347152e684a57
+  SOURCE: 3a2d3c31b94600b615128d96df21125a1c482bfd
 jobs:
   verify:
     if: github.repository == 'vishalbg02/AppWeft' && github.ref == 'refs/heads/main'

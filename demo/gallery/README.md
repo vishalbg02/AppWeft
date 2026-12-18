@@ -1,6 +1,6 @@
 # Paper Club · Folded Wildlife
 
-Choose one setup. Use [npm](https://www.npmjs.com/package/appweft/v/0.4.2) with Node 20+ on Apple Silicon or Windows x64, or install [the Python CLI](https://pypi.org/project/appweft/) with `python -m pip install --upgrade appweft` in a Python 3.11+ virtual environment. For npm, use `npx --yes appweft@0.4.2` wherever a command starts with `appweft`.
+Choose one setup. Use [npm](https://www.npmjs.com/package/appweft/v/0.4.3) with Node 20+ on Apple Silicon or Windows x64, or install [the Python CLI](https://pypi.org/project/appweft/) with `python -m pip install --upgrade appweft` in a Python 3.11+ virtual environment. For npm, use `npx --yes appweft@0.4.3` wherever a command starts with `appweft`.
 
 Open `index.html` locally to see the finished gallery. Both PNG images and the example text are included. Opening the page makes no model requests. The HTML is a static example. Edit it to use your own results.
 
@@ -14,6 +14,10 @@ appweft overview
 ```
 
 Check `promise.md`, `diagnosis.md` and `cases.md`. The two paper kits cost $24 and $26. Delivery should be free at $50. Run `python check.py` with Python 3. The initial failure is deliberate. Change `cart > 50` to `cart >= 50` in `shipping.py` and rerun the checks. The HTML storefront illustrates the fixed price and runs independently of this Python exercise.
+
+## Recover the diagnosis locally
+
+After the three reports finish, substitute the job ID from the first command in `appweft export JOB_ID recovered.md --index 1`. This restores the second step from the local archive without another provider request. Compare the result with `diagnosis.md`. A different file at the destination is protected.
 
 ## Try a two-assistant handoff
 
