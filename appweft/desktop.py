@@ -86,7 +86,7 @@ class AppServer:
                 self.pending.append(msg)
 
     def initialize(self):
-        self.call("initialize", clientInfo={"name": "appweft", "version": "0.4.3"})
+        self.call("initialize", clientInfo={"name": "appweft", "version": "0.4.4"})
         self.send({"method": "initialized"})
         account = self.call("account/read", refreshToken=False).get("account") or {}
         if account.get("type") != "chatgpt":

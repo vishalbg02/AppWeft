@@ -13,7 +13,7 @@ def manifest(platform):
         "manifest_version": "0.3",
         "name": "appweft",
         "display_name": "App Weft",
-        "version": "0.4.3",
+        "version": "0.4.4",
         "description": "Ask Codex or Claude Code to work with files inside one trusted project. Selected inputs are sent to the chosen provider.",
         "author": {"name": "App Weft contributors"},
         "homepage": "https://github.com/vishalbg02/AppWeft",
@@ -64,6 +64,6 @@ def build(root, output):
 
 if __name__ == "__main__":
     (native,) = Path("dist").glob(
-        f"App-Weft-0.4.3-{'macOS' if sys.platform == 'darwin' else 'Windows'}-*.zip"
+        f"App-Weft-0.4.4-{'macOS' if sys.platform == 'darwin' else 'Windows'}-*.zip"
     )
     build(Path("dist/appweft"), native.with_suffix(".mcpb"))

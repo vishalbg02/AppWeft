@@ -74,7 +74,7 @@ def main():
             shutil.copyfile(path, notices / "Python-LICENSE.txt")
             break
     system = {"Darwin": "macOS"}.get(platform.system(), platform.system())
-    label = f"App-Weft-0.4.3-{system}-{platform.machine().lower()}"
+    label = f"App-Weft-0.4.4-{system}-{platform.machine().lower()}"
     if sys.platform == "darwin":
         if os.environ.get("APPWEFT_BUILD_MODES") == "1":
             from macos.build import build as build_modes
