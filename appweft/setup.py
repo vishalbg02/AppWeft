@@ -162,7 +162,7 @@ def setup(bridge, action, client):
         description = (
             "Local Claude and ChatGPT desktop handoffs for " + bridge.root.name
         )
-        manifest = {"name": name, "version": "0.3.0", "description": description}
+        manifest = {"name": name, "version": "0.4.0", "description": description}
         files.write_atomic(
             plugin / "assets/logo.png",
             (Path(__file__).parent / "static/logo.png").read_bytes(),

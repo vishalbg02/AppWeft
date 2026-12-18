@@ -1,6 +1,6 @@
 # Desktop views on Mac
 
-The optional view helper remains experimental and is excluded from standard builds. The terminal and Windows runtime checks run independently. The public release remains on hold.
+The optional view helper remains experimental and is excluded from standard builds. The terminal and Windows runtime checks run independently. The view helper is outside the 0.4.0 release.
 
 [OpenAI’s shortcut list](https://learn.chatgpt.com/docs/app/commands) documents Control+3 on Mac and Alt+3 on Windows for switching to Codex. We could not verify a matching command back to ChatGPT. App Weft sends no global keystrokes or foreground mouse clicks in its standard workflow. Remove the test helper from Accessibility and Screen & System Audio Recording when finished.
 

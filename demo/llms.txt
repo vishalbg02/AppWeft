@@ -14,6 +14,6 @@
 ## Trust and access
 
 - [Security](https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md) – Connect a dedicated trusted folder. Connected clients can read the project and history.
-- [Releases](https://github.com/vishalbg02/AppWeft/releases/latest) – Use the release checksums and GitHub attestations. Version 0.3.0 lacks trusted OS publisher signatures.
+- [Releases](https://github.com/vishalbg02/AppWeft/releases/latest) – Use the release checksums and GitHub attestations. Version 0.4.0 lacks trusted OS publisher signatures.
 - [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest) – Published desktop bundles and hashes.
 - [Verification](https://github.com/vishalbg02/AppWeft/blob/main/VERIFICATION.md) – Tested scenarios and limitations.

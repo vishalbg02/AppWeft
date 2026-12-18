@@ -1,4 +1,4 @@
-# App Weft 0.3.0 • Windows acceptance and handoff
+# App Weft 0.4.0 • Windows acceptance and handoff
 
 ## Instructions for the Windows coding assistant
 

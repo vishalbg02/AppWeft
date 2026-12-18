@@ -305,7 +305,7 @@ def plugin():
             server = AppServer(child, lambda: False, timeout=60)
             server.call(
                 "initialize",
-                clientInfo={"name": "weft", "version": "0.3.0"},
+                clientInfo={"name": "weft", "version": "0.4.0"},
                 capabilities={"experimentalApi": True},
             )
             server.send({"method": "initialized"})

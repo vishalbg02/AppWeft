@@ -6,6 +6,18 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
+## 0.4.0 · December 18, 2026
+
+The signed-in checks below used candidate `ca360ec` before the release version change. The final distribution archives are rebuilt by the [public workflow](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml). Check the workflow for the commit tagged v0.4.0 for the final package results. The experimental Mac helper is excluded from native packages.
+
+**Windows 11 x64** · The reviewed report matched the candidate commit, runner and both package hashes. All nine automated checks and six operator observations finished with PASS. This was a mixed installation. The standalone Codex directory was missing from PATH on the first terminal check. Adding the existing directory to the test process resolved it without a binary change.
+
+- Forced desktop and terminal runs each found 13 MCP tools, completed 727 → 735 → 731, matched the saved reply, resumed the original local Codex thread, retrieved a keyed result from the terminal and reopened history in a fresh process.
+- The operator confirmed the installed extension in Claude Chat (ELM 84), Claude Desktop Local Code (PINE 341), the matching link and the reverse call to Claude from local Codex (PINE 332). Files matched the job records. The operator removed the test registrations and extension.
+- These checks cover local Codex and Claude Code. The owner performed the visible actions. No automated ordinary ChatGPT tab switch was verified.
+
+**Apple Silicon Mac** · Desktop and standalone clients each passed the same handoff, file and history checks. Both mixed directions passed with explicit model and effort settings. The test used a path override for bundled Claude in one direction. A 100% reserve paused before a request. A live batch produced two 1254 × 1254 PNGs with the sample preserved. Previews, image review, export, PDF and spreadsheet analysis, temporary Codex and web research passed.
+
 ## Terminal development checks · December 18, 2026
 
 A Mac with both desktop apps installed ran the new commands under terminal-only discovery with standalone Codex 0.178.0 and Claude Code 2.1.301, with API key variables cleared. Using an isolated project with spaces and Unicode in the path, Codex took a piped prompt, detached and returned LARCH 727 through `wait`. Claude produced LARCH 735 on the same App Weft thread and saved the matching file. Codex resumed the original local thread, returned LARCH 731 and showed three jobs in `overview`. This measures forced discovery on one Mac. Results for the released version below do not certify this candidate.
@@ -20,7 +32,7 @@ A Mac with both desktop apps installed ran the new commands under terminal-only 
 
 ## Mac desktop experiments · December 17, 2026
 
-The development build remains local. The [Mac view check](docs/MAC-VIEWS.md) and the signed-in runtime check measure different things.
+This experiment used a local development build. The [Mac view check](docs/MAC-VIEWS.md) and the signed-in runtime check measure different things.
 
 | Live Mac test | Result |
 | --- | --- |
@@ -36,14 +48,14 @@ Each of the four runtime tests ran `distribution/live.py --live` with API key va
 
 The local suite passed 124 tests, Ruff lint and format checks, and JavaScript syntax validation. The isolated development ZIP and extension passed the portable smoke checks with `APPWEFT_BUILD_MODES=1`. The optional helper passed local signature verification and opt-in tool registration in both packages. Accessibility testing used the helper built in the checkout. The package smoke checks did not grant Accessibility or control live apps.
 
-The automatic view selector and end-to-end Chat or Work requests are not release-ready. Windows testing and publication remain on hold.
+The automatic view selector and end-to-end Chat or Work requests are not release-ready. These desktop controls remain experimental.
 
 ## Local routing work · December 17, 2026
 
 - The macOS checkout exposed 13 MCP tools. The signed-in Codex app server listed nine models and two usage windows. The dashboard displayed model and effort choices at 1280 and 390 pixels.
 - Through stdio MCP, a saved Codex request with `gpt-6.2-sol` and low effort returned 63. Claude Code with `sonnet` and low effort returned 66 using the previous answer. A follow-up returned 68 on the original Codex thread. The test checked all three output files and the thread ID. A separate temporary Codex request returned 49. The request options were passed to the clients. These answers do not prove which internal inference settings a provider used.
 - The isolated macOS build and extension passed the portable MCP smoke test. A 100% reserve paused a signed-in packaged request before the model turn. Fixture tests exercise unavailable limits, a low second window and resuming without repeating completed items.
-- The installed clients offered no verified automatic switch to ordinary ChatGPT Chat or Work, or Claude Chat or Cowork. Requests for unsupported modes were rejected. No new Windows build or live Windows handoff was verified for this branch. The older Windows results below apply only to the released version.
+- The installed clients offered no verified automatic switch to ordinary ChatGPT Chat or Work, or Claude Chat or Cowork. Requests for unsupported modes were rejected. The subsequent December 18 tests above cover the Windows candidate.
 
 ## 0.3.0
 
