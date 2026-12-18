@@ -85,3 +85,8 @@ td:last-child { font-weight: 750; color: #006454 }
   #terminal dl { display: block }
   #terminal dd + dt { margin-top: 12px }
 }
+.model-demo video { background-image: url(../models/model-effort.jpg) }
+.model-demo article pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px }
+@media (max-width: 560px) and (orientation: portrait) {
+  .model-demo video { background-image: url(../models/model-effort-vertical.jpg) }
+}

@@ -13,6 +13,8 @@ A useful first milestone is five independent testers, three successful two-way h
 
 ## Demo assets
 
+[Model and effort selection](https://vishalbg02.github.io/AppWeft/models/) runs for 21 seconds. It pairs captured 0.4.0 dashboard controls with a real three-turn MCP exchange. Share the [landscape](https://vishalbg02.github.io/AppWeft/models/model-effort.mp4) or [portrait](https://vishalbg02.github.io/AppWeft/models/model-effort-vertical.mp4) clip with [captions](https://vishalbg02.github.io/AppWeft/models/captions.vtt). Encourage developers to [try the checkout example](https://vishalbg02.github.io/AppWeft/watch/#terminal) in a disposable folder.
+
 Use the [landscape video](https://vishalbg02.github.io/AppWeft/watch/app-weft.mp4) for desktop and the [portrait video](https://vishalbg02.github.io/AppWeft/watch/app-weft-vertical.mp4) for phones. Both have an original instrumental soundtrack and share [English captions](https://vishalbg02.github.io/AppWeft/watch/captions.vtt). The [transcript and exercise](https://vishalbg02.github.io/AppWeft/watch/#try) explain the guided prompt, the local Codex thread and the separate Python check.
 
 ## Discovery

@@ -4,6 +4,8 @@
 
 ## Get started
 
+- [Choose the model and effort for each assistant](https://vishalbg02.github.io/AppWeft/models/) – A 21-second walkthrough of Codex and Claude Code on one MCP thread, with commands for both directions.
+
 - [Run a two-assistant review from the terminal](https://vishalbg02.github.io/AppWeft/watch/#terminal) – Submit a sample job to Codex and Claude Code and inspect two saved Markdown reports.
 
 - [Install and try a handoff](https://github.com/vishalbg02/AppWeft#quick-start) – Standalone downloads, terminal install and Claude Desktop extensions.

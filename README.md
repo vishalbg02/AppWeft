@@ -11,7 +11,7 @@
   <a href="#quick-start">Install</a> ·
   <a href="#terminal-install">Terminal</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
-  <a href="https://vishalbg02.github.io/AppWeft/watch/">Watch the handoff</a> ·
+  <a href="https://vishalbg02.github.io/AppWeft/models/">Model &amp; effort demo</a> ·
   <a href="https://vishalbg02.github.io/AppWeft/">Try the sample</a> ·
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest">MCP Registry</a> ·
   <a href="#mcp-tools">MCP tools</a>
@@ -27,7 +27,7 @@
 
 The video combines an edited transcript of a real run with dashboard footage. A separate Python check verifies the change.
 
-**New in 0.4.0** · [Use both assistants from your terminal](#run-a-project-from-the-terminal), choose a model and effort, or pause before using your Codex reserve. The dashboard and MCP see the same jobs. [Try a two-assistant review in one command](https://vishalbg02.github.io/AppWeft/watch/#terminal).
+**New in 0.4.0** · Choose a model and reasoning effort in **both directions**. Claude Code can ask Codex for a quick first pass. Codex can send the same thread to Claude Code for a deeper review. [Watch the 21-second demo](https://vishalbg02.github.io/AppWeft/models/) or [try a two-assistant review in one command](https://vishalbg02.github.io/AppWeft/watch/#terminal).
 
 | What you want to do | Where to start |
 | --- | --- |
@@ -70,6 +70,31 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Run 
 ```sh
 uv tool install --no-config --python 3.12 https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/appweft-0.4.0-py3-none-any.whl
 ```
+
+<details>
+<summary>Verify the wheel before installation</summary>
+
+Download the [0.4.0 wheel](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/appweft-0.4.0-py3-none-any.whl) to a trusted folder. Open that folder in your terminal. The commands below install only if the file matches the [release checksum](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/SHA256SUMS). Python dependencies are resolved separately.
+
+**macOS**
+
+```sh
+wheel=appweft-0.4.0-py3-none-any.whl
+printf '%s  %s\n' 4547ce0071c68546386cac733bd0d473b48f53a86d0e8948487d719db681f791 "$wheel" | shasum -a 256 -c - &&
+  uv tool install --no-config --python 3.12 "./$wheel"
+```
+
+**Windows PowerShell**
+
+```powershell
+$wheel = ".\appweft-0.4.0-py3-none-any.whl"
+if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne "4547ce0071c68546386cac733bd0d473b48f53a86d0e8948487d719db681f791") {
+    throw "Unexpected wheel checksum. Installation stopped."
+}
+uv tool install --no-config --python 3.12 $wheel
+```
+
+</details>
 
 Open a terminal in your project and run `appweft doctor` to check client versions and sign-in. If the command isn’t found, run `uv tool update-shell` and open a new terminal.
 
@@ -183,9 +208,22 @@ Use `-` as the prompt to read standard input. Plain output puts answers on stdou
 
 ### Choose a session, model and effort
 
+[![Claude Code and Codex model and effort selection in App Weft 0.4.0](demo/models/model-effort.jpg)](https://vishalbg02.github.io/AppWeft/models/)
+
+**[Watch the 21-second walkthrough](https://vishalbg02.github.io/AppWeft/models/)** · [Landscape MP4](https://vishalbg02.github.io/AppWeft/models/model-effort.mp4) · [Portrait MP4](https://vishalbg02.github.io/AppWeft/models/model-effort-vertical.mp4)
+
+Settings apply to the assistant **receiving** the request. Use a single App Weft thread for follow-ups. You can change the settings on each turn.
+
+| From | Receiving tool | Example request settings |
+| --- | --- | --- |
+| Claude Code or Claude Desktop | `ask_chatgpt` for local Codex | A model ID from `appweft models codex` with a supported effort such as `low` |
+| Codex CLI or ChatGPT Desktop’s local Codex mode | `ask_claude` for Claude Code | `model="sonnet"` with `effort="medium"` |
+
+In the live demo, Codex returned **MAPLE 104**, Claude added seven and returned **MAPLE 111**, then Codex subtracted six and returned **MAPLE 105**. The demo shows the requested settings and the recorded replies. The available models and efforts depend on your client and plan. For Haiku, leave effort at the default.
+
 **New in 0.4.0** · Use `appweft models codex --usage` or the MCP `routing` tool to see the choices available to your account. Finish any active jobs before upgrading, then restart connected clients.
 
-In **New job**, choose **Send to**, then expand **Model, effort and usage**. Select **Load models & usage** for choices from the signed-in Codex runtime. Pick a model and effort or leave the controls blank to use the client settings. For Claude Code, select **Show model aliases** or enter a full model ID. Changing the destination clears its model, effort and reserve.
+In **New job**, choose **Send to**, then expand **Model, effort and usage** for saved Codex sessions or **Model and effort** for Claude Code and temporary Codex. Select **Load models & usage** for choices from the signed-in Codex runtime. Pick a model and effort or leave the controls blank to use the client settings. For Claude Code, select **Show model aliases** or enter a full model ID. Changing the destination clears its model, effort and reserve.
 
 | Destination | MCP request | Session and usage |
 | --- | --- | --- |

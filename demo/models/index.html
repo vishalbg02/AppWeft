@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Choose Claude Code and Codex models and reasoning effort | App Weft MCP</title>
+  <meta name="description" content="Watch Codex and Claude Code share one thread with different models and reasoning effort. Try the open-source MCP server from Terminal or PowerShell.">
+  <link rel="canonical" href="https://vishalbg02.github.io/AppWeft/models/">
+  <meta property="og:type" content="video.other">
+  <meta property="og:url" content="https://vishalbg02.github.io/AppWeft/models/">
+  <meta property="og:title" content="One thread, two assistants · App Weft 0.4.0">
+  <meta property="og:description" content="Choose a model and reasoning effort for each handoff between Claude Code and Codex. Watch the 21-second demo.">
+  <meta property="og:image" content="https://vishalbg02.github.io/AppWeft/models/model-effort.jpg">
+  <meta property="og:image:alt" content="Claude Code and Codex connected through App Weft. Choose the model and effort for each assistant.">
+  <meta property="og:video" content="https://vishalbg02.github.io/AppWeft/models/model-effort.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1920">
+  <meta property="og:video:height" content="1080">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "Choose the model and effort for Claude Code and Codex",
+    "description": "A three-turn App Weft MCP conversation with Codex at low effort and Claude Code at medium effort.",
+    "thumbnailUrl": "https://vishalbg02.github.io/AppWeft/models/model-effort.jpg",
+    "uploadDate": "2026-12-18",
+    "duration": "PT21S",
+    "inLanguage": "en",
+    "contentUrl": "https://vishalbg02.github.io/AppWeft/models/model-effort.mp4",
+    "url": "https://vishalbg02.github.io/AppWeft/models/"
+  }
+  </script>
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="../watch/watch.css">
+</head>
+<body class="model-demo">
+  <header>
+    <a class="brand" href="../"><img src="../logo.png" width="42" height="42" alt="">App Weft</a>
+    <a href="https://github.com/vishalbg02/AppWeft">☆ Star on GitHub</a>
+  </header>
+  <main>
+    <section>
+      <div>
+        <small>App Weft 0.4.0 &nbsp; / &nbsp; 21 seconds</small>
+        <h1>One thread.<br><em>Two models.</em></h1>
+        <p>Ask Codex for a quick answer, then let Claude Code take a closer look. Choose the model and reasoning effort for each request. Both assistants can pick up where the other left off.</p>
+        <nav>
+          <a class="button" href="https://github.com/vishalbg02/AppWeft#quick-start">Get App Weft</a>
+          <a href="../watch/#terminal">Try a code review →</a>
+        </nav>
+      </div>
+      <figure>
+        <video controls playsinline preload="metadata" aria-label="Choose a model and effort for each assistant" aria-describedby="about">
+          <source media="(max-width: 560px) and (orientation: portrait)" src="model-effort-vertical.mp4" type="video/mp4">
+          <source src="model-effort.mp4" type="video/mp4">
+          <track kind="captions" src="captions.vtt" srclang="en" label="English">
+          <a href="model-effort.mp4">Open the MP4</a>
+        </video>
+        <figcaption>MP4 · <a href="model-effort.mp4" download>Landscape ↓</a> · <a href="model-effort-vertical.mp4" download>Portrait ↓</a></figcaption>
+      </figure>
+    </section>
+    <article>
+      <p id="about">This edited demo pairs dashboard captures with replies from a live MCP run on macOS. The settings show what App Weft requested. Model availability and effort levels depend on your provider and plan.</p>
+      <details>
+        <summary>Read the three turns</summary>
+        <p>Codex received 78 + 26 using <code>gpt-6.2-sol</code> at low effort. It returned <strong>MAPLE 104</strong>.</p>
+        <p>Claude Code received “add 7” on the same App Weft thread with <code>sonnet</code> at medium effort. It returned <strong>MAPLE 111</strong>.</p>
+        <p>Codex used Claude’s answer and subtracted 6. It returned <strong>MAPLE 105</strong>.</p>
+      </details>
+      <h2>Choose settings in either direction</h2>
+      <p>In the dashboard, select <strong>New job</strong> and choose the receiving assistant. Expand the model and effort section. For saved Codex sessions, choose <strong>Load models &amp; usage</strong>. For Claude Code, choose <strong>Show model aliases</strong>. A new destination clears the previous selection.</p>
+      <p>Using <a href="https://github.com/vishalbg02/AppWeft#terminal-install">the terminal</a>? Check supported options first.</p>
+      <pre><code>appweft models codex --usage
+appweft models claude</code></pre>
+      <p>Ask Codex for a first pass with an available model. Replace <code>MODEL_ID</code> and choose an effort it supports.</p>
+      <pre><code>appweft ask codex "What can go wrong with free shipping at 50 dollars?" --model MODEL_ID --effort low</code></pre>
+      <p>Replace <code>THREAD_ID</code> with the printed App Weft thread. Claude can use a different effort on the follow-up.</p>
+      <pre><code>appweft ask claude "Turn those risks into tests" --thread THREAD_ID --model sonnet --effort medium --output tests.md</code></pre>
+      <p>Each request sends selected context to the provider. Subscription limits apply. Leave effort blank for Haiku. App Weft uses local Codex and Claude Code. It cannot switch you into a different ChatGPT usage allowance.</p>
+      <nav><a href="../watch/">Watch the checkout fix →</a><a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Share first-run feedback ↗</a></nav>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.300
+[Soft instrumental music]
+Choose a model and effort for each assistant.
+
+00:00:03.300 --> 00:00:05.600
+Codex uses gpt-6.2-sol with low effort.
+The first request asks for 78 plus 26.
+
+00:00:05.600 --> 00:00:08.100
+Codex replies MAPLE 104.
+
+00:00:08.100 --> 00:00:10.500
+Claude Code uses Sonnet with medium effort.
+Add 7 to the previous total.
+
+00:00:10.500 --> 00:00:12.900
+Claude replies MAPLE 111.
+
+00:00:12.900 --> 00:00:17.300
+Back on the same thread, Codex subtracts 6
+from Claude’s answer and returns MAPLE 105.
+
+00:00:17.300 --> 00:00:21.000
+Try App Weft on macOS and Windows.
+github.com/vishalbg02/AppWeft

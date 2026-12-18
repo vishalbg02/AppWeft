@@ -31,6 +31,17 @@ def build(dest):
         "NOTICE",
     ):
         shutil.copyfile(root / file, dest / Path(file).name)
+    models = dest / "models"
+    models.mkdir(exist_ok=True)
+    for name in (
+        "index.html",
+        "captions.vtt",
+        "model-effort.jpg",
+        "model-effort-vertical.jpg",
+        "model-effort.mp4",
+        "model-effort-vertical.mp4",
+    ):
+        shutil.copyfile(root / "demo/models" / name, models / name)
     watch = dest / "watch"
     watch.mkdir(exist_ok=True)
     for name in (

@@ -229,3 +229,30 @@ def test_checkout_terminal_handoff(tmp_path, monkeypatch):
     assert (tmp_path / "shipping.py").read_bytes() == original
     assert invoke(project, "submit", request)["id"] == job["id"]
     assert len(project.inspect()) == 1
+
+
+def test_model_walkthrough(tmp_path):
+    build = Path(__file__).resolve().parents[1] / "demo/build.py"
+    subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
+    site = tmp_path / "dist/site"
+    models = site / "models"
+    html = (models / "index.html").read_text(encoding="utf-8")
+    assert 'href="../models/"' in (site / "watch/index.html").read_text(
+        encoding="utf-8"
+    )
+    metadata = json.loads(
+        html.split('type="application/ld+json">')[1].split("</script>")[0]
+    )
+    assert metadata["duration"] == "PT21S"
+    assert metadata["contentUrl"] == metadata["url"] + "model-effort.mp4"
+    captions = (models / "captions.vtt").read_text(encoding="utf-8")
+    assert "00:00:21.000" in captions and 'src="captions.vtt"' in html
+    for marker in ("MAPLE 104", "MAPLE 111", "MAPLE 105"):
+        assert marker in captions and marker in html
+    for name in ("model-effort", "model-effort-vertical"):
+        assert f'src="{name}.mp4"' in html
+        assert (models / f"{name}.jpg").read_bytes().startswith(b"\xff\xd8")
+        video = (models / f"{name}.mp4").read_bytes()
+        assert video[4:8] == b"ftyp"
+        header = video[: video.index(b"mdat")]
+        assert all(tag in header for tag in (b"moov", b"avc1", b"mp4a"))
