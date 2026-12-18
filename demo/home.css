@@ -75,6 +75,6 @@ footer .wrap{padding:76px 0;gap:30px;flex-wrap:wrap}footer .links{margin:0}foote
 .start,.steps{min-width:0}
 
 #setup-options{margin-top:22px;font-size:14px}
-#setup-options[hidden]{display:none}
+#setup-options .choices + .choices{margin-top:8px}
 #setup-code{white-space:pre-wrap;min-width:0;max-width:100%}
 #setup-hint{margin-top:12px}

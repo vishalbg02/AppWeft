@@ -114,15 +114,20 @@
 <section class="wrap split install" id="install"><div class="start">
 <div class="label">Get started</div><h2>Use the clients<br>you already have.</h2>
 <p>Choose an empty or trusted project folder. Sign in to each assistant you plan to use. Either can work alone. Two-way reviews need both.</p>
-<div class="choices" role="group" aria-label="Choose a setup" id="setup-options" hidden>
-<button data-setup="dashboard" aria-pressed="true">npm</button><button data-setup="pip" aria-pressed="false">pip</button><button data-setup="tools" aria-pressed="false">Tools</button><button data-setup="config" aria-pressed="false">MCP JSON</button>
+<div id="setup-options" hidden>
+<div class="choices" role="group" aria-label="Package manager">
+<button data-package="npm" aria-pressed="true">npm · Node</button><button data-package="pip" aria-pressed="false">pip · Python</button>
 </div>
+<div class="choices" role="group" aria-label="Setup step">
+<button data-setup="start" aria-pressed="true">Start</button><button data-setup="tools" aria-pressed="false">Check tools</button><button data-setup="config" aria-pressed="false">MCP JSON</button>
+</div></div>
 <div class="command"><code id="setup-code">npx --yes appweft@0.4.1 dashboard</code><button aria-label="Copy setup">Copy</button></div>
 <small id="setup-hint" aria-live="polite">Run in Terminal or PowerShell to open the local dashboard. Keep the terminal open while using it.</small>
 <small>Choose one install. <a href="https://www.npmjs.com/package/appweft/v/0.4.1">npm</a> needs Node 20+ on Apple Silicon or Windows x64. <a href="https://pypi.org/project/appweft/">PyPI</a> needs Python 3.11+. <a href="tools/">Browse all 13 tools ↗</a></small>
 <div class="links"><a class="button" href="https://github.com/vishalbg02/AppWeft#quick-start">Mac &amp; Windows ↗</a><a class="textlink" href="https://github.com/vishalbg02/AppWeft#terminal-install">Python setup ↗</a></div></div>
 <div class="faq">
 <details open><summary>Where does my code go?</summary><p>The server runs locally. Connected clients can read project files and history. Prompts, selected files and thread context go to the providers you choose. <a href="https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md">Review permissions</a>.</p></details>
+<details><summary>How do I test the MCP connection?</summary><p>After setup, restart your client. In its MCP tool list, look for <code>routing</code>, <code>ask_claude</code> and <code>ask_chatgpt</code>. In an empty test project, call <code>jobs</code> with <code>{}</code>. Expect an empty list. This checks the connection without asking an assistant to do work.</p></details>
 <details><summary>Can I use only desktop apps?</summary><p>Yes, when they include compatible signed-in runtimes. App Weft uses local Codex and Claude Code. Terminal clients and mixed setups also work. Ordinary ChatGPT chats, Work and Cowork are separate.</p></details>
 <details><summary>Can I stop or resume a batch?</summary><p>Yes. Pause after the current item, approve a sample or cancel pending work in the queue. Already completed requests can still count toward provider usage. Set a usage reserve for saved Codex jobs. <a href="https://github.com/vishalbg02/AppWeft#choose-a-session-model-and-effort">Read the controls</a>.</p></details>
 <details><summary>Can I edit an existing image?</summary><p>Attach a reference, describe the change and choose a new filename. Mark a region to guide a single edit, then check the result beside the original. <a href="https://github.com/vishalbg02/AppWeft#generate-a-batch">See the image workflow</a>.</p></details>

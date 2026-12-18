@@ -126,6 +126,10 @@ python -m pip install --upgrade appweft
 appweft tools
 ```
 
+**Connecting a desktop MCP client after pip install?** Keep the environment active, open your trusted project folder and run `appweft config`. Merge the printed entry into your client’s `mcpServers` object and restart the client. The generated command uses an absolute path, so it works even when the app cannot find `appweft` on PATH. Keep the environment in place. Regenerate the entry if you move the project or environment.
+
+**Check the connection without a model request.** Look for `routing`, `ask_claude` and `ask_chatgpt` in the client's tool list. If your client supports direct tool calls, run `jobs` with `{}` in a fresh project. An empty list means the server answered and the queue is empty. This checks MCP connectivity. You still need a signed-in client for assistant replies.
+
 <details>
 <summary>Verify the original 0.4.1 GitHub wheel with pip</summary>
 

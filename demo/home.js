@@ -48,24 +48,35 @@ const dashboard = setup.textContent;
 const [runner, flag, packageSpec] = dashboard.split(" ");
 const launcher = [runner, flag, packageSpec].join(" ");
 const setupModes = {
-  dashboard: [dashboard, $("#setup-hint").textContent],
-  pip: ["python -m pip install --upgrade appweft", "Use an activated Python 3.11+ virtual environment. Then run appweft dashboard in your trusted project folder."],
-  tools: [launcher + " tools", "List all 13 tools without a model call. With pip, run appweft tools."],
-  config: [
-    JSON.stringify({mcpServers: {appweft: {
-      command: runner,
-      args: [flag, packageSpec, "--project", "/absolute/path/to/project", "mcp"]
-    }}}, null, 2),
-    "Replace the project path with your trusted folder. Merge the appweft entry into a client that supports mcpServers JSON. On Windows, use forward slashes."
-  ]
+  npm: {
+    start: [dashboard, $("#setup-hint").textContent],
+    tools: [launcher + " tools", "Expect 13 tools including routing. This checks the launcher without a model call."],
+    config: [
+      JSON.stringify({mcpServers: {appweft: {
+        command: runner,
+        args: [flag, packageSpec, "--project", "/absolute/path/to/project", "mcp"]
+      }}}, null, 2),
+      "Your client must be able to start npx. Replace the project path, using forward slashes on Windows. Merge the entry into mcpServers and restart the client."
+    ]
+  },
+  pip: {
+    start: ["python -m pip install --upgrade appweft", "Use an activated Python 3.11+ virtual environment. Then run appweft dashboard in your trusted project folder."],
+    tools: ["appweft tools", "Keep the environment active. Expect 13 tools including routing. This check makes no model call."],
+    config: ["appweft config", "Run in your trusted project with the environment active. Merge the printed entry into mcpServers and restart the client. The absolute paths work even if the client cannot find appweft on PATH. Keep the environment in place."]
+  }
 };
-const modes = $$("[data-setup]");
-for (const button of modes) button.onclick = () => {
-  for (const b of modes) b.setAttribute("aria-pressed", String(b === button));
-  const [code, hint] = setupModes[button.dataset.setup];
+function updateSetup() {
+  const pkg = $("[data-package][aria-pressed=true]").dataset.package;
+  const step = $("[data-setup][aria-pressed=true]").dataset.setup;
+  const [code, hint] = setupModes[pkg][step];
   setup.textContent = code;
   setup.nextElementSibling.textContent = "Copy";
   $("#setup-hint").textContent = hint;
+}
+for (const button of $$("#setup-options button")) button.onclick = () => {
+  for (const peer of button.parentElement.children)
+    peer.setAttribute("aria-pressed", String(peer === button));
+  updateSetup();
 };
 $("#setup-options").hidden = false;
 

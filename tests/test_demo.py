@@ -307,18 +307,25 @@ def test_shop_launch(tmp_path):
         launch = f"npx --yes {spec}"
         setup = page.locator("#setup-code")
         expect(setup).to_have_text(f"{launch} dashboard")
-        page.locator("[data-setup=pip]").click()
+        page.locator("[data-package=pip]").click()
         expect(setup).to_have_text("python -m pip install --upgrade appweft")
         page.locator("[data-setup=tools]").click()
+        expect(setup).to_have_text("appweft tools")
+        page.locator("[data-package=npm]").click()
         expect(setup).to_have_text(f"{launch} tools")
+        page.locator("[data-package=pip]").click()
         page.locator("[data-setup=config]").click()
+        expect(setup).to_have_text("appweft config")
+        expect(page.locator("#setup-hint")).to_contain_text("absolute paths")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.locator("[data-package=npm]").click()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         config = json.loads(setup.text_content())
         assert config["mcpServers"]["appweft"] == {
             "command": "npx",
             "args": ["--yes", spec, "--project", "/absolute/path/to/project", "mcp"],
         }
-        page.locator("[data-setup=dashboard]").click()
+        page.locator("[data-setup=start]").click()
         expect(setup).to_have_text(f"{launch} dashboard")
         expect(page.locator(".recipe code").last).to_contain_text(
             f"{launch} call submit"
