@@ -1,6 +1,6 @@
 # Paper Club · Folded Wildlife
 
-Choose one setup. Use [npm](https://www.npmjs.com/package/appweft/v/0.4.3) with Node 20+ on Apple Silicon or Windows x64, or install [the Python CLI](https://pypi.org/project/appweft/) with `python -m pip install --upgrade appweft` in a Python 3.11+ virtual environment. For npm, use `npx --yes appweft@0.4.3` wherever a command starts with `appweft`.
+Choose one setup. Use [npm](https://www.npmjs.com/package/appweft/v/0.4.4) with Node 20+ on Apple Silicon or Windows x64, or install [the Python CLI](https://pypi.org/project/appweft/) with `python -m pip install --upgrade appweft` in a Python 3.11+ virtual environment. For npm, use `npx --yes appweft@0.4.4` wherever a command starts with `appweft`.
 
 Open `index.html` locally to see the finished gallery. Both PNG images and the example text are included. Opening the page makes no model requests. The HTML is a static example. Edit it to use your own results.
 

@@ -1,8 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/vishalbg02/AppWeft/v0.4.3/appweft/static/logo.png" width="88" alt=""></p>
+<p align="center"><img src="https://raw.githubusercontent.com/vishalbg02/AppWeft/v0.4.4/appweft/static/logo.png" width="88" alt=""></p>
 <h1 align="center">App Weft</h1>
 <p align="center"><strong>A local MCP server that lets Claude Code and Codex work together.</strong></p>
 <p align="center">
-<a href="https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.3"><img alt="Download v0.4.3" src="https://img.shields.io/badge/download-v0.4.3-2341e9"></a>
+<a href="https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.4"><img alt="Download v0.4.4" src="https://img.shields.io/badge/download-v0.4.4-2341e9"></a>
 <a href="https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml"><img alt="Cross-platform tests" src="https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml/badge.svg?branch=main"></a>
 <a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-2341e9"></a>
 <a href="https://glama.ai/mcp/servers/vishalbg02/AppWeft"><img alt="App Weft on Glama" src="https://glama.ai/mcp/servers/vishalbg02/AppWeft/badges/score.svg"></a>
@@ -10,7 +10,7 @@
 </p>
 <p align="center">
   <a href="https://vishalbg02.github.io/AppWeft/start/">Guided setup</a> · <a href="#quick-start">Install</a> ·
-  <a href="https://www.npmjs.com/package/appweft/v/0.4.3">npm</a> · <a href="https://pypi.org/project/appweft/">PyPI</a> ·
+  <a href="https://www.npmjs.com/package/appweft/v/0.4.4">npm</a> · <a href="https://pypi.org/project/appweft/">PyPI</a> ·
   <a href="#try-with-npx">MCP config</a> ·
   <a href="#terminal-install">Python &amp; pip</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
@@ -21,6 +21,8 @@
 </p>
 
 **App Weft is a local MCP server for Claude Code and Codex.** On macOS and Windows, App Weft lets Claude Code and Codex share a thread, pass selected files and save reports or images directly in your project. Choose a model and reasoning effort for each step. [Model Context Protocol](https://modelcontextprotocol.io/) gives each assistant tools to ask the other for a review using your existing sign-ins. Selected context goes to their providers and usage limits apply.
+
+**New in 0.4.4** · MCP clients can tell when an export is safe to retry. The [setup guide](https://vishalbg02.github.io/AppWeft/start/) helps you run a first review with one assistant or both.
 
 <p align="center">
 <a href="https://vishalbg02.github.io/AppWeft/#movie"><img src="demo/launch/film.jpg" alt="Watch the Paper Club launch. Two products cost $50 but the checkout charges $55." width="790"></a><br>
@@ -41,11 +43,11 @@ The shop promises free delivery from $50. The fox kit costs $24 and the crab cos
 | Codex checks the shipping function against Claude’s calculation. It spots `>` where the offer requires `>=`. | `diagnosis.md` |
 | Claude Code independently checks the proposed change at $49, $50 and $51. | `cases.md` |
 
-With [Node 20+](#try-with-npx) or [the Python CLI](#terminal-install) and both clients signed in, unzip the example and open the `paper-club` folder in your terminal. Inspect [the three requests](demo/gallery/launch.json), then run the review. With pip, replace `npx --yes appweft@0.4.3` with `appweft`.
+With [Node 20+](#try-with-npx) or [the Python CLI](#terminal-install) and both clients signed in, unzip the example and open the `paper-club` folder in your terminal. Inspect [the three requests](demo/gallery/launch.json), then run the review. With pip, replace `npx --yes appweft@0.4.4` with `appweft`.
 
 ```sh
-npx --yes appweft@0.4.3 call submit "@launch.json"
-npx --yes appweft@0.4.3 overview
+npx --yes appweft@0.4.4 call submit "@launch.json"
+npx --yes appweft@0.4.4 overview
 ```
 
 You control the edit. Run `python check.py` with Python 3 before and after changing `shipping.py`. Expect one initial failure and three passing checks after the fix. The film combines edited real runs, dashboard captures and an example storefront. The [sample dashboard](https://vishalbg02.github.io/AppWeft/sample.html) uses simulated replies.
@@ -53,15 +55,15 @@ You control the edit. Run `python check.py` with Python 3 before and after chang
 **Want to try it without a model call?** [Compare two covers on a local site](https://vishalbg02.github.io/AppWeft/#compare) without sending a prompt, or explore [model and effort selection](https://vishalbg02.github.io/AppWeft/models/) for either client.
 
 <details>
-<summary><strong>0.4.3 · Restore a missing report without repeating the three requests</strong></summary>
+<summary><strong>Restore a missing report without repeating the three requests</strong></summary>
 
 In the same project, replace `JOB_ID` with the ID from `submit`. Once the job finishes, copy the second step’s report from the local archive.
 
 ```sh
-npx --yes appweft@0.4.3 export JOB_ID recovered.md --index 1
+npx --yes appweft@0.4.4 export JOB_ID recovered.md --index 1
 ```
 
-App Weft counts every step from zero, including steps without files. The command leaves an identical copy unchanged and refuses to overwrite different content. No model call is needed. [See the changes to nine MCP tools](https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.3).
+App Weft counts every step from zero, including steps without files. The command leaves an identical copy unchanged and refuses to overwrite different content. No model call is needed. [See the 0.4.4 changes](https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.4).
 
 </details>
 
@@ -79,8 +81,8 @@ Sign in to the assistants you use. For desktop apps, open Claude Desktop’s **C
 
 | Your computer | Download | Open |
 | --- | --- | --- |
-| Mac with Apple Silicon | [Download macOS ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/App-Weft-0.4.3-macOS-arm64.zip) | Unzip, open Terminal in the folder containing the `appweft` executable and run `./appweft`. |
-| Windows x64 | [Download Windows ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/App-Weft-0.4.3-Windows-amd64.zip) | Right-click the ZIP, select **Extract All**, open the extracted folder and double-click `appweft.exe`. |
+| Mac with Apple Silicon | [Download macOS ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/App-Weft-0.4.4-macOS-arm64.zip) | Unzip, open Terminal in the folder containing the `appweft` executable and run `./appweft`. |
+| Windows x64 | [Download Windows ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/App-Weft-0.4.4-Windows-amd64.zip) | Right-click the ZIP, select **Extract All**, open the extracted folder and double-click `appweft.exe`. |
 
 Both ZIPs include Python. [Verify your download](#portable-builds) before opening it. **These builds lack Apple and Windows publisher signatures.** If your system blocks the app, keep protections enabled and use the [terminal install](#terminal-install).
 
@@ -105,12 +107,12 @@ Open `weft-check.txt` in the project. Look for **735**. Use a fresh filename for
 On Apple Silicon or Windows x64 with Node 20+, open Terminal or PowerShell in a trusted project folder. This opens the dashboard for that folder. It does not register App Weft in your clients. For that, use the MCP configuration below or the [setup wizard](#quick-start).
 
 ```sh
-npx --yes appweft@0.4.3 dashboard
+npx --yes appweft@0.4.4 dashboard
 ```
 
-The [npm package](https://www.npmjs.com/package/appweft/v/0.4.3) has no dependencies or install scripts. The [launcher](npm/appweft.mjs) runs when you invoke the command. On first use it downloads the native ZIP from GitHub, checks the pinned SHA-256 before extraction and caches the app in `~/.appweft/releases`. Subsequent launches use that copy. Protect this folder like an installed app. OS publisher signatures are unavailable. Review the launcher and use only trusted project folders.
+The [npm package](https://www.npmjs.com/package/appweft/v/0.4.4) has no dependencies or install scripts. The [launcher](npm/appweft.mjs) runs when you invoke the command. On first use it downloads the native ZIP from GitHub, checks the pinned SHA-256 before extraction and caches the app in `~/.appweft/releases`. Subsequent launches use that copy. Protect this folder like an installed app. OS publisher signatures are unavailable. Review the launcher and use only trusted project folders.
 
-Replace `dashboard` with `tools` for discovery or `mcp` for stdio. To use the other terminal examples without installing the CLI, replace the first word `appweft` with `npx --yes appweft@0.4.3`.
+Replace `dashboard` with `tools` for discovery or `mcp` for stdio. To use the other terminal examples without installing the CLI, replace the first word `appweft` with `npx --yes appweft@0.4.4`.
 
 <details>
 <summary>Example for clients supporting mcpServers JSON</summary>
@@ -122,7 +124,7 @@ Replace the project placeholder with the absolute path to your trusted project. 
   "mcpServers": {
     "appweft": {
       "command": "npx",
-      "args": ["--yes", "appweft@0.4.3", "--project", "/absolute/path/to/project", "mcp"]
+      "args": ["--yes", "appweft@0.4.4", "--project", "/absolute/path/to/project", "mcp"]
     }
   }
 }
@@ -134,7 +136,7 @@ Replace the project placeholder with the absolute path to your trusted project. 
 <summary>Run the same version directly from GitHub Pages</summary>
 
 ```sh
-npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.3.tgz dashboard
+npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.4.tgz dashboard
 ```
 
 </details>
@@ -153,12 +155,12 @@ appweft tools
 **Check the connection without a model request.** Look for `routing`, `ask_claude` and `ask_chatgpt` in the client's tool list. If your client supports direct tool calls, run `jobs` with `{}` in a fresh project. An empty list means the server answered and the queue is empty. This checks MCP connectivity. You still need a signed-in client for assistant replies.
 
 <details>
-<summary>Verify the 0.4.3 GitHub wheel with pip</summary>
+<summary>Verify the 0.4.4 GitHub wheel with pip</summary>
 
 Use Python 3.11 or newer in an activated virtual environment. Run the same commands on macOS or Windows. The URL pins the published wheel and its SHA-256. Pip resolves Python dependencies separately.
 
 ```sh
-python -m pip install "https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/appweft-0.4.3-py3-none-any.whl#sha256=192ea03c2e3c4f427bd6be61ca505ec7e6c12d43446417b3dda347152e684a57"
+python -m pip install "https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/appweft-0.4.4-py3-none-any.whl#sha256=e4b144ef5a001d4cf50cad6f9739deba4b258272c0c096f97ba8b218a18d2884"
 python -m pip check
 appweft tools
 ```
@@ -170,27 +172,27 @@ Expect 13 tools. Use `appweft dashboard` in a trusted project folder. For an MCP
 **Prefer uv?** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Run this in Terminal on macOS or PowerShell on Windows. It downloads App Weft from GitHub, fetches Python if needed and installs dependencies from your configured Python package index.
 
 ```sh
-uv tool install --no-config --python 3.12 https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/appweft-0.4.3-py3-none-any.whl
+uv tool install --no-config --python 3.12 https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/appweft-0.4.4-py3-none-any.whl
 ```
 
 <details>
 <summary>Verify the wheel before installation</summary>
 
-Download the [0.4.3 wheel](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/appweft-0.4.3-py3-none-any.whl) to a trusted folder. Open that folder in your terminal. The commands below install only if the file matches the [release checksum](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/SHA256SUMS). Python dependencies are resolved separately.
+Download the [0.4.4 wheel](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/appweft-0.4.4-py3-none-any.whl) to a trusted folder. Open that folder in your terminal. The commands below install only if the file matches the [release checksum](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/SHA256SUMS). Python dependencies are resolved separately.
 
 **macOS**
 
 ```sh
-wheel=appweft-0.4.3-py3-none-any.whl
-printf '%s  %s\n' 192ea03c2e3c4f427bd6be61ca505ec7e6c12d43446417b3dda347152e684a57 "$wheel" | shasum -a 256 -c - &&
+wheel=appweft-0.4.4-py3-none-any.whl
+printf '%s  %s\n' e4b144ef5a001d4cf50cad6f9739deba4b258272c0c096f97ba8b218a18d2884 "$wheel" | shasum -a 256 -c - &&
   uv tool install --no-config --python 3.12 "./$wheel"
 ```
 
 **Windows PowerShell**
 
 ```powershell
-$wheel = ".\appweft-0.4.3-py3-none-any.whl"
-if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne "192ea03c2e3c4f427bd6be61ca505ec7e6c12d43446417b3dda347152e684a57") {
+$wheel = ".\appweft-0.4.4-py3-none-any.whl"
+if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne "e4b144ef5a001d4cf50cad6f9739deba4b258272c0c096f97ba8b218a18d2884") {
     throw "Unexpected wheel checksum. Installation stopped."
 }
 uv tool install --no-config --python 3.12 $wheel
@@ -213,7 +215,7 @@ Restart the client to load MCP. Codex and ChatGPT share a registration. Run `app
 
 ### Claude Desktop extension
 
-For Claude Chat, download the experimental **.mcpb** for [Apple Silicon](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/App-Weft-0.4.3-macOS-arm64.mcpb) or [Windows x64](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/App-Weft-0.4.3-Windows-amd64.mcpb). [Verify it](#portable-builds) and keep it intact. In Claude Desktop, open **Settings → Desktop app → Extensions → Manage → Install Extension**, select the file and choose your trusted folder. Check for App Weft tools in a new chat.
+For Claude Chat, download the experimental **.mcpb** for [Apple Silicon](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/App-Weft-0.4.4-macOS-arm64.mcpb) or [Windows x64](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/App-Weft-0.4.4-Windows-amd64.mcpb). [Verify it](#portable-builds) and keep it intact. In Claude Desktop, open **Settings → Desktop app → Extensions → Manage → Install Extension**, select the file and choose your trusted folder. Check for App Weft tools in a new chat.
 
 Extensions include Python and are unsigned. A signed-in provider is still required for replies. If your client or organization restricts [local extensions](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), use Claude Code in your project. Avoid registering the same server twice.
 
@@ -461,7 +463,7 @@ Run `appweft tools` for descriptions of all 13 tools. Each operation accepts a J
 [Download the sample page and both covers](https://vishalbg02.github.io/AppWeft/cover.zip). Extract the ZIP and open two terminals in the `cover` folder. This example uses Python 3.11+ and Chrome or Playwright Chromium.
 
 1. Serve just the shop with `python -m http.server 8765 --bind 127.0.0.1 --directory site` in the first terminal. Use `python3` on Mac if needed.
-2. Run `npx --yes appweft@0.4.3 call review "@review.json"` in the second. With pip, use `appweft call review "@review.json"`. For MCP, connect the server to the `cover` folder and pass the JSON to `review`.
+2. Run `npx --yes appweft@0.4.4 call review "@review.json"` in the second. With pip, use `appweft call review "@review.json"`. For MCP, connect the server to the `cover` folder and pass the JSON to `review`.
 3. Compare the four PNGs under `reviews`. Each width has the original fox and a candidate crab. Your site still serves the fox. Stop the server with Ctrl+C.
 
 [See the results](https://vishalbg02.github.io/AppWeft/#compare) · [How we tested the MCP fix](https://github.com/vishalbg02/AppWeft/discussions/4)
@@ -494,14 +496,14 @@ The dashboard defaults to ChatGPT Desktop. For backwards compatibility a submit 
 
 ## Portable builds
 
-[GitHub Releases](https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.3) hosts the standalones, extensions, Python wheel and [small launcher ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/App-Weft-0.4.3.zip). The launcher requires uv and internet on first use. Extract it and run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` to test without connecting clients.
+[GitHub Releases](https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.4) hosts the standalones, extensions, Python wheel and [small launcher ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/App-Weft-0.4.4.zip). The launcher requires uv and internet on first use. Extract it and run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` to test without connecting clients.
 
-**Verify a download before opening it.** In your downloads folder, run the appropriate command and compare the result with [SHA256SUMS](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.3/SHA256SUMS). Substitute the actual filename for an extension or another package. Stop if the values differ.
+**Verify a download before opening it.** In your downloads folder, run the appropriate command and compare the result with [SHA256SUMS](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.4/SHA256SUMS). Substitute the actual filename for an extension or another package. Stop if the values differ.
 
 | System | Command |
 | --- | --- |
-| macOS | `shasum -a 256 App-Weft-0.4.3-macOS-arm64.zip` |
-| Windows PowerShell | `Get-FileHash App-Weft-0.4.3-Windows-amd64.zip -Algorithm SHA256` |
+| macOS | `shasum -a 256 App-Weft-0.4.4-macOS-arm64.zip` |
+| Windows PowerShell | `Get-FileHash App-Weft-0.4.4-Windows-amd64.zip -Algorithm SHA256` |
 
 <details>
 <summary><strong>Verify the immutable release and build provenance with GitHub CLI</strong></summary>
@@ -509,11 +511,11 @@ The dashboard defaults to ChatGPT Desktop. For backwards compatibility a submit 
 With a recent [GitHub CLI](https://cli.github.com/) installed and signed in, run both checks on the file you downloaded.
 
 ```sh
-gh release verify-asset v0.4.3 App-Weft-0.4.3-Windows-amd64.zip --repo vishalbg02/AppWeft
-gh attestation verify App-Weft-0.4.3-Windows-amd64.zip --repo vishalbg02/AppWeft --signer-workflow vishalbg02/AppWeft/.github/workflows/checks.yml --source-ref refs/heads/main --deny-self-hosted-runners
+gh release verify-asset v0.4.4 App-Weft-0.4.4-Windows-amd64.zip --repo vishalbg02/AppWeft
+gh attestation verify App-Weft-0.4.4-Windows-amd64.zip --repo vishalbg02/AppWeft --signer-workflow vishalbg02/AppWeft/.github/workflows/checks.yml --source-ref refs/heads/main --deny-self-hosted-runners
 ```
 
-The first checks the file against the published release. The second checks which workflow built it. Add `--source-digest` with the full tag commit to the second command to pin that revision. GitHub verification cannot establish OS publisher trust or guarantee software safety. See the [signing guide](https://github.com/vishalbg02/AppWeft/blob/v0.4.3/docs/SIGNING.md).
+The first checks the file against the published release. The second checks which workflow built it. Add `--source-digest` with the full tag commit to the second command to pin that revision. GitHub verification cannot establish OS publisher trust or guarantee software safety. See the [signing guide](https://github.com/vishalbg02/AppWeft/blob/v0.4.4/docs/SIGNING.md).
 
 </details>
 

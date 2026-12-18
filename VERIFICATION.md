@@ -6,6 +6,16 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
+## 0.4.4 · Retrying a handoff and restoring a file
+
+[Release](https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.4) · [Cross-platform checks and provenance](https://github.com/vishalbg02/AppWeft/actions/runs/50306201413) · [CodeQL](https://github.com/vishalbg02/AppWeft/actions/runs/50306200870)
+
+The source at `112c380` passed 178 local tests. GitHub verified the Linux, macOS and Windows jobs. All six downloadable packages and SHA256SUMS matched their GitHub build attestations and the immutable release. Windows checks used fixtures, including the offline handoff and Store rehearsals. The native apps lack trusted OS publisher signatures.
+
+On Apple Silicon, the installed wheel sent the Paper Club offer and price sheet to Claude Code. Codex initially reported a workspace credit limit. Resuming the same job preserved the first report byte for byte. Codex identified the fee charged at the exact threshold and Claude Code checked the change. The standalone Mac build found the same completed job.
+
+Both the wheel and standalone ran a separate local MCP job. Repeating its submission key returned the original job. Exporting the answer twice left the file and modification time unchanged, consistent with the new idempotency hint. Both builds also returned all 13 published tool descriptions and produced different original and candidate browser captures at 1440 and 390 pixels without modifying the sample site.
+
 ## 0.4.3 · Model choices, job controls and file recovery
 
 [Release source](https://github.com/vishalbg02/AppWeft/commit/3a2d3c31b94600b615128d96df21125a1c482bfd) · [Build and attestations](https://github.com/vishalbg02/AppWeft/actions/runs/50250130709) · [Swift review](https://github.com/vishalbg02/AppWeft/actions/runs/50247741972/job/154975347770)

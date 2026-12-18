@@ -8,10 +8,10 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { realpathSync } from "node:fs";
 
-const version = "0.4.3";
+const version = "0.4.4";
 const builds = {
-  "darwin-arm64": ["macOS-arm64", "30a7a2f09174a3f3a9fb180833bd135323658533e19d1a74b203fa6f7606cdc6"],
-  "win32-x64": ["Windows-amd64", "8634991514a3e5f295d10190633b380d5a1bb75294e6fcd47f88123b7e490b0d"],
+  "darwin-arm64": ["macOS-arm64", "c7fd8327b4995cb68df9361e7d6536e495599166e19b0c1638ab1889481ea18f"],
+  "win32-x64": ["Windows-amd64", "2e8691dcb48234a7eb65ffe752da1daaed2a39591d7dbaa39d58ecde52eef074"],
 };
 
 export function verify(bytes, expected) {
