@@ -1,0 +1,69 @@
+name: Publish verified wheel to PyPI
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to PyPI after verification
+        required: true
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: pypi-release
+  cancel-in-progress: false
+env:
+  VERSION: 0.4.1
+  SHA256: a190ee669154b77a669b51589425caf0505810e00b871c612042c81e103b14d1
+  SOURCE: d188b596d509caabe518387607ff109d14998b4a
+jobs:
+  verify:
+    if: github.repository == 'vishalbg02/AppWeft' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Verify release identity, checksum and build provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          wheel="appweft-$VERSION-py3-none-any.whl"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" |
+            jq -e --arg file "$wheel" --arg hash "sha256:$SHA256" '
+              .immutable and (.draft | not) and (.prerelease | not) and
+              any(.assets[]; .name == $file and .digest == $hash)'
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$wheel"
+          echo "$SHA256  $wheel" | sha256sum -c -
+          gh attestation verify "$wheel" --repo "$GITHUB_REPOSITORY" \
+            --source-digest "$SOURCE" --source-ref refs/heads/main \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/checks.yml" \
+            --deny-self-hosted-runners
+      - name: Check isolated pip install and MCP discovery
+        run: |
+          set -euo pipefail
+          python3 -m venv env
+          env/bin/python -m pip install "appweft-$VERSION-py3-none-any.whl"
+          env/bin/python -m pip check
+          env/bin/appweft tools | jq -e 'length == 13 and has("ask_claude") and has("ask_chatgpt")'
+  publish:
+    needs: verify
+    if: inputs.publish && github.repository == 'vishalbg02/AppWeft' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Fetch only the previously verified release wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          wheel="appweft-$VERSION-py3-none-any.whl"
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$wheel" --dir dist
+          echo "$SHA256  dist/$wheel" | sha256sum -c -
+      - name: Publish with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

@@ -10,7 +10,7 @@
 <p align="center">
   <a href="#quick-start">Install</a> ·
   <a href="#try-with-npx">npx &amp; MCP config</a> ·
-  <a href="#terminal-install">Terminal</a> ·
+  <a href="#terminal-install">Python &amp; pip</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
   <a href="https://vishalbg02.github.io/AppWeft/#movie">Watch the film</a> ·
   <a href="https://vishalbg02.github.io/AppWeft/sample.html">Try the sample</a> ·
@@ -117,6 +117,21 @@ npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz dashboard
 </details>
 
 ### Terminal install
+
+<details>
+<summary>Already using Python? Install with pip</summary>
+
+Use Python 3.11 or newer in an activated virtual environment. Run the same commands on macOS or Windows. The URL pins the published wheel and its SHA-256. Pip resolves Python dependencies separately.
+
+```sh
+python -m pip install "https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/appweft-0.4.1-py3-none-any.whl#sha256=a190ee669154b77a669b51589425caf0505810e00b871c612042c81e103b14d1"
+python -m pip check
+appweft tools
+```
+
+Expect 13 tools. Use `appweft dashboard` in a trusted project folder. For an MCP client, set the command to the absolute path of the environment’s `bin/appweft` on macOS or `Scripts/appweft.exe` on Windows. Use `["--project", "/absolute/path/to/project", "mcp"]` as the arguments.
+
+</details>
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Run this in Terminal on macOS or PowerShell on Windows. It downloads App Weft from GitHub, fetches Python if needed and installs dependencies from your configured Python package index.
 
