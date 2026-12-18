@@ -358,12 +358,12 @@ Run `appweft tools` for descriptions of all 13 tools. Each operation accepts a J
 | ask_chatgpt | Start or continue a local Codex thread with ChatGPT sign-in. You can also request a temporary session. |
 | ask_claude | Request a reply from the installed Claude Code client. |
 | submit | Queue 1–100 ordered tasks. Options include thread, preset, sample and key. Each task takes prompt, target, kind, attachments, output and optional region. |
-| jobs / status | Filter recent work by thread or inspect a job by ID. Status can wait up to 30 seconds. |
+| jobs / status | Filter recent work by thread or inspect a job by ID. From 0.4.1, pass `{"state":"waiting"}` to jobs to find inbox requests before applying the limit. Status can wait up to 30 seconds. |
 | control | Supply job and action. Choose pause, resume, cancel or reply with an answer. |
 | preview / export | Get a PNG thumbnail or restore an archived file to an unused output of the same type. Use a zero-based index. |
 | presets | List saved presets or supply name and value with style, ratio and folder. |
 | attachment | Read an attached file by job, index and name after a fingerprint check. |
-| asset_plan | Suggest filenames, placements, crop constraints and prompts from a screenshot. Review before generating. |
+| asset_plan | Send a project screenshot to a planner. Poll status with the returned job ID for placements, crop guidance and prompts. Review before generating. |
 | review | Compare up to six candidates against the first matching image selector on a trusted localhost URL. Saves desktop and mobile screenshots. Requires Chrome or Playwright Chromium. |
 
 The dashboard defaults to ChatGPT Desktop. For backwards compatibility a submit task without a target uses the temporary Codex CLI. Use target claude for Claude Code. Use kind research for a Codex web search. App Weft checks for a search event and a URL in the answer. Verify source quality yourself.

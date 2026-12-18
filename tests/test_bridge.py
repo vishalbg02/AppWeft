@@ -246,7 +246,22 @@ def test_mcp_round_trip(project):
                 t.name for t in tools.tools
             }
 
+            for tool in tools.tools:
+                assert tool.title and tool.description and tool.annotations
+                assert tool.annotations.readOnlyHint == (
+                    tool.name in {"preview", "attachment", "routing"}
+                )
+                for schema in [
+                    tool.inputSchema,
+                    *tool.inputSchema.get("$defs", {}).values(),
+                ]:
+                    for name, prop in schema.get("properties", {}).items():
+                        assert prop.get("description"), (tool.name, name)
+            plan = next(t for t in tools.tools if t.name == "asset_plan")
+            assert {"id", "thread", "state"} <= set(plan.outputSchema["properties"])
             schemas = {t.name: t.inputSchema for t in tools.tools}
+            assert schemas["preview"]["properties"]["index"]["minimum"] == 0
+            assert schemas["submit"]["properties"]["tasks"]["maxItems"] == 100
             assert "routing" in schemas
             assert {"model", "effort", "mode", "min_remaining"} <= set(
                 schemas["ask_chatgpt"]["properties"]
@@ -270,6 +285,8 @@ def test_mcp_round_trip(project):
             )
             job = submitted["id"]
             assert (await call("status", job=job, wait=10))["state"] == "waiting"
+            waiting = await call("jobs", state="waiting")
+            assert waiting["result"][0]["id"] == job
             await call("control", job=job, action="reply", answer="received")
             assert (await call("status", job=job, wait=10))["state"] == "done"
             assert project.inspect(job)["items"][0]["answer"] == "received"
@@ -294,3 +311,25 @@ def test_registered_client_paths(project, monkeypatch):
     for client in ("codex", "claude"):
         assert info[client]["version"].startswith("Python ")
         assert not info[client]["authenticated"]
+
+
+def test_job_filters_precede_limit(project):
+    waiting = project.submit([Task(kind="inbox", prompt="First")])
+    project.worker()
+    newer = project.submit([Task(prompt="Second")])
+    assert (
+        invoke(project, "jobs", {"limit": 1, "state": "waiting"})[0]["id"]
+        == waiting["id"]
+    )
+    assert (
+        invoke(project, "jobs", {"thread": newer["thread"], "state": "waiting"}) == []
+    )
+    assert invoke(project, "jobs", {"state": "queued"})[0]["id"] == newer["id"]
+    for name, params in [
+        ("preview", {"index": -1, "job": waiting["id"]}),
+        ("jobs", {"state": "typo"}),
+        ("jobs", {"limit": 0}),
+        ("status", {"job": waiting["id"], "wait": -1}),
+    ]:
+        with pytest.raises(ValueError):
+            invoke(project, name, params)

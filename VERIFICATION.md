@@ -6,6 +6,10 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
+## 0.4.1 · MCP discovery
+
+The stdio test inspects public tool titles, hints, parameter descriptions, task and preset schemas, and the job summary returned by the screenshot planner. An inbox round trip exercises the waiting filter. A separate test puts a newer job above the waiting one and checks filtering before pagination. These are local checks. Glama calculates its own scores after inspection.
+
 ## 0.4.0 · December 18, 2026
 
 The signed-in checks below used candidate `ca360ec` before the release version change. The final distribution archives are rebuilt by the [public workflow](https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml). Check the workflow for the commit tagged v0.4.0 for the final package results. The experimental Mac helper is excluded from native packages.

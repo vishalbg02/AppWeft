@@ -45,7 +45,7 @@ wheels = [
 
 [[package]]
 name = "appweft"
-version = "0.4.0"
+version = "0.4.1"
 source = { editable = "." }
 dependencies = [
     { name = "defusedxml" },
@@ -57,6 +57,7 @@ dependencies = [
     { name = "playwright" },
     { name = "pydantic" },
     { name = "pypdf" },
+    { name = "typing-extensions" },
 ]
 
 [package.dev-dependencies]
@@ -78,6 +79,7 @@ requires-dist = [
     { name = "playwright", specifier = ">=1.55" },
     { name = "pydantic", specifier = ">=2.11" },
     { name = "pypdf", specifier = ">=6.10" },
+    { name = "typing-extensions", specifier = ">=4.12" },
 ]
 
 [package.metadata.requires-dev]

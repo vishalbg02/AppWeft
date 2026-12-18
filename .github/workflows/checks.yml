@@ -34,11 +34,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          uv tool install --no-config --python 3.12 dist/appweft-0.4.0-py3-none-any.whl
+          uv tool install --no-config --python 3.12 dist/appweft-0.4.1-py3-none-any.whl
           cd "$RUNNER_TEMP"
           ./tools-test-bin/appweft tools > tool-list.json
           node -e "const tools=require('./tool-list.json'); if (Object.keys(tools).length !== 13 || !tools.routing || !tools.ask_claude || !tools.ask_chatgpt) process.exit(1)"
-      - run: uv run --locked python -m zipfile -e dist/App-Weft-0.4.0.zip dist/extracted
+      - run: uv run --locked python -m zipfile -e dist/App-Weft-0.4.1.zip dist/extracted
       - name: Check Windows launcher from unpacked bundle
         if: runner.os == 'Windows'
         shell: cmd
@@ -108,10 +108,10 @@ jobs:
             grep -Fxq -- "$line" "$src/$manifest"
             cp "$src/$file" verified/
           }
-          collect ubuntu-latest App-Weft-0.4.0.zip SHA256SUMS
-          collect ubuntu-latest appweft-0.4.0-py3-none-any.whl SHA256SUMS
+          collect ubuntu-latest App-Weft-0.4.1.zip SHA256SUMS
+          collect ubuntu-latest appweft-0.4.1-py3-none-any.whl SHA256SUMS
           for pair in macos-15:macOS-arm64 windows-latest:Windows-amd64; do
-            base="App-Weft-0.4.0-${pair#*:}"
+            base="App-Weft-0.4.1-${pair#*:}"
             collect "${pair%:*}" "$base.zip" "$base.sha256"
             collect "${pair%:*}" "$base.mcpb" "$base.mcpb.sha256"
           done

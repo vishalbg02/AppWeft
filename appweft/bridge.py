@@ -21,15 +21,44 @@ from . import files, providers, routing
 
 class Task(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    prompt: str = Field(min_length=1, max_length=32000)
-    target: Literal["claude", "codex", "chatgpt"] = "codex"
-    kind: Literal["text", "image", "research", "inbox"] = "text"
-    attachments: list[str] = Field(default_factory=list, max_length=5)
-    output: str = ""
-    mode: routing.Mode = "auto"
-    model: routing.ModelName = ""
-    effort: routing.Effort = ""
-    min_remaining: routing.Reserve = 0
+    prompt: str = Field(
+        min_length=1,
+        max_length=32000,
+        description="Instructions for this step. Later steps can use earlier answers.",
+    )
+    target: Literal["claude", "codex", "chatgpt"] = Field(
+        "codex",
+        description="codex uses a temporary session, chatgpt uses saved local Codex by default, claude uses Claude Code.",
+    )
+    kind: Literal["text", "image", "research", "inbox"] = Field(
+        "text",
+        description="Use image or research with Codex only. inbox waits for a manual reply without contacting a model.",
+    )
+    attachments: list[str] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Existing project-relative files shared with this provider. Sample approval reserves one image slot on later steps.",
+    )
+    output: str = Field(
+        "",
+        description="Unused project path under the preset folder. Images require PNG, JPEG or WebP. Reports accept TXT, MD, CSV or JSON.",
+    )
+    mode: routing.Mode = Field(
+        "auto",
+        description="Use auto for target defaults. Only chatgpt supports saved sessions.",
+    )
+    model: routing.ModelName = Field(
+        "",
+        description="Client model ID or Claude alias from routing. Blank uses the client default.",
+    )
+    effort: routing.Effort = Field(
+        "",
+        description="Reasoning level supported by the selected model. Leave blank for Haiku or client defaults.",
+    )
+    min_remaining: routing.Reserve = Field(
+        0,
+        description="Saved Codex only. Pause at or below this remaining percentage or on unknown usage. Zero disables the check.",
+    )
 
     region: tuple[int, int, int, int] | None = Field(
         default=None, description="Reference edit box, left/top/right/bottom in percent"
@@ -45,9 +74,20 @@ class Task(BaseModel):
 
 class Preset(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    style: str = Field(default="", max_length=4000)
-    ratio: str = Field(default="", pattern=r"^(?:[1-9]\d?:[1-9]\d?)?$")
-    folder: str = ""
+    style: str = Field(
+        default="",
+        max_length=4000,
+        description="Reusable creative instructions for the provider.",
+    )
+    ratio: str = Field(
+        default="",
+        description="Requested aspect ratio such as 16:9. Actual image dimensions can differ.",
+        pattern=r"^(?:[1-9]\d?:[1-9]\d?)?$",
+    )
+    folder: str = Field(
+        "",
+        description="Project-relative output directory prefix, for example art/icons.",
+    )
 
 
 def identifier():
@@ -243,15 +283,16 @@ class Bridge:
                     self.save(db, job)
             raise
 
-    def inspect(self, job="", thread="", limit=50):
+    def inspect(self, job="", thread="", limit=50, state=""):
         with self.transaction() as db:
             if job:
                 return self.load(db, job)
             rows = db.execute(
                 """SELECT data FROM jobs
-                   WHERE ?='' OR json_extract(data,'$.thread')=?
+                   WHERE (?='' OR json_extract(data,'$.thread')=?)
+                   AND (?='' OR json_extract(data,'$.state')=?)
                    ORDER BY rowid DESC LIMIT ?""",
-                (thread, thread, min(200, max(1, limit))),
+                (thread, thread, state, state, min(200, max(1, limit))),
             )
             return [json.loads(row[0]) for row in rows]
 
