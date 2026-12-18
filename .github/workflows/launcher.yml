@@ -1,0 +1,36 @@
+name: Test Node launcher
+on:
+  push:
+    paths:
+      - npm/**
+      - .github/workflows/launcher.yml
+  pull_request:
+    paths:
+      - npm/**
+      - .github/workflows/launcher.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check hashes and unsupported platforms
+        run: node --test npm/test.mjs
+      - name: Pack without lifecycle scripts and verify both launches
+        shell: bash
+        working-directory: npm
+        run: |
+          set -euo pipefail
+          file=$(npm pack --ignore-scripts --silent)
+          npm exec --yes --package="./$file" -- appweft tools > tools.json
+          node -e 'const t=require("./tools.json"); if(Object.keys(t).length!==13 || !t.asset_plan || !t.routing) process.exit(1)'
+          npm exec --yes --package="./$file" -- appweft tools > cached.json
+          cmp tools.json cached.json

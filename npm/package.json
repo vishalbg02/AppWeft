@@ -1,0 +1,16 @@
+{
+  "name": "appweft",
+  "version": "0.4.1",
+  "description": "Run the local App Weft MCP server for two-way Claude Code and Codex reviews",
+  "license": "Apache-2.0",
+  "repository": {"type":"git","url":"git+https://github.com/vishalbg02/AppWeft.git","directory":"npm"},
+  "homepage":"https://vishalbg02.github.io/AppWeft/",
+  "keywords":["mcp","mcp-server","codex","claude-code","image-generation","code-review"],
+  "type":"module",
+  "bin":{"appweft":"appweft.mjs"},
+  "files":["appweft.mjs","LICENSE","NOTICE","README.md"],
+  "engines":{"node":">=20"},
+  "os":["darwin","win32"],
+  "cpu":["arm64","x64"],
+  "publishConfig":{"access":"public"}
+}
