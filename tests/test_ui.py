@@ -1,3 +1,4 @@
+import asyncio
 import threading
 import urllib.error
 import urllib.request
@@ -5,13 +6,17 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 from appweft.bridge import Bridge
 from appweft.dashboard import dashboard
 from appweft.files import encode, picture
+from appweft.results import PageReview
 from appweft.review import review_page
+from appweft.setup import setup
 
 
 @contextmanager
@@ -60,12 +65,13 @@ def test_ui(tmp_path, monkeypatch):
         browser.close()
 
 
-def test_compare(tmp_path):
+@pytest.mark.parametrize("transport", ["direct", "stdio"])
+def test_compare(tmp_path, monkeypatch, transport):
     from functools import partial
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
     (tmp_path / "index.html").write_text(
-        '<img width="120" height="120" src="original.png">'
+        '<img width="120" height="120" src="original.png"><img alt="Missing">'
     )
     for name, color in [("original", "red"), ("variant", "blue")]:
         (tmp_path / (name + ".png")).write_bytes(
@@ -74,14 +80,39 @@ def test_compare(tmp_path):
     http = ThreadingHTTPServer(
         ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=tmp_path)
     )
+
+    async def through_mcp(arguments):
+        monkeypatch.setenv("APPWEFT_DATA", str(tmp_path.parent / "compare-state"))
+        config = setup(Bridge(tmp_path), "config", None)
+        (entry,) = config["mcpServers"].values()
+        async with (
+            stdio_client(StdioServerParameters(**entry)) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            reply = await session.call_tool("review", arguments)
+            assert not reply.isError, reply.content
+            return reply.structuredContent
+
+    args = {
+        "url": f"http://127.0.0.1:{http.server_port}/",
+        "selector": "img",
+        "candidates": ["variant.png"],
+        "folder": "reviews",
+    }
     with running(http):
-        shots = review_page(
-            tmp_path,
-            f"http://127.0.0.1:{http.server_port}/",
-            "img",
-            ["variant.png"],
-            "reviews",
-        )["previews"]
+        if transport == "stdio":
+            result = asyncio.run(through_mcp(args))
+        else:
+            result = review_page(tmp_path, **args)
+    assert PageReview.model_validate(result).model_dump() == result
+    shots = result["previews"]
+    for baseline, variant in zip(shots[::2], shots[1::2]):
+        assert baseline["candidate"] == ""
+        original, missing = baseline["slots"]
+        assert original["src"] == "original.png" and not original["missing"]
+        assert missing["src"] is None and missing["missing"]
+        assert variant["candidate"] == "variant.png" and not variant["slots"]
     assert [s["width"] for s in shots] == [1440, 1440, 390, 390]
     assert [
         picture((tmp_path / s["output"]).read_bytes()).getpixel((20, 20)) for s in shots

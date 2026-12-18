@@ -436,6 +436,8 @@ Image creation and research require a compatible Codex build and account. The de
 
 Run `appweft tools` for descriptions of all 13 tools. Each operation accepts a JSON object through MCP or `appweft call TOOL "@params.json"`. Use `-` for stdin.
 
+**Page capture on 0.4.1** · If the MCP `review` tool reports a Playwright asyncio error, run `appweft call review "@params.json"` in the project folder with the [same arguments](https://vishalbg02.github.io/AppWeft/tools/#review). The development branch runs the browser outside the MCP event loop. The published packages predate that fix.
+
 | Tool | Use |
 | --- | --- |
 | routing | [Check available models and effort levels](#choose-a-session-model-and-effort). Optionally include Codex usage windows. |

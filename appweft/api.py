@@ -535,6 +535,7 @@ def invoke(bridge, name, params):
 
 
 def server(bridge):
+    import asyncio
     from functools import wraps
     from inspect import signature
 
@@ -577,9 +578,19 @@ def server(bridge):
         wrapped.__signature__ = signature(op).replace(return_annotation=model)
         return wrapped
 
+    def browser_task(op):
+        # Playwright's sync driver must start and finish outside FastMCP's event loop.
+        @wraps(op)
+        async def wrapped(*args, **kwargs):
+            return await asyncio.to_thread(op, *args, **kwargs)
+
+        return wrapped
+
     for name, op in operations(bridge).items():
         if name in OUTPUTS:
             op = structured(op, OUTPUTS[name])
+        if name == "review":
+            op = browser_task(op)
         read_only = name in {"routing", "preview", "attachment"}
         mcp.add_tool(
             as_image(op) if name in {"preview", "attachment"} else op,

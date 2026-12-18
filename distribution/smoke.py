@@ -7,7 +7,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import zipfile
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
@@ -126,6 +129,33 @@ async def check(base, extension=None):
             result = await session.call_tool(tool, kw)
             assert not result.isError, result.content
             return result
+
+        # Exercise the packaged browser driver through the actual MCP event loop.
+        site = base / "fixture"
+        site.mkdir()
+        (site / "index.html").write_text('<img alt="Cover">', encoding="utf-8")
+        with ThreadingHTTPServer(
+            ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=site)
+        ) as http:
+            thread = threading.Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            try:
+                review = await call(
+                    "review",
+                    url=f"http://127.0.0.1:{http.server_port}/",
+                    candidates=["sample.png"],
+                )
+            finally:
+                http.shutdown()
+                thread.join()
+        shots = review.structuredContent["previews"]
+        assert [shot["width"] for shot in shots] == [1440, 1440, 390, 390]
+        for shot in shots:
+            with Image.open(project / shot["output"]) as bitmap:
+                assert bitmap.width == shot["width"]
+                if shot["candidate"]:
+                    assert bitmap.getpixel((10, 10))[:3] == (255, 165, 0)
+        print("Packaged MCP page capture and both candidate previews verified.")
 
         response = await call(
             "submit",

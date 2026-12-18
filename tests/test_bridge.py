@@ -277,8 +277,12 @@ def test_mcp_round_trip(project):
                 if tool.name in {"preview", "attachment", "desktop_mode"}:
                     continue
                 assert tool.outputSchema, tool.name
-                for field in tool.outputSchema.get("properties", {}).values():
-                    assert field.get("description"), tool.name
+                for schema in [
+                    tool.outputSchema,
+                    *tool.outputSchema.get("$defs", {}).values(),
+                ]:
+                    for name, field in schema.get("properties", {}).items():
+                        assert field.get("description"), (tool.name, name)
             plan = next(t for t in tools.tools if t.name == "asset_plan")
             assert {"id", "thread", "state"} <= set(plan.outputSchema["properties"])
             schemas = {t.name: t.inputSchema for t in tools.tools}
