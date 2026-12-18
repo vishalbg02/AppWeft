@@ -55,6 +55,8 @@ You control the edit. Run `python check.py` with Python 3 before and after chang
 
 ## Quick start
 
+**Try the MCP server without installing anything.** Open [App Weft on Glama](https://glama.ai/mcp/servers/vishalbg02/AppWeft/schema), choose **Try in Browser**, leave the settings empty and select **Start Inspector**. Look for 13 tools. Select `jobs` and click **Execute** with the defaults. A fresh queue returns `{"result":[]}`. This runs on Glama. Keep private files and credentials out of the sandbox. For a review using your own assistants, continue with local setup.
+
 Sign in to the assistants you use. For desktop apps, open Claude Desktop’s **Code** tab or ChatGPT Desktop’s **local Codex** mode once. For a two-way handoff, sign in to both. [Terminal clients work too](#terminal-install).
 
 | Your computer | Download | Open |

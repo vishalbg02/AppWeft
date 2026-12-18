@@ -301,6 +301,7 @@ def test_mcp_round_trip(project):
                 assert not reply.isError, reply.content
                 return reply.structuredContent
 
+            assert await call("jobs") == {"result": []}
             assert await call("presets") == {}
             assert (await call("presets", name="paper", value={"ratio": "1:1"}))[
                 "paper"

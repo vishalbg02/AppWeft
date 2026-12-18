@@ -24,7 +24,12 @@
 <small id="matches" role="status">13 tools</small><nav aria-label="MCP tools">{{links}}</nav>
 </aside>
 <div class="results">
-<div class="guide"><strong>Run locally</strong>
+<div class="guide" id="try">
+<strong>Try a real MCP call in your browser</strong>
+<p>On <a href="https://glama.ai/mcp/servers/vishalbg02/AppWeft/schema">Glama ↗</a>, choose <b>Try in Browser</b>. Leave the settings empty and click <b>Start Inspector</b>. Select <a href="#jobs"><code>jobs</code></a> and click <b>Execute</b> with the defaults. A fresh queue returns <code>{"result":[]}</code>.</p>
+<p>This checks the hosted server without a model call. Keep credentials and private files out of the sandbox.</p>
+</div>
+<div class="guide"><strong>Run locally with your assistants</strong>
 <p>Choose <a href="../#install">npm or pip</a>. Save one example as <code>params.json</code> in a trusted project. Replace file paths, <code>JOB_ID</code> and <code>THREAD_ID</code> where shown. Use the job ID to inspect work and the thread ID for follow-ups.</p>
 <p><a href="../paper-club.zip">Download the sample shop ↓</a> · <a href="catalog.json">Input schemas</a></p>
 </div>

@@ -349,6 +349,10 @@ def test_shop_launch(tmp_path):
         expect(page.locator("#ask")).to_contain_text("--model gpt-6.2-sol --effort low")
         page.goto(f"http://127.0.0.1:{server.server_port}/site/tools/#asset_plan")
         expect(page.locator("#asset_plan")).to_be_visible()
+        expect(page.locator("#try a").first).to_have_attribute(
+            "href", "https://glama.ai/mcp/servers/vishalbg02/AppWeft/schema"
+        )
+        expect(page.locator("#try")).to_contain_text('{"result":[]}')
         expect(page.locator("section")).to_have_count(13)
         page.locator("#filter").fill("ask_claude")
         expect(page.locator("#matches")).to_have_text("1 tool")
