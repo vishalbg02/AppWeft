@@ -1,8 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/vishalbg02/AppWeft/v0.4.0/appweft/static/logo.png" width="88" alt=""></p>
+<p align="center"><img src="https://raw.githubusercontent.com/vishalbg02/AppWeft/v0.4.1/appweft/static/logo.png" width="88" alt=""></p>
 <h1 align="center">App Weft</h1>
 <p align="center"><strong>A local MCP server that lets Claude Code and Codex work together.</strong></p>
 <p align="center">
-<a href="https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.0"><img alt="Download v0.4.0" src="https://img.shields.io/badge/download-v0.4.0-2341e9"></a>
+<a href="https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.1"><img alt="Download v0.4.1" src="https://img.shields.io/badge/download-v0.4.1-2341e9"></a>
 <a href="https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml"><img alt="Cross-platform tests" src="https://github.com/vishalbg02/AppWeft/actions/workflows/checks.yml/badge.svg?branch=main"></a>
 <a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-2341e9"></a>
 <a href="https://glama.ai/mcp/servers/vishalbg02/AppWeft"><img alt="App Weft on Glama" src="https://glama.ai/mcp/servers/vishalbg02/AppWeft/badges/score.svg"></a>
@@ -11,32 +11,45 @@
   <a href="#quick-start">Install</a> ·
   <a href="#terminal-install">Terminal</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
-  <a href="https://vishalbg02.github.io/AppWeft/models/">Model &amp; effort demo</a> ·
-  <a href="https://vishalbg02.github.io/AppWeft/">Try the sample</a> ·
+  <a href="https://vishalbg02.github.io/AppWeft/#movie">Watch the film</a> ·
+  <a href="https://vishalbg02.github.io/AppWeft/sample.html">Try the sample</a> ·
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest">MCP Registry</a> ·
   <a href="#mcp-tools">MCP tools</a>
 </p>
 
-**Ask for a second opinion without copying code between chats.** Claude Code can send a file to Codex, make an edit, then ask Codex to check the new version on the same thread. Or start in Codex and ask Claude to write a test plan. App Weft saves the reply in your project.
+**One assistant reads the brief. The other checks the code.** App Weft is a local [Model Context Protocol](https://modelcontextprotocol.io/) server for macOS and Windows. It lets Claude Code and Codex share a thread, pass selected files and save their work in your project. Choose a model and reasoning effort for each request in either direction.
 
 <p align="center">
-  <a href="https://vishalbg02.github.io/AppWeft/watch/"><img width="660" src="demo/watch/app-weft.jpg" alt="Play the App Weft demo. Claude Code and Codex fix a checkout bug."></a><br>
-  <a href="https://vishalbg02.github.io/AppWeft/watch/"><strong>▶ Watch the 41-second review</strong></a> ·
-  <a href="https://vishalbg02.github.io/AppWeft/watch/#try">Try the $50 checkout example</a>
+<a href="https://vishalbg02.github.io/AppWeft/#movie"><img src="demo/launch/film.jpg" alt="Watch the Paper Club launch. Two products cost $50 but the checkout charges $55." width="790"></a><br>
+<a href="https://vishalbg02.github.io/AppWeft/#movie"><strong>▶ Watch the shop launch · 1:36</strong></a> &nbsp; · &nbsp;
+<a href="https://vishalbg02.github.io/AppWeft/#shop">Try the bug in your browser</a> &nbsp; · &nbsp;
+<a href="https://vishalbg02.github.io/AppWeft/paper-club.zip">Download the example</a>
 </p>
 
-The video combines an edited transcript of a real run with dashboard footage. A separate Python check verifies the change.
+### Can you catch the extra $5?
 
-**New in 0.4.0** · Choose a model and reasoning effort in **both directions**. Claude Code can ask Codex for a quick first pass. Codex can send the same thread to Claude Code for a deeper review. [Watch the 21-second demo](https://vishalbg02.github.io/AppWeft/models/) or [try a two-assistant review in one command](https://vishalbg02.github.io/AppWeft/watch/#terminal).
+The shop promises free delivery from $50. The fox kit costs $24 and the crab costs $26. At checkout the customer sees **$55**.
 
-| What you want to do | Where to start |
+| On one App Weft thread | Saved in your project |
 | --- | --- |
-| Explore without signing in | [Try the sample dashboard](https://vishalbg02.github.io/AppWeft/) with simulated replies. |
-| Connect your assistants | [Mac and Windows downloads](#quick-start) · [Terminal](#terminal-install) · [Claude Desktop Chat](#claude-desktop-extension) |
-| Review a change or save a test plan | [Run the checkout exercise](#fix-the-checkout-bug) with Claude Code or Codex. |
-| Generate website assets | [Name each image, approve a sample and resume the batch](#generate-a-batch). |
+| Claude Code compares the PDF offer and spreadsheet. The order qualifies for free delivery. | `promise.md` |
+| Codex checks the shipping function against Claude’s calculation. It spots `>` where the offer requires `>=`. | `diagnosis.md` |
+| Claude Code independently checks the proposed change at $49, $50 and $51. | `cases.md` |
 
-App Weft runs on your computer and speaks the **Model Context Protocol (MCP)** over stdio. **No separate App Weft account or API key is required.** Requests send selected content to the providers using your signed-in clients. Their plans, limits and permissions apply. ChatGPT Desktop handoffs use a **local Codex thread**. Ordinary cloud chats are separate.
+After [installing the CLI](#terminal-install) and signing in to both clients, unzip the example and open the `paper-club` folder. Inspect [the three requests](demo/gallery/launch.json), then run the review.
+
+```sh
+appweft call submit "@launch.json"
+appweft overview
+```
+
+You control the edit. Run `python check.py` with Python 3 before and after changing `shipping.py`. Expect one initial failure and three passing checks after the fix. The film combines edited real runs, dashboard captures and an example storefront. The [sample dashboard](https://vishalbg02.github.io/AppWeft/sample.html) uses simulated replies.
+
+**New in 0.4.1** · All 13 MCP tools have clearer parameter guidance. Search the queue by state, inspect structured results or [choose the model and effort](https://vishalbg02.github.io/AppWeft/models/) for each turn.
+
+[Generate a matching image batch](#generate-a-batch) · [Explore the dashboard](https://vishalbg02.github.io/AppWeft/sample.html) · [See all 13 tools](#mcp-tools) · [Watch the checkout review](https://vishalbg02.github.io/AppWeft/watch/)
+
+**No separate App Weft account or API key.** The local server sends selected content and thread context through the signed-in clients. Provider plans, limits and permissions apply. ChatGPT Desktop handoffs use a local Codex thread. Ordinary cloud chats are separate.
 
 ## Quick start
 
@@ -44,8 +57,8 @@ Sign in to the assistants you use. For desktop apps, open Claude Desktop’s **C
 
 | Your computer | Download | Open |
 | --- | --- | --- |
-| Mac with Apple Silicon | [Download macOS ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/App-Weft-0.4.0-macOS-arm64.zip) | Unzip, open Terminal in the folder containing the `appweft` executable and run `./appweft`. |
-| Windows x64 | [Download Windows ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/App-Weft-0.4.0-Windows-amd64.zip) | Right-click the ZIP, select **Extract All**, open the extracted folder and double-click `appweft.exe`. |
+| Mac with Apple Silicon | [Download macOS ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/App-Weft-0.4.1-macOS-arm64.zip) | Unzip, open Terminal in the folder containing the `appweft` executable and run `./appweft`. |
+| Windows x64 | [Download Windows ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/App-Weft-0.4.1-Windows-amd64.zip) | Right-click the ZIP, select **Extract All**, open the extracted folder and double-click `appweft.exe`. |
 
 Both ZIPs include Python. [Verify your download](#portable-builds) before opening it. **These builds lack Apple and Windows publisher signatures.** If your system blocks the app, keep protections enabled and use the [terminal install](#terminal-install).
 
@@ -68,27 +81,27 @@ Open `weft-check.txt` in the project. Look for **735**. Use a fresh filename for
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Run this in Terminal on macOS or PowerShell on Windows. It downloads App Weft from GitHub, fetches Python if needed and installs dependencies from your configured Python package index.
 
 ```sh
-uv tool install --no-config --python 3.12 https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/appweft-0.4.0-py3-none-any.whl
+uv tool install --no-config --python 3.12 https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/appweft-0.4.1-py3-none-any.whl
 ```
 
 <details>
 <summary>Verify the wheel before installation</summary>
 
-Download the [0.4.0 wheel](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/appweft-0.4.0-py3-none-any.whl) to a trusted folder. Open that folder in your terminal. The commands below install only if the file matches the [release checksum](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/SHA256SUMS). Python dependencies are resolved separately.
+Download the [0.4.1 wheel](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/appweft-0.4.1-py3-none-any.whl) to a trusted folder. Open that folder in your terminal. The commands below install only if the file matches the [release checksum](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/SHA256SUMS). Python dependencies are resolved separately.
 
 **macOS**
 
 ```sh
-wheel=appweft-0.4.0-py3-none-any.whl
-printf '%s  %s\n' 4547ce0071c68546386cac733bd0d473b48f53a86d0e8948487d719db681f791 "$wheel" | shasum -a 256 -c - &&
+wheel=appweft-0.4.1-py3-none-any.whl
+printf '%s  %s\n' a190ee669154b77a669b51589425caf0505810e00b871c612042c81e103b14d1 "$wheel" | shasum -a 256 -c - &&
   uv tool install --no-config --python 3.12 "./$wheel"
 ```
 
 **Windows PowerShell**
 
 ```powershell
-$wheel = ".\appweft-0.4.0-py3-none-any.whl"
-if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne "4547ce0071c68546386cac733bd0d473b48f53a86d0e8948487d719db681f791") {
+$wheel = ".\appweft-0.4.1-py3-none-any.whl"
+if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne "a190ee669154b77a669b51589425caf0505810e00b871c612042c81e103b14d1") {
     throw "Unexpected wheel checksum. Installation stopped."
 }
 uv tool install --no-config --python 3.12 $wheel
@@ -111,7 +124,7 @@ Restart the client to load MCP. Codex and ChatGPT share a registration. Run `app
 
 ### Claude Desktop extension
 
-For Claude Chat, download the experimental **.mcpb** for [Apple Silicon](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/App-Weft-0.4.0-macOS-arm64.mcpb) or [Windows x64](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/App-Weft-0.4.0-Windows-amd64.mcpb). [Verify it](#portable-builds) and keep it intact. In Claude Desktop, open **Settings → Desktop app → Extensions → Manage → Install Extension**, select the file and choose your trusted folder. Check for App Weft tools in a new chat.
+For Claude Chat, download the experimental **.mcpb** for [Apple Silicon](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/App-Weft-0.4.1-macOS-arm64.mcpb) or [Windows x64](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/App-Weft-0.4.1-Windows-amd64.mcpb). [Verify it](#portable-builds) and keep it intact. In Claude Desktop, open **Settings → Desktop app → Extensions → Manage → Install Extension**, select the file and choose your trusted folder. Check for App Weft tools in a new chat.
 
 Extensions include Python and are unsigned. A signed-in provider is still required for replies. If your client or organization restricts [local extensions](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), use Claude Code in your project. Avoid registering the same server twice.
 
@@ -139,9 +152,9 @@ For an optional local Codex plugin, run `appweft plugin`, then `codex plugin mar
 
 ## See it in action
 
-[![Dashboard with four image previews, a two-way handoff and searchable jobs](docs/dashboard.png)](https://vishalbg02.github.io/AppWeft/)
+[![Dashboard with four image previews, a two-way handoff and searchable jobs](docs/dashboard.png)](https://vishalbg02.github.io/AppWeft/sample.html)
 
-[Open the interactive demo](https://vishalbg02.github.io/AppWeft/), select `fox.png` and choose **Ask Claude**. Try “Will the ears fit a square crop?” The demo uses sample data, makes no model calls and resets on reload.
+[Open the interactive demo](https://vishalbg02.github.io/AppWeft/sample.html), select `fox.png` and choose **Ask Claude**. Try “Will the ears fit a square crop?” The demo uses sample data, makes no model calls and resets on reload.
 
 ## Choose your setup
 
@@ -221,7 +234,7 @@ Settings apply to the assistant **receiving** the request. Use a single App Weft
 
 In the live demo, Codex returned **MAPLE 104**, Claude added seven and returned **MAPLE 111**, then Codex subtracted six and returned **MAPLE 105**. The demo shows the requested settings and the recorded replies. The available models and efforts depend on your client and plan. For Haiku, leave effort at the default.
 
-**New in 0.4.0** · Use `appweft models codex --usage` or the MCP `routing` tool to see the choices available to your account. Finish any active jobs before upgrading, then restart connected clients.
+**Model selection** · Use `appweft models codex --usage` or the MCP `routing` tool to see the choices available to your account. Finish any active jobs before upgrading, then restart connected clients.
 
 In **New job**, choose **Send to**, then expand **Model, effort and usage** for saved Codex sessions or **Model and effort** for Claude Code and temporary Codex. Select **Load models & usage** for choices from the signed-in Codex runtime. Pick a model and effort or leave the controls blank to use the client settings. For Claude Code, select **Show model aliases** or enter a full model ID. Changing the destination clears its model, effort and reserve.
 
@@ -378,14 +391,14 @@ The dashboard defaults to ChatGPT Desktop. For backwards compatibility a submit 
 
 ## Portable builds
 
-[GitHub Releases](https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.0) hosts the standalones, extensions, Python wheel and [small launcher ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/App-Weft-0.4.0.zip). The launcher requires uv and internet on first use. Extract it and run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` to test without connecting clients.
+[GitHub Releases](https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.1) hosts the standalones, extensions, Python wheel and [small launcher ZIP](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/App-Weft-0.4.1.zip). The launcher requires uv and internet on first use. Extract it and run `sh "App Weft.command"` on macOS or open `App Weft.cmd` on Windows. Pass `--check` to test without connecting clients.
 
-**Verify a download before opening it.** In your downloads folder, run the appropriate command and compare the result with [SHA256SUMS](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/SHA256SUMS). Substitute the actual filename for an extension or another package. Stop if the values differ.
+**Verify a download before opening it.** In your downloads folder, run the appropriate command and compare the result with [SHA256SUMS](https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/SHA256SUMS). Substitute the actual filename for an extension or another package. Stop if the values differ.
 
 | System | Command |
 | --- | --- |
-| macOS | `shasum -a 256 App-Weft-0.4.0-macOS-arm64.zip` |
-| Windows PowerShell | `Get-FileHash App-Weft-0.4.0-Windows-amd64.zip -Algorithm SHA256` |
+| macOS | `shasum -a 256 App-Weft-0.4.1-macOS-arm64.zip` |
+| Windows PowerShell | `Get-FileHash App-Weft-0.4.1-Windows-amd64.zip -Algorithm SHA256` |
 
 <details>
 <summary><strong>Verify the immutable release and build provenance with GitHub CLI</strong></summary>
@@ -393,11 +406,11 @@ The dashboard defaults to ChatGPT Desktop. For backwards compatibility a submit 
 With a recent [GitHub CLI](https://cli.github.com/) installed and signed in, run both checks on the file you downloaded.
 
 ```sh
-gh release verify-asset v0.4.0 App-Weft-0.4.0-Windows-amd64.zip --repo vishalbg02/AppWeft
-gh attestation verify App-Weft-0.4.0-Windows-amd64.zip --repo vishalbg02/AppWeft --signer-workflow vishalbg02/AppWeft/.github/workflows/checks.yml --source-ref refs/heads/main --deny-self-hosted-runners
+gh release verify-asset v0.4.1 App-Weft-0.4.1-Windows-amd64.zip --repo vishalbg02/AppWeft
+gh attestation verify App-Weft-0.4.1-Windows-amd64.zip --repo vishalbg02/AppWeft --signer-workflow vishalbg02/AppWeft/.github/workflows/checks.yml --source-ref refs/heads/main --deny-self-hosted-runners
 ```
 
-The first checks the file against the published release. The second checks which workflow built it. Add `--source-digest` with the full tag commit to the second command to pin that revision. GitHub verification cannot establish OS publisher trust or guarantee software safety. See the [signing guide](https://github.com/vishalbg02/AppWeft/blob/v0.4.0/docs/SIGNING.md).
+The first checks the file against the published release. The second checks which workflow built it. Add `--source-digest` with the full tag commit to the second command to pin that revision. GitHub verification cannot establish OS publisher trust or guarantee software safety. See the [signing guide](https://github.com/vishalbg02/AppWeft/blob/v0.4.1/docs/SIGNING.md).
 
 </details>
 

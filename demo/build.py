@@ -69,7 +69,7 @@ def build(dest):
         """<head>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://vishalbg02.github.io/AppWeft/">
+    <meta property="og:url" content="https://vishalbg02.github.io/AppWeft/sample.html">
     <meta property="og:title" content="App Weft · Connect Claude Code and Codex with MCP">
     <meta property="og:description" content="Try a two-way handoff or approve an image batch in a sample project. No installation, sign-in or model calls.">
     <meta property="og:image" content="https://vishalbg02.github.io/AppWeft/dashboard.png">
@@ -91,7 +91,59 @@ def build(dest):
     html = html.replace(
         '<script src="ui.js">', '<script src="demo.js"></script><script src="ui.js">'
     )
-    (dest / "index.html").write_text(html, encoding="utf-8")
+    (dest / "sample.html").write_text(
+        html.replace(
+            'rel="canonical" href="https://vishalbg02.github.io/AppWeft/"',
+            'rel="canonical" href="https://vishalbg02.github.io/AppWeft/sample.html"',
+        ),
+        encoding="utf-8",
+    )
+    for name in ("index.html", "home.css", "home.js"):
+        shutil.copyfile(root / "demo" / name, dest / name)
+    for folder in ("launch", "gallery"):
+        target = dest / folder
+        target.mkdir(exist_ok=True)
+        names = ("film.mp4", "portrait.mp4", "captions.vtt")
+        if folder == "gallery":
+            names += (
+                "cover.jpg",
+                "portrait.jpg",
+                "launch.json",
+                "copy.json",
+                "images.txt",
+                "offer.pdf",
+                "prices.xlsx",
+            )
+        else:
+            names += ("film.jpg", "portrait.jpg")
+        for name in names:
+            shutil.copyfile(root / "demo" / folder / name, target / name)
+    with ZipFile(dest / "paper-club.zip", "w") as bundle:
+        example = root / "demo/gallery"
+        checkout = root / "demo/checkout"
+        sources = {
+            n: example / n
+            for n in (
+                "index.html",
+                "README.md",
+                "images.txt",
+                "launch.json",
+                "copy.json",
+                "offer.pdf",
+                "prices.xlsx",
+            )
+        }
+        sources.update({n: checkout / n for n in ("check.py", "shipping.py")})
+        sources.update({"art/" + n: root / "docs" / n for n in ("fox.png", "crab.png")})
+        sources.update(
+            {"recorded/" + n: example / n for n in ("titles.txt", "alt.txt")}
+        )
+        for name, path in sources.items():
+            bundle.writestr(
+                ZipInfo(f"paper-club/{name}"),
+                path.read_bytes(),
+                compress_type=ZIP_DEFLATED,
+            )
 
 
 if __name__ == "__main__":

@@ -4,6 +4,9 @@
 
 ## Get started
 
+- [Paper Club shop launch](https://vishalbg02.github.io/AppWeft/#shop) – Try a shipping fee regression, download the example project and run a three-turn document and code review.
+- [Watch the 96-second film](https://vishalbg02.github.io/AppWeft/#movie) – From two product prices to working checkout logic and reviewed product illustrations.
+
 - [Choose the model and effort for each assistant](https://vishalbg02.github.io/AppWeft/models/) – A 21-second walkthrough of Codex and Claude Code on one MCP thread, with commands for both directions.
 
 - [Run a two-assistant review from the terminal](https://vishalbg02.github.io/AppWeft/watch/#terminal) – Submit a sample job to Codex and Claude Code and inspect two saved Markdown reports.
@@ -11,7 +14,7 @@
 - [Install and try a handoff](https://github.com/vishalbg02/AppWeft#quick-start) – Standalone downloads, terminal install and Claude Desktop extensions.
 - [Video and reproducible checkout example](https://vishalbg02.github.io/AppWeft/watch/) – Edited transcript of a real Claude Code to Codex review with recorded dashboard footage.
 - [Checkout example](https://github.com/vishalbg02/AppWeft/tree/main/demo/checkout) – A small Python project with a deliberate boundary bug and three checks.
-- [Interactive demo](https://vishalbg02.github.io/AppWeft/) – Open fox.png and choose Ask Claude to simulate image review.
+- [Interactive demo](https://vishalbg02.github.io/AppWeft/sample.html) – Open fox.png and choose Ask Claude to simulate image review.
 - [MCP tools](https://github.com/vishalbg02/AppWeft#mcp-tools) – Questions, shared threads, attachments, image generation, queue controls, presets and exports.
 - [Examples](https://github.com/vishalbg02/AppWeft#examples) – Review a file with both assistants or approve an image before generating a batch.
 

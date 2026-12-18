@@ -1,0 +1,2 @@
+art/fox.png | A friendly orange origami fox sitting on a mint background, soft light, square composition
+art/crab.png | A red origami crab with raised claws, matching the first image, square composition

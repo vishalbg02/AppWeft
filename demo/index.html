@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>App Weft · Connect Claude Code and Codex with local MCP</title>
+  <meta name="description" content="Let Claude Code and Codex check each other’s work. Pass files, review code and queue website images with your signed-in clients. Try a two-assistant shop launch.">
+  <link rel="canonical" href="https://vishalbg02.github.io/AppWeft/">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="home.css">
+  <link rel="preload" href="Manrope.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="alternate" type="text/plain" href="llms.txt">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vishalbg02.github.io/AppWeft/">
+  <meta property="og:title" content="A $50 order. A $55 bill. Can Claude Code and Codex catch it?">
+  <meta property="og:description" content="Try a real two-way review with App Weft, an open-source MCP server for Mac and Windows.">
+  <meta property="og:image" content="https://vishalbg02.github.io/AppWeft/launch/film.jpg">
+  <meta property="og:image:alt" content="App Weft checkout example with two origami kits and a $5 delivery error">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"VideoObject","name":"The $5 checkout bug · Claude Code and Codex with App Weft","description":"A paper shop launch from offer and price sheet to a tested checkout and a finished image gallery.","thumbnailUrl":"https://vishalbg02.github.io/AppWeft/launch/film.jpg","contentUrl":"https://vishalbg02.github.io/AppWeft/launch/film.mp4","uploadDate":"2026-12-18","duration":"PT1M36S"}
+  </script>
+  <script defer src="home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><a class="brand" href="./"><img src="logo.png" width="49" height="46" alt="">App Weft</a>
+<nav aria-label="Main"><a href="#movie">Film</a><a href="#shop">Try it</a><a href="#models">Models</a><a href="#install">Install</a></nav>
+<a class="star" href="https://github.com/vishalbg02/AppWeft"><span aria-hidden="true">☆</span> Star on GitHub</a></header>
+<main id="main">
+<section class="hero wrap">
+<div class="lead"><div class="label"><i></i> Open-source MCP server</div>
+<h1>Claude Code<br>meets <em>Codex.</em></h1>
+<p>Ask one assistant to do the work and the other to check it. App Weft passes the files and conversation between them, then saves the results in your project.</p>
+<div class="links"><a href="#shop" class="button">Try the $5 bug <b>↘</b></a><a class="play" href="#movie" data-play><span>▶</span> Watch 1:36</a></div>
+<small>macOS &amp; Windows · Desktop &amp; terminal · No extra API key</small></div>
+<div class="scene" aria-label="A checkout review passed between Claude Code and Codex">
+<svg viewBox="0 0 640 560" aria-hidden="true"><defs><linearGradient id="thread"><stop stop-color="#223cf6"/><stop offset=".38" stop-color="#03d4c3"/><stop offset=".71" stop-color="#0dbade"/><stop offset="1" stop-color="#2645ff"/></linearGradient></defs>
+<path d="M-10 281C97 501 231 27 338 257S467 472 653 127" fill="none" stroke="url(#thread)" stroke-width="46" stroke-linecap="round"/></svg>
+<div class="ticket left"><img src="fox.png" alt="Orange origami fox"><div>Paper Fox <b>$24</b></div></div>
+<div class="ticket right"><img src="crab.png" alt="Red origami crab"><div>Paper Crab <b>$26</b></div></div>
+<div class="receipt"><div><span class="dot"></span>Claude Code <b>Delivery should be free.</b></div>
+<div><span class="dot second"></span>Codex <b>Found <code>cart &gt; 50</code></b></div></div>
+</div>
+</section>
+
+<section id="movie" class="dark"><div class="wrap cinema">
+<div class="player">
+<video controls playsinline preload="none" poster="launch/film.jpg" aria-label="Paper Club launch demo">
+<source media="(max-width: 560px) and (orientation: portrait)" src="launch/portrait.mp4" type="video/mp4">
+<source src="launch/film.mp4" type="video/mp4">
+<track kind="captions" srclang="en" label="English" src="launch/captions.vtt">
+<a href="launch/film.mp4">Download video</a></video>
+<p>Edited from real runs, dashboard captures and an example storefront. The developer applies the fix. <a href="launch/captions.vtt">Captions</a> · <a href="launch/portrait.mp4" download>Vertical MP4</a></p>
+</div>
+<div class="chapters"><div class="label">The film &nbsp; / &nbsp; 01:36</div><h2>Launch a paper shop.</h2>
+<p>Two kits add up to $50. Checkout says $55. Trace the error, test the fix and finish the product page.</p>
+<div id="chapters">
+<button data-at="0"><time>00:00</time> Compare the PDF and price sheet</button>
+<button data-at="14.4"><time>00:14</time> Review the checkout code</button>
+<button data-at="28.8"><time>00:29</time> Plan and approve the images</button>
+<button data-at="52.8"><time>00:53</time> Pick models and write alt text</button>
+<button data-at="76.8"><time>01:17</time> Check mobile and desktop</button>
+</div></div></div></section>
+
+<section id="shop" class="wrap split">
+<div><div class="label">Try it here &nbsp; / &nbsp; No sign-in</div>
+<h2>Can you spot<br>the extra <em>$5?</em></h2>
+<p>The launch brief promises free delivery on orders of $50 or more. Move the subtotal around the cutoff. Then apply Codex’s suggestion and check Claude’s three test cases.</p>
+<a class="textlink" href="sample.html">Open the sample dashboard ↗</a>
+<small>Local simulation using bundled data. No AI calls.</small></div>
+<div class="bench">
+<div class="row"><strong>Paper Club</strong><span>Checkout test</span></div>
+<div class="products"><img src="fox.png" alt="" width="60" height="60"><img src="crab.png" alt="" width="60" height="60"><span>Paper Fox + Paper Crab<br><b>$24 + $26</b></span></div>
+<div class="choices" aria-label="Test cart subtotal"><button data-price="49" aria-pressed="false">$49</button><button data-price="50" aria-pressed="true">$50</button><button data-price="51" aria-pressed="false">$51</button></div>
+<output aria-live="polite"><span id="fee">Delivery +$5</span><strong id="total">$55</strong></output>
+<div class="row change"><code id="expression">cart &gt; 50</code><button id="fix" aria-pressed="false">Apply fix</button></div>
+<div id="verdict" role="status">2/3 pass · $50 is overcharged</div>
+</div>
+</section>
+
+<section class="wrap recipe"><div><div class="label">Run the same review</div>
+<h2>Three turns.<br>One command.</h2>
+<p>Download the example and open <code>index.html</code> to see the shop offline. To run the review, <a href="#install">install the CLI</a>, sign in to both assistants and open the extracted folder in your terminal.</p>
+<a class="button" href="paper-club.zip" download>Download project ↓</a></div>
+<div class="steps">
+<ol><li><b>Claude reads the offer.</b> It compares <a href="gallery/offer.pdf">offer.pdf</a> with <a href="gallery/prices.xlsx">prices.xlsx</a> and writes <code>promise.md</code>.</li>
+<li><b>Codex checks the math against the code.</b> It inspects <code>shipping.py</code> and suggests an edit in <code>diagnosis.md</code>.</li>
+<li><b>Claude checks the suggestion.</b> It saves <code>cases.md</code>. You can apply the fix and rerun <code>python check.py</code>.</li></ol>
+<p>Inspect <a href="gallery/launch.json">launch.json</a> first. This sends sample files and thread context to the selected providers. Usage limits apply.</p>
+<div class="command"><code>appweft call submit "@launch.json"</code><button>Copy</button></div>
+</div></section>
+
+<section class="tint" id="models"><div class="wrap split">
+<div><div class="label">Model &amp; effort</div><h2>Pick the right<br>reviewer.</h2>
+<p>Switch the receiving assistant and change the reasoning effort. Preview the command for your own project. The same controls are available in the dashboard and over MCP.</p>
+<a href="models/" class="textlink">Watch the two-way handoff ↗</a></div>
+<div class="bench picker">
+<div class="choices"><button data-agent="codex" aria-pressed="true">Codex</button><button data-agent="claude" aria-pressed="false">Claude Code</button></div>
+<div class="row fields"><label>Model<select id="model"></select></label><label>Effort<select id="effort"></select></label></div>
+<div class="command"><code id="ask"></code><button>Copy</button></div>
+<small id="availability"></small><noscript>Enable JavaScript for the command builder or open the handoff guide.</noscript>
+</div></div></section>
+
+<section class="wrap more">
+<div class="label">More workflows</div><h2>What else can you hand off?</h2>
+<div class="shelf">
+<a href="gallery/film.mp4"><img src="gallery/cover.jpg" loading="lazy" alt="Folded Wildlife gallery"><h3>Make a matching image set ↗</h3><p>Choose filenames, approve one sample and use it as a style reference. Watch the 41-second edit.</p></a>
+<a href="watch/#try"><img src="watch/app-weft.jpg" loading="lazy" alt="Claude Code and Codex review"><h3>Check a patch twice ↗</h3><p>Send a file for review. Make a change and ask the original reviewer to verify it on the same thread.</p></a>
+<a href="sample.html"><img src="dashboard.png" loading="lazy" alt="Sample App Weft dashboard"><h3>Explore the queue ↗</h3><p>Find a previous job, open a preview and ask Claude about it. Try a simulated image batch, then reload to reset.</p></a>
+</div></section>
+
+<section class="wrap split install" id="install"><div>
+<div class="label">Get started</div><h2>Use the clients<br>you already have.</h2>
+<p>Choose an empty or trusted project folder. Sign in to each assistant you plan to use. Either can work alone. Two-way reviews need both.</p>
+<div class="links"><a class="button" href="https://github.com/vishalbg02/AppWeft#quick-start">Mac &amp; Windows ↗</a><a class="textlink" href="https://github.com/vishalbg02/AppWeft#terminal-install">Terminal setup ↗</a></div></div>
+<div class="faq">
+<details open><summary>Where does my code go?</summary><p>The server runs locally. Connected clients can read project files and history. Prompts, selected files and thread context go to the providers you choose. <a href="https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md">Review permissions</a>.</p></details>
+<details><summary>Can I use only desktop apps?</summary><p>Yes, when they include compatible signed-in runtimes. App Weft uses local Codex and Claude Code. Terminal clients and mixed setups also work. Ordinary ChatGPT chats, Work and Cowork are separate.</p></details>
+<details><summary>Does it cost extra?</summary><p>App Weft is open source under Apache 2.0. It requires no separate API key. Your providers’ plans, permissions and usage limits still apply.</p></details>
+<details><summary>How do I verify a download?</summary><p>Compare its SHA-256 with the <a href="https://github.com/vishalbg02/AppWeft/releases/latest">GitHub release</a>. The native builds lack trusted publisher signatures. Keep OS protection enabled and use the terminal install if blocked.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap"><div><div class="label">Open source &nbsp; / &nbsp; Apache 2.0</div><h2>What did you build?</h2><p>Share a workflow or tell us where you got stuck.</p></div><div class="links"><a class="button" href="https://github.com/vishalbg02/AppWeft/discussions">Join the discussion ↗</a><a href="https://github.com/vishalbg02/AppWeft">☆ Star on GitHub</a></div></div></footer>
+</body></html>

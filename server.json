@@ -3,7 +3,7 @@
   "name": "io.github.vishalbg02/appweft",
   "title": "App Weft",
   "description": "Connect Claude Code and Codex to review files, generate images and save results in one project.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "repository": {
     "url": "https://github.com/vishalbg02/AppWeft",
     "source": "github"
@@ -11,22 +11,26 @@
   "websiteUrl": "https://vishalbg02.github.io/AppWeft/",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/vishalbg02/AppWeft/v0.4.0/appweft/static/logo.png",
+      "src": "https://raw.githubusercontent.com/vishalbg02/AppWeft/v0.4.1/appweft/static/logo.png",
       "mimeType": "image/png"
     }
   ],
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/App-Weft-0.4.0-macOS-arm64.mcpb",
-      "fileSha256": "bc14618455bec37fb1b959ba835e95175ecc9968c548b611ae4dff0370eef7b5",
-      "transport": { "type": "stdio" }
+      "identifier": "https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/App-Weft-0.4.1-macOS-arm64.mcpb",
+      "fileSha256": "0ffe6ff2bdaa17791651d6b6e2a5b1f0f480d1981dae287e3b05da608b8c1211",
+      "transport": {
+        "type": "stdio"
+      }
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/vishalbg02/AppWeft/releases/download/v0.4.0/App-Weft-0.4.0-Windows-amd64.mcpb",
-      "fileSha256": "a15502f2c6e993057ce24c99bb5ce4a674a616a6d025a30ebbc4425520899a12",
-      "transport": { "type": "stdio" }
+      "identifier": "https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/App-Weft-0.4.1-Windows-amd64.mcpb",
+      "fileSha256": "c33c0088ff44cf40846532ecbec56412beff9680badb0579af10e58e7f9596db",
+      "transport": {
+        "type": "stdio"
+      }
     }
   ]
 }

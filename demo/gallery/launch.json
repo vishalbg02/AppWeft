@@ -1,0 +1,23 @@
+{
+  "key": "paper-club-shipping-v1",
+  "tasks": [
+    {
+      "target": "claude",
+      "attachments": ["offer.pdf", "prices.xlsx"],
+      "prompt": "Read the offer and price sheet. What subtotal and delivery fee should one of each kit have? State the precise rule and the arithmetic in at most 40 words.",
+      "output": "promise.md"
+    },
+    {
+      "target": "chatgpt",
+      "attachments": ["shipping.py"],
+      "prompt": "Check the Python fee function against Claude's calculation. State what this customer actually pays and return the corrected Python expression. Under 50 words.",
+      "output": "diagnosis.md"
+    },
+    {
+      "target": "claude",
+      "attachments": ["shipping.py", "offer.pdf"],
+      "prompt": "Independently check the proposed correction against the offer. Compare shipping fees before and after the change at $49, $50, and $51 in a three-row Markdown table. Flag any disagreement.",
+      "output": "cases.md"
+    }
+  ]
+}

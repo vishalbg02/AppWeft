@@ -1,0 +1,17 @@
+{
+  "key": "paper-gallery-copy-1",
+  "tasks": [
+    {
+      "target": "chatgpt",
+      "prompt": "Look at the two attached images for a paper craft tutorial site. Suggest one two-word English collection title that captures both animals and one short title for each animal. Plain text only, exactly three lines. No formatting, no code.",
+      "attachments": ["art/fox.png", "art/crab.png"],
+      "output": "titles.txt"
+    },
+    {
+      "target": "claude",
+      "prompt": "Look at both attached images. For the paper craft gallery, write short descriptive alt text for each animal, fox first then crab. Mention color, paper, pose and background in at most 12 words per animal. Return only the two plain lines, no labels.",
+      "attachments": ["art/fox.png", "art/crab.png"],
+      "output": "alt.txt"
+    }
+  ]
+}

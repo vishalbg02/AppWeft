@@ -1,0 +1,80 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.800
+[Instrumental music] Two kits add up to $50.
+Why does the customer see $55?
+
+00:00:04.800 --> 00:00:09.600
+Claude Code compares offer.pdf with prices.xlsx.
+$24 plus $26 qualifies for free delivery.
+
+00:00:09.600 --> 00:00:14.400
+One App Weft job passes the same question
+from Claude Code to Codex and back.
+
+00:00:14.400 --> 00:00:19.200
+Codex checks shipping.py. The greater-than
+test excludes a cart of exactly $50.
+
+00:00:19.200 --> 00:00:24.000
+We apply the proposed fix.
+Change greater than to greater than or equal.
+
+00:00:24.000 --> 00:00:28.800
+Claude checks the boundary cases.
+Python confirms the $49, $50 and $51 carts.
+
+00:00:28.800 --> 00:00:33.600
+Next, Codex finds two missing images in the
+storefront screenshot and suggests an art plan.
+
+00:00:33.600 --> 00:00:38.400
+Save a reusable style, square format
+and output folder in a preset.
+
+00:00:38.400 --> 00:00:43.200
+Give Codex one filename and prompt
+per image in the queue.
+
+00:00:43.200 --> 00:00:48.000
+Inspect the fox first.
+Approve the sample to resume the batch.
+
+00:00:48.000 --> 00:00:52.800
+The fox guides the crab’s style.
+Each PNG is 1254 pixels square.
+
+00:00:52.800 --> 00:00:57.600
+Ask Codex for titles, using gpt-6.2-sol
+at low reasoning effort.
+
+00:00:57.600 --> 00:01:02.400
+App Weft saves the collection
+and product names in titles.txt.
+
+00:01:02.400 --> 00:01:07.200
+Codex researches alt text.
+Check the W3C source in guidance.md.
+
+00:01:07.200 --> 00:01:12.000
+Ask Claude Code to describe the two files.
+Choose Sonnet with medium effort.
+
+00:01:12.000 --> 00:01:16.800
+Claude continues the naming thread.
+App Weft saves the descriptions in alt.txt.
+
+00:01:16.800 --> 00:01:21.600
+Check screenshots of the assembled shop
+at 1440 and 390 pixels wide.
+
+00:01:21.600 --> 00:01:26.400
+Find the files in your project.
+Restore a copy of the research from history.
+
+00:01:26.400 --> 00:01:31.200
+Both kits now cost $50 with free delivery.
+
+00:01:31.200 --> 00:01:36.000
+Try App Weft on macOS or Windows.
+github.com/vishalbg02/AppWeft

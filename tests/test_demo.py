@@ -41,7 +41,7 @@ def test_sample_is_static_and_resettable(tmp_path):
         errors, requests = [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("request", lambda req: requests.append((req.method, req.url)))
-        page.goto(url)
+        page.goto(url + "sample.html")
         expect(page.locator('meta[property="og:image"]')).to_have_attribute(
             "content", "https://vishalbg02.github.io/AppWeft/dashboard.png"
         )
@@ -256,3 +256,64 @@ def test_model_walkthrough(tmp_path):
         assert video[4:8] == b"ftyp"
         header = video[: video.index(b"mdat")]
         assert all(tag in header for tag in (b"moov", b"avc1", b"mp4a"))
+
+
+def test_shop_launch(tmp_path):
+    build = Path(__file__).resolve().parents[1] / "demo/build.py"
+    subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
+    site = tmp_path / "dist/site"
+    html = (site / "index.html").read_text(encoding="utf-8")
+    assert "sample.html" in html and "paper-club.zip" in html
+    for name in ("film", "portrait"):
+        video = (site / f"launch/{name}.mp4").read_bytes()
+        assert video[4:8] == b"ftyp" and video.index(b"moov") < video.index(b"mdat")
+    captions = (site / "launch/captions.vtt").read_text(encoding="utf-8")
+    assert captions.count("-->") == 20 and "00:01:36.000" in captions
+    with ZipFile(site / "paper-club.zip") as archive:
+        assert not archive.testzip()
+        assert all(
+            name.startswith("paper-club/") and ".." not in name
+            for name in archive.namelist()
+        )
+        archive.extractall(tmp_path)
+    folder = tmp_path / "paper-club"
+    for spec, targets in [
+        ("launch", ["claude", "chatgpt", "claude"]),
+        ("copy", ["chatgpt", "claude"]),
+    ]:
+        tasks = json.loads((folder / f"{spec}.json").read_text())["tasks"]
+        assert [t["target"] for t in tasks] == targets
+        for task in tasks:
+            assert not (folder / task["output"]).exists()
+            assert all((folder / n).exists() for n in task["attachments"])
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=site.parent)
+    )
+    with running(server), sync_playwright() as p:
+        browser = p.chromium.launch(
+            **(
+                {}
+                if Path(p.chromium.executable_path).exists()
+                else {"channel": "chrome"}
+            )
+        )
+        page = browser.new_page(reduced_motion="reduce")
+        page.goto(f"http://127.0.0.1:{server.server_port}/site/")
+        for width in [1440, 840, 768, 390, 320]:
+            page.set_viewport_size({"width": width, "height": 840})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        for before, after, price in [(54, 54, 49), (55, 50, 50), (51, 51, 51)]:
+            page.locator(f'[data-price="{price}"]').click()
+            expect(page.locator("#total")).to_have_text(f"${before}")
+            page.locator("#fix").click()
+            expect(page.locator("#total")).to_have_text(f"${after}")
+            expect(page.locator("#verdict")).to_contain_text("3/3 pass")
+            page.locator("#fix").click()
+        page.locator("[data-agent=claude]").click()
+        expect(page.locator("#ask")).to_contain_text("--model sonnet --effort medium")
+        page.locator("#model").select_option("haiku")
+        expect(page.locator("#effort")).to_be_disabled()
+        expect(page.locator("#ask")).not_to_contain_text("--effort")
+        page.locator("[data-agent=codex]").click()
+        expect(page.locator("#ask")).to_contain_text("--model gpt-6.2-sol --effort low")
+        browser.close()

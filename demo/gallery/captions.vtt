@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.500
+[Soft instrumental music]
+A gallery built with Claude Code and Codex.
+
+00:00:03.500 --> 00:00:07.200
+Give Codex an image batch with two paths,
+art/fox.png and art/crab.png.
+
+00:00:07.200 --> 00:00:11.800
+App Weft pauses after the fox.
+Approve it to resume the batch.
+
+00:00:11.800 --> 00:00:16.100
+Codex uses the fox as a style reference.
+Both files are 1254 pixels square.
+
+00:00:16.100 --> 00:00:19.700
+Ask Codex to name the collection.
+The request uses gpt-6.2-sol at low effort.
+
+00:00:19.700 --> 00:00:23.800
+Codex saves Folded Wildlife, Paper Fox
+and Paper Crab in titles.txt.
+
+00:00:23.800 --> 00:00:28.300
+Ask Claude Code for alt text on the same thread.
+Choose Sonnet at medium effort.
+
+00:00:28.300 --> 00:00:32.800
+Claude describes the fox and crab.
+App Weft saves the lines in alt.txt.
+
+00:00:32.800 --> 00:00:36.300
+Use both images, titles and descriptions
+in the example website.
+
+00:00:36.300 --> 00:00:40.500
+Try App Weft on macOS or Windows.
+github.com/vishalbg02/AppWeft
