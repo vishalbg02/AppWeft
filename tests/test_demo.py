@@ -391,6 +391,17 @@ def test_one_order_example(tmp_path):
     subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
     site = tmp_path / "dist/site"
     assert 'href="one-order.zip"' in (site / "index.html").read_text(encoding="utf-8")
+    assert 'href="one-order/"' in (site / "index.html").read_text(encoding="utf-8")
+    assert "/AppWeft/one-order/" in (site / "sitemap.xml").read_text()
+    film = site / "one-order"
+    video = (film / "film.mp4").read_bytes()
+    assert video[4:8] == b"ftyp" and video.index(b"moov") < video.index(b"mdat")
+    assert len(video) <= 16 * 1024 * 1024
+    captions = (film / "captions.vtt").read_text(encoding="utf-8")
+    assert captions.startswith("WEBVTT") and captions.count("-->") == 9
+    assert "00:00:43.200" in captions
+    assert (film / "poster.jpg").read_bytes().startswith(b"\xff\xd8")
+    assert (site / "one-order.zip").stat().st_size < 100_000
     with ZipFile(site / "one-order.zip") as archive:
         assert archive.testzip() is None
         assert all(
@@ -409,3 +420,35 @@ def test_one_order_example(tmp_path):
         [sys.executable, "verify.py"], cwd=folder, text=True, timeout=60
     )
     assert output == (folder / "evidence/results.txt").read_text(encoding="utf-8")
+
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=site.parent)
+    )
+    with running(server), sync_playwright() as p:
+        browser = p.chromium.launch(
+            **(
+                {}
+                if Path(p.chromium.executable_path).exists()
+                else {"channel": "chrome"}
+            )
+        )
+        page = browser.new_page(java_script_enabled=False)
+        page.goto(f"http://127.0.0.1:{server.server_port}/site/one-order/")
+        expect(page.locator("video source")).to_have_attribute("src", "film.mp4")
+        expect(page.locator("video track")).to_have_attribute("src", "captions.vtt")
+        for key, answer in [
+            ("buyer", "One parcel"),
+            ("delivery", "Eleven parcels"),
+            ("order_id", "Two parcels"),
+        ]:
+            page.locator("summary").filter(has_text=key).click()
+            expect(page.locator("details[open] p")).to_contain_text(answer)
+        for width in (1440, 820, 768, 390, 320):
+            page.set_viewport_size({"width": width, "height": 880})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        with page.expect_download() as download:
+            page.get_by_role("link", name="Download the test").click()
+        assert (
+            download.value.path().read_bytes() == (site / "one-order.zip").read_bytes()
+        )
+        browser.close()

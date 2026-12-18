@@ -44,7 +44,7 @@ def tool_reference(root, dest):
         .replace("{{sections}}", "\n".join(sections))
     )
     (target / "index.html").write_text(page, encoding="utf-8")
-    paths = ("", "tools/", "models/", "watch/", "sample.html")
+    paths = ("", "tools/", "models/", "watch/", "one-order/", "sample.html")
     urls = "\n".join(
         f"<url><loc>https://vishalbg02.github.io/AppWeft/{path}</loc></url>"
         for path in paths
@@ -187,6 +187,10 @@ def build(dest):
             names += ("film.jpg", "portrait.jpg")
         for name in names:
             shutil.copyfile(root / "demo" / folder / name, target / name)
+    order = dest / "one-order"
+    order.mkdir(exist_ok=True)
+    for name in ("index.html", "order.css", "film.mp4", "poster.jpg", "captions.vtt"):
+        shutil.copyfile(root / "demo/one-order" / name, order / name)
     with ZipFile(dest / "one-order.zip", "w") as bundle:
         for name in (
             "README.md",

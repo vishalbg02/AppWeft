@@ -1,0 +1,56 @@
+@font-face{font-family:Manrope;src:url(../Manrope.ttf);font-weight:200 800;font-display:swap}
+:root{--ink:#101937;--blue:#223bef;--paper:#f8f7f2;--muted:#475673;--line:#dfe5f1;--mint:#4ee6cf;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{max-width:1160px;margin:auto;padding:0 5%;font:550 17px/1.6 Manrope,system-ui,sans-serif;color:var(--ink)}
+a{font-weight:750;color:var(--blue);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+header,.brand,figcaption,.commands p{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{padding:22px 0;font-size:15px}
+header{border-bottom:1px solid var(--line)}
+header a,figcaption a{text-decoration:none}
+.brand{font-size:21px;letter-spacing:-.045em;color:var(--ink)}
+.story,.test{display:grid;grid-template-columns:1.18fr 1fr;gap:8%;align-items:center;padding:clamp(30px,5vw,68px) 0}
+p,h1,h2,figure{margin:0}
+p{color:var(--muted)}
+.label,code,summary,figcaption{font-family:var(--mono)}
+.label{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--blue)}
+h1,h2{font-weight:800;line-height:1.07;letter-spacing:-.059em;margin:14px 0 18px}
+h1{font-size:clamp(40px,5.3vw,70px)}
+h1 span{color:var(--blue)}
+h2{font-size:clamp(28px,3vw,40px)}
+.ticket{position:relative;margin-top:28px;padding:24px;background:var(--paper)}
+.ticket::after{content:"";position:absolute;inset:auto 0 -8px;height:9px;background:radial-gradient(circle at bottom,white 5px,var(--paper) 5.5px) 0 0/16px 100%}
+.ticket h2{font-size:21px;letter-spacing:-.035em;margin:0 0 6px}
+.hint,details p{font-size:14px;margin-bottom:12px}
+details{border-top:1px dashed #b6bbbf}
+summary{display:flex;align-items:center;gap:10px;padding:11px 0;font-size:15px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--blue);font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+summary:hover,details[open] summary{color:var(--blue)}
+small{color:var(--muted);margin-left:auto;font-size:12px}
+figure{min-width:0}
+video{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+figcaption{font-size:12px;margin-top:14px}
+.test,footer{border-top:1px solid var(--line)}
+.test{border-bottom:1px solid var(--line)}
+.button{display:inline-block;text-decoration:none;background:var(--blue);color:white;margin-top:22px;padding:12px 22px;border-radius:10px}
+.button:hover{background:var(--ink)}
+.commands{background:var(--ink);padding:24px;border-radius:14px;font-size:15px}
+.commands p{color:white;padding:10px 0;border-bottom:1px solid var(--muted)}
+.commands p:last-of-type{border:0;font-size:13px;margin:6px 0}
+.commands code,.commands a{color:var(--mint)}
+.commands a:focus-visible{outline-color:var(--mint)}
+.review{padding:36px 0 52px;max-width:710px}
+.review p{margin-bottom:16px}
+@media(max-width:760px){
+  .story,.test{grid-template-columns:100%;gap:32px;padding:32px 0}
+  body{max-width:590px;font-size:16px}
+  h1{font-size:clamp(36px,10.8vw,58px)}
+  header,footer{padding:16px 0}
+  .ticket,.commands{padding:18px}
+  figure{width:min(100%,400px);margin:auto}
+  figcaption,small{font-size:11px}
+  .commands,summary{font-size:14px}
+}

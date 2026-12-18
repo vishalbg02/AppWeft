@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>How Claude Code and Codex caught a duplicate payment webhook bug | App Weft MCP</title>
+  <meta name="description" content="Choose a unique key for a packing queue, watch a 43-second Claude Code and Codex review, and run the Python and SQLite test offline.">
+  <link rel="canonical" href="https://vishalbg02.github.io/AppWeft/one-order/">
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="order.css">
+  <meta property="og:type" content="video.other">
+  <meta property="og:title" content="One paid order. Ten packing requests. Can you fix the queue?">
+  <meta property="og:description" content="Watch Claude Code and Codex review a duplicate webhook with App Weft. Try the bug without an account.">
+  <meta property="og:url" content="https://vishalbg02.github.io/AppWeft/one-order/">
+  <meta property="og:image" content="https://vishalbg02.github.io/AppWeft/one-order/poster.jpg">
+  <meta property="og:image:alt" content="Ten parcels queued for a single order at a fictional Bengaluru shop">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "One paid order, ten packing requests",
+    "description": "Claude Code and Codex review a SQLite packing queue with App Weft. The demo also shows matching product images and alt text.",
+    "thumbnailUrl": "https://vishalbg02.github.io/AppWeft/one-order/poster.jpg",
+    "contentUrl": "https://vishalbg02.github.io/AppWeft/one-order/film.mp4",
+    "uploadDate": "2026-12-18",
+    "duration": "PT43.2S"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../"><img src="../logo.png" width="38" height="38" alt="">App Weft</a>
+    <a href="https://github.com/vishalbg02/AppWeft">GitHub ↗</a>
+  </header>
+  <main>
+    <section class="story" aria-labelledby="headline">
+      <div>
+        <p class="label">Bengaluru · Demo shop</p>
+        <h1 id="headline">Catch the retry.<br><span>Keep the sale.</span></h1>
+        <p>Asha places two orders. The first payment confirmation arrives ten times. The shop packs one parcel per order.</p>
+        <div class="ticket">
+          <h2>Which field should be unique?</h2>
+          <p class="hint">Pick a key to see what happens.</p>
+          <details name="key">
+            <summary>buyer <small>Asha</small></summary>
+            <p>One parcel. Asha’s second order gets blocked because both orders share a buyer.</p>
+          </details>
+          <details name="key">
+            <summary>delivery <small>1 … 11</small></summary>
+            <p>Eleven parcels. Every notification gets a fresh delivery number, even on a retry.</p>
+          </details>
+          <details name="key">
+            <summary>order_id <small>BLR-1042, BLR-1043</small></summary>
+            <p><strong>Two parcels.</strong> SQLite keeps one row for BLR-1042 and accepts BLR-1043. A split shipment would need its own parcel identifier.</p>
+          </details>
+        </div>
+      </div>
+      <figure>
+        <video controls playsinline preload="none" width="1080" height="1350" poster="poster.jpg" aria-label="Watch the App Weft payment retry demo">
+          <source src="film.mp4" type="video/mp4">
+          <track kind="captions" label="English" srclang="en" src="captions.vtt">
+          <a href="film.mp4">Download video</a>
+        </video>
+        <figcaption>Claude Code → Codex → Claude Code <a href="film.mp4" download>0:43 ↓</a></figcaption>
+      </figure>
+    </section>
+    <section class="test" aria-labelledby="test">
+      <div>
+        <p class="label">Python + SQLite</p>
+        <h2 id="test">Run the real test offline.</h2>
+        <p>Unzip the example and open the <code>one-order</code> folder. The script uses temporary databases and synthetic events. No account or model calls required.</p>
+        <a class="button" href="../one-order.zip" download>Download the test ↓</a>
+      </div>
+      <div class="commands">
+        <p>macOS <code>python3 verify.py</code></p>
+        <p>Windows <code>py -3 verify.py</code></p>
+        <p>Python 3.11+ · SQLite 3.24+</p>
+        <a href="https://github.com/vishalbg02/AppWeft/blob/main/demo/one-order/evidence/results.txt">Compare your results ↗</a>
+      </div>
+    </section>
+    <section class="review" aria-labelledby="review">
+      <h2 id="review">See the three handoffs.</h2>
+      <p>App Weft is a local MCP server. On one shared thread, Claude Code <a href="https://github.com/vishalbg02/AppWeft/blob/main/demo/one-order/evidence/expected.md">read the shop policy</a>, Codex <a href="https://github.com/vishalbg02/AppWeft/blob/main/demo/one-order/evidence/patch.md">proposed a patch</a> and Claude Code <a href="https://github.com/vishalbg02/AppWeft/blob/main/demo/one-order/evidence/review.md">checked the edge cases</a>.</p>
+      <p>To repeat the review, sign in to both clients. Your selected files and earlier answers go to their providers. Usage limits apply.</p>
+      <a href="https://github.com/vishalbg02/AppWeft/tree/main/demo/one-order#run-the-review-with-app-weft">Run the review with App Weft ↗</a>
+    </section>
+  </main>
+  <footer>Was this useful? <a href="https://github.com/vishalbg02/AppWeft">Star App Weft on GitHub ↗</a></footer>
+</body>
+</html>

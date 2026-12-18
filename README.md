@@ -30,7 +30,7 @@
 <a href="https://vishalbg02.github.io/AppWeft/paper-club.zip">Download the example</a>
 </p>
 
-**One order, ten packing requests.** [Run the Bengaluru demo](demo/one-order/) to reproduce a duplicate payment notification with Python and SQLite. Inspect the three assistant reports or run the test offline without an account.
+**One order, ten packing requests.** [Watch the 43-second demo and try the bug](https://vishalbg02.github.io/AppWeft/one-order/) or [run the SQLite test offline](demo/one-order/). Can you stop duplicate orders without blocking repeat customers?
 
 ### Can you catch the extra $5?
 

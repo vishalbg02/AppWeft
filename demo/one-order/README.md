@@ -1,6 +1,6 @@
 # One paid order, ten packing requests
 
-[Watch the 43-second video](https://www.linkedin.com/posts/vishalbg_claudecode-codex-mcp-ugcPost-7539658949965377536-H0A1/) · [Download the example](https://vishalbg02.github.io/AppWeft/one-order.zip) · [Install App Weft](https://github.com/vishalbg02/AppWeft#quick-start)
+[Watch the 43-second video](https://vishalbg02.github.io/AppWeft/one-order/) · [Download the example](https://vishalbg02.github.io/AppWeft/one-order.zip) · [Install App Weft](https://github.com/vishalbg02/AppWeft#quick-start)
 
 A fictional Bengaluru stationery shop packs one parcel per prepaid order. A payment notification can arrive again if the acknowledgement gets lost. Can we ignore duplicates while still accepting a second order from the same buyer?
 
