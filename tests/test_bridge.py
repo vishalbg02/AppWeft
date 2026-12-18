@@ -96,6 +96,9 @@ def test_ten_images(project, monkeypatch):
         "a\\..\\b",
         "//server/name",
         "con.txt",
+        "reports/AuX.md",
+        "LPT1/image.png",
+        "photos/com9.jpg",
         "a:stream",
         "x/./b",
         ".env",
@@ -108,6 +111,11 @@ def test_ten_images(project, monkeypatch):
 def test_paths(project, path):
     with pytest.raises(ValueError):
         files.project_file(project.root, path)
+
+
+def test_portable_device_prefix(project):
+    name = "reports/console.md"
+    assert files.project_file(project.root, name) == project.root / name
 
 
 def test_symlink(project):

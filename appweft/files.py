@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import ntpath
 import os
 import re
 import tempfile
@@ -20,6 +21,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _reserved_windows_name(part: str) -> bool:
+    # Apply Windows rules on every host so project files remain portable.
+    if hasattr(ntpath, "isreserved"):
+        return ntpath.isreserved(part)
+    return PureWindowsPath(part).is_reserved()  # Python 3.11 and 3.12
+
+
 def project_file(root: Path, name: str):
     parts = name.replace("\\", "/").split("/")
     if any(
@@ -27,7 +35,7 @@ def project_file(root: Path, name: str):
         or p.startswith(".")
         or p.endswith((" ", "."))
         or re.search(r'[<>:"|?*\x00-\x1f]', p)
-        or PureWindowsPath(p).is_reserved()
+        or _reserved_windows_name(p)
         or p.casefold() in {"node_modules", "venv", "credentials.json", "auth.json"}
         for p in parts
     ):
