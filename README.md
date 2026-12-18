@@ -96,6 +96,8 @@ With both clients connected, paste this into Claude Code and approve the tool re
 
 Open `weft-check.txt` in the project. Look for **735**. Use a fresh filename for a second run. App Weft won’t overwrite an existing file.
 
+[How far did you get?](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml) You can share a public first-run report without uploading your files or chats. If the handoff helped, [star App Weft](https://github.com/vishalbg02/AppWeft).
+
 ### Try with npx
 
 On Apple Silicon or Windows x64 with Node 20+, open Terminal or PowerShell in a trusted project folder. This opens the dashboard for that folder. It does not register App Weft in your clients. For that, use the MCP configuration below or the [setup wizard](#quick-start).
