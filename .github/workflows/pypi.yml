@@ -2,6 +2,10 @@ name: Publish verified wheel to PyPI
 on:
   workflow_dispatch:
     inputs:
+      metadata_post:
+        description: Prepare the 0.4.1.post1 description correction
+        type: boolean
+        default: false
       publish:
         description: Publish to PyPI after verification
         required: true
@@ -14,6 +18,7 @@ concurrency:
 env:
   VERSION: 0.4.1
   SHA256: a190ee669154b77a669b51589425caf0505810e00b871c612042c81e103b14d1
+  POST_SHA256: 8ff7c3ec3dbd448933fc8860121ebf53c9d124b987e356c9d813e060058f6efd
   SOURCE: d188b596d509caabe518387607ff109d14998b4a
 jobs:
   verify:
@@ -40,13 +45,38 @@ jobs:
             --source-digest "$SOURCE" --source-ref refs/heads/main \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/checks.yml" \
             --deny-self-hosted-runners
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: inputs.metadata_post
+        with:
+          path: source
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        if: inputs.metadata_post
+        with:
+          python-version: "3.12"
+      - name: Compare the documentation update against every released file
+        if: inputs.metadata_post
+        run: |
+          set -euo pipefail
+          python3 source/distribution/metadata_post.py
+          echo "$POST_SHA256  checked/appweft-$VERSION.post1-py3-none-any.whl" | sha256sum -c -
       - name: Check isolated pip install and MCP discovery
         run: |
           set -euo pipefail
           python3 -m venv env
-          env/bin/python -m pip install "appweft-$VERSION-py3-none-any.whl"
+          if [[ -d checked ]]; then
+            env/bin/python -m pip install checked/*.whl
+          else
+            env/bin/python -m pip install "appweft-$VERSION-py3-none-any.whl"
+          fi
           env/bin/python -m pip check
           env/bin/appweft tools | jq -e 'length == 13 and has("ask_claude") and has("ask_chatgpt")'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: inputs.metadata_post
+        with:
+          name: verified-post
+          path: checked/*.whl
+          if-no-files-found: error
   publish:
     needs: verify
     if: inputs.publish && github.repository == 'vishalbg02/AppWeft' && github.ref == 'refs/heads/main'
@@ -57,7 +87,19 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: inputs.metadata_post
+        with:
+          name: verified-post
+          path: dist
+      - name: Check the documentation wheel digest before upload
+        if: inputs.metadata_post
+        run: |
+          set -euo pipefail
+          test "$(ls -A dist)" = "appweft-$VERSION.post1-py3-none-any.whl"
+          echo "$POST_SHA256  dist/appweft-$VERSION.post1-py3-none-any.whl" | sha256sum -c -
       - name: Fetch only the previously verified release wheel
+        if: ${{ !inputs.metadata_post }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
