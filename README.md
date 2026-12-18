@@ -9,6 +9,7 @@
 </p>
 <p align="center">
   <a href="#quick-start">Install</a> ·
+  <a href="#try-with-npx">npx</a> ·
   <a href="#terminal-install">Terminal</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
   <a href="https://vishalbg02.github.io/AppWeft/#movie">Watch the film</a> ·
@@ -75,6 +76,36 @@ With both clients connected, paste this into Claude Code and approve the tool re
 > Use App Weft to ask ChatGPT what 315 + 412 is. Pass the answer to ask_claude on the same App Weft thread, ask it to add 8 and save the answer to weft-check.txt. Wait for both jobs to finish.
 
 Open `weft-check.txt` in the project. Look for **735**. Use a fresh filename for a second run. App Weft won’t overwrite an existing file.
+
+### Try with npx
+
+On Apple Silicon or Windows x64 with Node 20+, run this in a dedicated project directory. It opens the local dashboard. No Python setup is needed.
+
+```sh
+npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz dashboard
+```
+
+The [launcher](npm/appweft.mjs) comes from GitHub Pages. On first use it downloads the native ZIP from GitHub, checks the pinned SHA-256 before extraction and caches the app in `~/.appweft/releases`. Subsequent launches use that copy. Protect this folder like an installed app. OS publisher signatures are unavailable. Review the launcher and use only trusted project folders.
+
+Replace `dashboard` with `tools` for discovery or `mcp` for stdio. To use the other terminal examples without installing the CLI, replace the first word `appweft` with `npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz`.
+
+<details>
+<summary>Example for clients supporting mcpServers JSON</summary>
+
+Replace the project placeholder with the absolute path to your trusted project. Windows paths can use forward slashes. The client needs access to npx on PATH. If your client cannot launch npx on Windows, [use the native executable](#quick-start).
+
+```json
+{
+  "mcpServers": {
+    "appweft": {
+      "command": "npx",
+      "args": ["--yes", "https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz", "--project", "/absolute/path/to/project", "mcp"]
+    }
+  }
+}
+```
+
+</details>
 
 ### Terminal install
 

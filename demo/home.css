@@ -71,3 +71,5 @@ footer .wrap{padding:76px 0;gap:30px;flex-wrap:wrap}footer .links{margin:0}foote
 @media(max-width:560px) and (orientation:portrait){.player video{aspect-ratio:9/16;max-height:76svh;object-fit:contain}.cinema{gap:24px}.ticket div{font-size:3.35cqw}.receipt{width:82%;left:9%;font-size:3.25cqw}}
 @media(max-width:390px){.star{font-size:12px;padding:6px 9px}.brand{font-size:20px}.hero{padding-top:32px}.links{font-size:14px;gap:14px}.button{gap:8px;padding:13px 14px}.bench{padding:17px}.row strong{font-size:21px}.products img{width:43px;height:43px}.products{font-size:12px}.fields{display:block}.fields label{display:block;margin-top:12px}.command{flex-direction:column}.change code{font-size:16px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+.start,.steps{min-width:0}

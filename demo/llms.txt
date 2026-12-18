@@ -4,6 +4,8 @@
 
 ## Get started
 
+- [One-command Node launcher](https://github.com/vishalbg02/AppWeft#try-with-npx) – Run App Weft from a trusted project using Node 20+ on Apple Silicon or Windows x64.
+
 - [Paper Club shop launch](https://vishalbg02.github.io/AppWeft/#shop) – Try a shipping fee regression, download the example project and run a three-turn document and code review.
 - [Watch the 96-second film](https://vishalbg02.github.io/AppWeft/#movie) – From two product prices to working checkout logic and reviewed product illustrations.
 
