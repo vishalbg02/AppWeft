@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from pydantic import Field, validate_call
-from typing_extensions import TypedDict
 
 from . import files, modes
 from . import routing as routes
@@ -104,36 +103,7 @@ Reserve = Annotated[
 ]
 
 
-class JobSummary(TypedDict):
-    """Compact queue entry. Pass id to status and thread to follow-up requests."""
-
-    id: Annotated[
-        str, Field(description="Job identifier for status, control and output tools.")
-    ]
-    thread: Annotated[
-        str, Field(description="Shared conversation identifier for follow-up requests.")
-    ]
-    state: Annotated[
-        str,
-        Field(
-            description="Current queue state. Inspect status for results and errors."
-        ),
-    ]
-    title: Annotated[
-        str, Field(description="First 120 characters of the first request.")
-    ]
-    updated: Annotated[float, Field(description="Last update in Unix seconds.")]
-    completed: Annotated[int, Field(description="Number of completed steps.")]
-    count: Annotated[int, Field(description="Total number of ordered steps.")]
-    error: Annotated[
-        str, Field(description="Job error if present, otherwise an empty string.")
-    ]
-    targets: Annotated[
-        list[str], Field(description="Distinct resolved assistant targets.")
-    ]
-
-
-def compact(job) -> JobSummary:
+def compact(job) -> dict[str, Any]:
     return {
         "id": job["id"],
         "thread": job["thread"],
@@ -181,7 +151,7 @@ def operations(bridge):
             ),
         ] = False,
     ) -> dict[str, Any]:
-        """Check installed clients, session types, models and effort levels before choosing an assistant. Returns a note if unavailable. Claude aliases are suggestions. No job is created and no prompt is sent."""
+        """Check installed clients, session types, models and effort levels before choosing an assistant. Returns a note if unavailable. Claude aliases are suggestions. Use ask_claude or ask_chatgpt to send a request. This lookup creates no job."""
         from . import desktop
         from .clients import availability
 
@@ -244,7 +214,7 @@ def operations(bridge):
             ),
         ] = False,
         key: Key = "",
-    ) -> JobSummary:
+    ) -> dict[str, Any]:
         """Queue an ordered batch, image generation, research or manual inbox request. For one text question use ask_chatgpt or ask_claude. Automatic steps send selected files and context to providers and can write new outputs. Returns a job summary. Poll status with its id."""
         return compact(bridge.submit(tasks, thread, preset, sample, key))
 
@@ -364,7 +334,7 @@ def operations(bridge):
                 description="Filter by exact job state. Use waiting to find inbox requests or paused for sample approvals. Omit for all."
             ),
         ] = "",
-    ) -> list[JobSummary]:
+    ) -> list[dict[str, Any]]:
         """List recent project job summaries with ids, threads, states and completion counts. Use state waiting to find manual requests. Returns an empty list if none match. Use status for full replies. Listing can restart a stalled queue."""
         bridge.reconcile()
         return [
@@ -385,7 +355,7 @@ def operations(bridge):
                 description="Only for reply. Supply 1–128000 characters to save as the manual response."
             ),
         ] = "",
-    ) -> JobSummary:
+    ) -> dict[str, Any]:
         """Change one existing job and return its updated summary. Pause takes effect between steps. Cancellation cannot undo provider usage or saved files. Resume can send pending work to providers. Inspect status first, as invalid transitions fail."""
         bridge.reconcile()
         return compact(bridge.control(job, action, answer))
@@ -404,7 +374,7 @@ def operations(bridge):
             ),
         ] = None,
     ) -> dict[str, Any]:
-        """List reusable project settings without arguments, or save a named preset for future submit calls. Saving replaces the entire preset with that name. Returns the full mapping. No model is called."""
+        """List reusable project settings without arguments, or save a named preset for future submit calls. Saving replaces the entire preset with that name. Returns the full mapping. Use submit to apply a preset. No model is called."""
         return bridge.presets(name, value)
 
     def preview(job: Job, index: Index = 0):
@@ -477,7 +447,7 @@ def operations(bridge):
         model: Model = "",
         effort: Effort = "",
         min_remaining: Reserve = 0,
-    ) -> JobSummary:
+    ) -> dict[str, Any]:
         """Plan website images from a project screenshot. Sends the file to the signed-in planner asynchronously and returns a job summary. Poll status with its id for placements, crop guidance and prompts. Review the plan before using submit. This tool generates no images."""
         if Path(screenshot).suffix.lower() not in files.PICTURES:
             raise ValueError("Choose a project screenshot")
@@ -566,9 +536,12 @@ def invoke(bridge, name, params):
 
 def server(bridge):
     from functools import wraps
+    from inspect import signature
 
     from mcp.server.fastmcp import FastMCP, Image
     from mcp.types import ToolAnnotations
+
+    from .results import OUTPUTS
 
     mcp = FastMCP(
         "App Weft",
@@ -589,7 +562,23 @@ def server(bridge):
 
         return wrapped
 
+    def structured(op, model):
+        # FastMCP discards Annotated field descriptions on top-level TypedDicts.
+        # Use a validated response model at the protocol boundary only.
+        @wraps(op)
+        def wrapped(*args, **kwargs):
+            result = op(*args, **kwargs)
+            if isinstance(result, list):
+                # Match FastMCP's existing list envelope.
+                result = {"result": result}
+            return model.model_validate(result)
+
+        wrapped.__signature__ = signature(op).replace(return_annotation=model)
+        return wrapped
+
     for name, op in operations(bridge).items():
+        if name in OUTPUTS:
+            op = structured(op, OUTPUTS[name])
         read_only = name in {"routing", "preview", "attachment"}
         mcp.add_tool(
             as_image(op) if name in {"preview", "attachment"} else op,

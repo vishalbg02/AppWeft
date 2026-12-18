@@ -8,7 +8,7 @@ license-files = ["LICENSE", "NOTICE"]
 keywords = ["mcp", "mcp-server", "model-context-protocol", "claude-code", "codex-cli", "chatgpt-desktop", "claude-desktop", "image-generation", "agent-orchestration"]
 requires-python = ">=3.11"
 dependencies = [
-  "mcp>=1.30,<2", "typing-extensions>=4.12", "pydantic>=2.11", "pillow>=11", "pypdf>=6.10", "openpyxl>=3.1",
+  "mcp>=1.30,<2", "pydantic>=2.11", "pillow>=11", "pypdf>=6.10", "openpyxl>=3.1",
   "defusedxml>=0.7", "platformdirs>=4", "filelock>=3.20", "playwright>=1.55"
 ]
 

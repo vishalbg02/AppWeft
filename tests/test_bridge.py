@@ -257,6 +257,12 @@ def test_mcp_round_trip(project):
                 ]:
                     for name, prop in schema.get("properties", {}).items():
                         assert prop.get("description"), (tool.name, name)
+            for tool in tools.tools:
+                if tool.name in {"preview", "attachment", "desktop_mode"}:
+                    continue
+                assert tool.outputSchema, tool.name
+                for field in tool.outputSchema.get("properties", {}).values():
+                    assert field.get("description"), tool.name
             plan = next(t for t in tools.tools if t.name == "asset_plan")
             assert {"id", "thread", "state"} <= set(plan.outputSchema["properties"])
             schemas = {t.name: t.inputSchema for t in tools.tools}
@@ -274,17 +280,23 @@ def test_mcp_round_trip(project):
                 assert reply.isError
             assert project.inspect() == []
 
-            async def call(name, **kw):
+            async def call(name, /, **kw):
                 reply = await session.call_tool(name, kw)
                 assert not reply.isError, reply.content
                 return reply.structuredContent
 
+            assert await call("presets") == {}
+            assert (await call("presets", name="paper", value={"ratio": "1:1"}))[
+                "paper"
+            ]["ratio"] == "1:1"
             submitted = await call(
                 "submit",
                 tasks=[{"prompt": "Hello", "kind": "inbox", "target": "claude"}],
             )
             job = submitted["id"]
-            assert (await call("status", job=job, wait=10))["state"] == "waiting"
+            pending = await call("status", job=job, wait=10)
+            assert pending["state"] == "waiting"
+            assert pending == project.inspect(job)
             waiting = await call("jobs", state="waiting")
             assert waiting["result"][0]["id"] == job
             await call("control", job=job, action="reply", answer="received")
