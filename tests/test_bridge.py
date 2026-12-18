@@ -267,6 +267,12 @@ def test_mcp_round_trip(project):
                 assert tool.annotations.readOnlyHint == (
                     tool.name in {"preview", "attachment", "routing"}
                 )
+                assert tool.annotations.idempotentHint == (
+                    tool.name in {"preview", "attachment", "routing", "export"}
+                )
+                if tool.name == "export":
+                    assert tool.annotations.destructiveHint is False
+                    assert tool.annotations.openWorldHint is False
                 for schema in [
                     tool.inputSchema,
                     *tool.inputSchema.get("$defs", {}).values(),
@@ -312,7 +318,14 @@ def test_mcp_round_trip(project):
             ]["ratio"] == "1:1"
             submitted = await call(
                 "submit",
-                tasks=[{"prompt": "Hello", "kind": "inbox", "target": "claude"}],
+                tasks=[
+                    {
+                        "prompt": "Hello",
+                        "kind": "inbox",
+                        "target": "claude",
+                        "output": "reply.md",
+                    }
+                ],
             )
             job = submitted["id"]
             pending = await call("status", job=job, wait=10)
@@ -323,6 +336,17 @@ def test_mcp_round_trip(project):
             await call("control", job=job, action="reply", answer="received")
             assert (await call("status", job=job, wait=10))["state"] == "done"
             assert project.inspect(job)["items"][0]["answer"] == "received"
+            saved = await call("export", job=job, output="copy.md")
+            copy = project.root / "copy.md"
+            before = copy.stat().st_mtime_ns
+            assert await call("export", job=job, output="copy.md") == saved
+            assert copy.stat().st_mtime_ns == before
+            copy.write_text("edited")
+            conflict = await session.call_tool(
+                "export", {"job": job, "output": "copy.md"}
+            )
+            assert conflict.isError
+            assert copy.read_text() == "edited"
 
     asyncio.run(connect())
 
