@@ -366,3 +366,39 @@ def test_job_filters_precede_limit(project):
     ]:
         with pytest.raises(ValueError):
             invoke(project, name, params)
+
+
+def test_export_retry_preserves_identical_and_conflicting_files(project, monkeypatch):
+    monkeypatch.setattr(providers, "request", lambda *_: ("blue", None))
+    job = project.submit(
+        [Task(prompt="Pick"), Task(prompt="Repeat", output="color.md")]
+    )
+    project.worker()
+    args = {"job": job["id"], "index": 1, "output": "copy.md"}
+    original = invoke(project, "export", args)
+    copy = project.root / "copy.md"
+    stamp = copy.stat().st_mtime_ns
+    assert invoke(project, "export", args) == original
+    assert copy.stat().st_mtime_ns == stamp
+    copy.write_bytes(b"keep my edits")
+    with pytest.raises(FileExistsError, match="Different file"):
+        invoke(project, "export", args)
+    assert copy.read_bytes() == b"keep my edits"
+    restored = invoke(project, "export", {**args, "output": "restored.md"})
+    assert restored["sha256"] == original["sha256"]
+    assert (project.root / "restored.md").read_bytes() == b"blue"
+
+
+def test_preset_replacement_resets_omitted_fields(project):
+    invoke(
+        project,
+        "presets",
+        {"name": "Shop", "value": {"ratio": "3:2", "style": "ink", "folder": "art"}},
+    )
+    update = {"name": "Shop", "value": {"style": "paper"}}
+    expected = {"Shop": {"ratio": "", "style": "paper", "folder": ""}}
+    assert invoke(project, "presets", update) == expected
+    assert invoke(project, "presets", update) == expected
+    with pytest.raises(ValueError):
+        invoke(project, "presets", {"name": "Shop", "value": {"ratio": "invalid"}})
+    assert invoke(project, "presets", {}) == expected
