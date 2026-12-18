@@ -48,6 +48,7 @@
         <p>Claude Code asks Codex to review a checkout rule, fixes one character and sends it back. App Weft keeps the thread and saves the reply in the project.</p>
         <nav>
           <a class="button" href="https://github.com/vishalbg02/AppWeft#quick-start">Install App Weft</a>
+          <a href="#terminal">Try the terminal command ↓</a>
           <a href="../">Try the sample →</a>
         </nav>
       </div>
@@ -100,7 +101,24 @@
           <a href="https://github.com/vishalbg02/AppWeft/tree/main/demo/checkout">Inspect the files ↗</a>
         </nav>
         <p>Extract the ZIP. Open a terminal in the folder containing <code>shipping.py</code> and <code>check.py</code>. With Python 3 installed, run <code>python3 check.py</code> on macOS or <code>py check.py</code> on Windows. The $50 case should fail.</p>
-        <p><a href="https://github.com/vishalbg02/AppWeft#quick-start">Connect App Weft</a> to that folder and sign in to both assistants. The selected file goes to the provider and usage limits apply. Give Claude Code this prompt.</p>
+        <section id="terminal" aria-labelledby="terminal-title">
+          <small>Terminal · App Weft 0.4.0</small>
+          <h3 id="terminal-title">Get two reviews from one command</h3>
+          <p>Use a fresh copy of the <a href="checkout.zip" download>example ZIP</a>. After <a href="https://github.com/vishalbg02/AppWeft#terminal-install">installing the CLI</a>, sign in to both clients. Open the extracted checkout folder in your terminal and inspect <a href="https://github.com/vishalbg02/AppWeft/blob/main/demo/checkout/handoff.json">handoff.json</a>.</p>
+          <pre><code>appweft call submit "@handoff.json"</code></pre>
+          <p>Codex reads <code>shipping.py</code> and writes a review. Claude checks it against the same file. This sends two requests using your signed-in clients. Provider limits apply.</p>
+          <dl>
+            <dt>review.md</dt><dd>Codex explains the $5 error and suggests a fix.</dd>
+            <dt>cases.md</dt><dd>Claude compares the actual and expected fees for all three carts.</dd>
+          </dl>
+          <p>Run <code>appweft overview</code> to check progress. Both reports appear in the checkout folder. The Python files stay unchanged.</p>
+          <nav>
+            <a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Tell us how it went ↗</a>
+            <a href="https://github.com/vishalbg02/AppWeft">☆ Star App Weft on GitHub</a>
+          </nav>
+        </section>
+        <h3>Want Claude Code to make the edit?</h3>
+        <p>Start with a fresh copy of the example. <a href="https://github.com/vishalbg02/AppWeft#quick-start">Connect App Weft</a> to that folder and sign in to both assistants. The selected file goes to the provider and usage limits apply. Give Claude Code this prompt.</p>
         <blockquote>Use App Weft’s ask_chatgpt to ask Codex to find the bug in shipping.py. Attach the file and wait for the result. Make the smallest fix in shipping.py. Call ask_chatgpt on the same App Weft thread with the updated file attached. Ask Codex to verify the change. Set output to review.md and wait for completion. Leave check.py unchanged.</blockquote>
         <p>Inspect the edit, open <code>review.md</code> and run the check again. All three cases should pass.</p>
         <details>

@@ -74,3 +74,14 @@ td:last-child { font-weight: 750; color: #006454 }
   label { padding: 8px 12px }
   .results pre { padding: 12px 4px }
 }
+#terminal { display: block; max-width: 100%; scroll-margin-top: 18px; padding: clamp(14px, 4vw, 28px); border: 1px solid #cfdbf1; border-radius: 16px; background: #fff }
+#terminal h3 { margin-top: 4px }
+#terminal pre { max-width: 100%; font-size: clamp(12px, 2.1vw, 16px); padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere }
+#terminal dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; padding: 16px 0; border-block: 1px solid #dde6f7 }
+#terminal dt { font-weight: 750; color: var(--accent) }
+#terminal dd { margin: 0 }
+#terminal nav { font-size: 15px }
+@media (max-width: 560px) {
+  #terminal dl { display: block }
+  #terminal dd + dt { margin-top: 12px }
+}

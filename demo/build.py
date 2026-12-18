@@ -44,7 +44,7 @@ def build(dest):
     ):
         shutil.copyfile(root / "demo/watch" / name, watch / name)
     with ZipFile(watch / "checkout.zip", "w") as bundle:
-        for name in ("shipping.py", "check.py", "README.md"):
+        for name in ("shipping.py", "check.py", "README.md", "handoff.json"):
             source = root / "demo/checkout" / name
             bundle.writestr(
                 ZipInfo(f"checkout/{name}"),

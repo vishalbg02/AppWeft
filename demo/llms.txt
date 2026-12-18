@@ -4,6 +4,8 @@
 
 ## Get started
 
+- [Run a two-assistant review from the terminal](https://vishalbg02.github.io/AppWeft/watch/#terminal) – Submit a sample job to Codex and Claude Code and inspect two saved Markdown reports.
+
 - [Install and try a handoff](https://github.com/vishalbg02/AppWeft#quick-start) – Standalone downloads, terminal install and Claude Desktop extensions.
 - [Video and reproducible checkout example](https://vishalbg02.github.io/AppWeft/watch/) – Edited transcript of a real Claude Code to Codex review with recorded dashboard footage.
 - [Checkout example](https://github.com/vishalbg02/AppWeft/tree/main/demo/checkout) – A small Python project with a deliberate boundary bug and three checks.

@@ -1,0 +1,17 @@
+{
+  "key": "appweft-checkout-review-1",
+  "tasks": [
+    {
+      "target": "chatgpt",
+      "prompt": "Review shipping.py against its docstring. Name the first failing whole-dollar cart amount and give the corrected expression. Keep the review under 75 words.",
+      "attachments": ["shipping.py"],
+      "output": "review.md"
+    },
+    {
+      "target": "claude",
+      "prompt": "Check the previous Codex review against shipping.py. Return a Markdown table showing the cart, current shipping fee and expected shipping fee for $49, $50 and $51. Add one sentence explaining whether the suggested fix works.",
+      "attachments": ["shipping.py"],
+      "output": "cases.md"
+    }
+  ]
+}

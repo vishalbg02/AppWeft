@@ -27,7 +27,7 @@
 
 The video combines an edited transcript of a real run with dashboard footage. A separate Python check verifies the change.
 
-**New in 0.4.0** · [Use both assistants from your terminal](#run-a-project-from-the-terminal), choose a model and effort, or pause before using your Codex reserve. The dashboard and MCP see the same jobs.
+**New in 0.4.0** · [Use both assistants from your terminal](#run-a-project-from-the-terminal), choose a model and effort, or pause before using your Codex reserve. The dashboard and MCP see the same jobs. [Try a two-assistant review in one command](https://vishalbg02.github.io/AppWeft/watch/#terminal).
 
 | What you want to do | Where to start |
 | --- | --- |

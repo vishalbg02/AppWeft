@@ -156,10 +156,22 @@ def test_checkout_exercise(tmp_path):
         assert sorted(bundle.namelist()) == [
             "checkout/README.md",
             "checkout/check.py",
+            "checkout/handoff.json",
             "checkout/shipping.py",
         ]
         bundle.extractall(tmp_path)
     project = tmp_path / "checkout"
+    handoff = json.loads((project / "handoff.json").read_text(encoding="utf-8"))
+    assert handoff["key"]
+    assert [
+        (task["target"], task["attachments"], task["output"])
+        for task in handoff["tasks"]
+    ] == [
+        ("chatgpt", ["shipping.py"], "review.md"),
+        ("claude", ["shipping.py"], "cases.md"),
+    ]
+    page = (tmp_path / "dist/site/watch/index.html").read_text(encoding="utf-8")
+    assert 'appweft call submit "@handoff.json"' in page and 'id="terminal"' in page
 
     def check():
         return subprocess.run(
@@ -184,3 +196,36 @@ def test_checkout_exercise(tmp_path):
     assert after.stdout == before.stdout.replace(
         "$5 shipping   FAIL", "$0 shipping   PASS"
     )
+
+
+def test_checkout_terminal_handoff(tmp_path, monkeypatch):
+    from appweft import bridge, desktop, providers
+    from appweft.api import invoke
+
+    source = Path(__file__).resolve().parents[1] / "demo/checkout"
+    original = (source / "shipping.py").read_bytes()
+    (tmp_path / "shipping.py").write_bytes(original)
+    request = json.loads((source / "handoff.json").read_text(encoding="utf-8"))
+    monkeypatch.setenv("APPWEFT_DATA", str(tmp_path / "state"))
+    monkeypatch.setattr(bridge, "launch", lambda root: None)
+    project = bridge.Bridge(tmp_path)
+
+    def review(folder, previous, kind, prompt, images, cancelled):
+        assert "cart > 50" in prompt
+        return "Change the condition to cart >= 50", None, "checkout"
+
+    def cases(target, kind, prompt, images, cancelled):
+        assert target == "claude" and "cart > 50" in prompt
+        assert "Change the condition to cart >= 50" in prompt
+        return "$50 shipping should cost $0", None
+
+    monkeypatch.setattr(desktop, "request", review)
+    monkeypatch.setattr(providers, "request", cases)
+    job = invoke(project, "submit", request)
+    project.worker()
+    assert project.inspect(job["id"])["state"] == "done"
+    assert (tmp_path / "review.md").read_text() == "Change the condition to cart >= 50"
+    assert (tmp_path / "cases.md").read_text() == "$50 shipping should cost $0"
+    assert (tmp_path / "shipping.py").read_bytes() == original
+    assert invoke(project, "submit", request)["id"] == job["id"]
+    assert len(project.inspect()) == 1

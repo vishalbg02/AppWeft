@@ -2,6 +2,19 @@
 
 A store offers free delivery on orders of $50 or more. Someone ordering exactly $50 still pays a shipping fee. This example includes a deliberately failing test.
 
+## Ask both assistants from the terminal
+
+Use a fresh copy of this example with [App Weft 0.4.0 or later](https://github.com/vishalbg02/AppWeft#terminal-install) and both clients signed in. Inspect `handoff.json` first. It sends the example file to Codex and Claude Code, and shares the first review with Claude. Two model requests count toward your provider limits. No MCP registration is needed for this route.
+
+```sh
+appweft call submit "@handoff.json"
+appweft overview
+```
+
+Look for `review.md` and `cases.md` in this folder. Check the suggested fix against the $50 row. This route leaves both Python files unchanged. Repeating the same submission retrieves the original job. To try the guided edit below, start in another fresh copy so the report names are available.
+
+## Let Claude Code make the edit
+
 1. Extract both Python files into a new folder. Inspect them first. They use Python 3 with no additional packages or network calls.
 2. In this folder, run `python3 check.py` on macOS or `py check.py` on Windows with Python 3 installed. The middle case should fail. The command exits with code 1 until the bug is fixed.
 3. [Connect App Weft](https://github.com/vishalbg02/AppWeft#quick-start) to this folder. Sign in to Claude Code and Codex. Approve only the requests you expect. The selected file goes to the provider and usage limits apply.
