@@ -266,6 +266,8 @@ def test_shop_launch(tmp_path):
     assert "sample.html" in html and "paper-club.zip" in html
     for name in ("film", "portrait"):
         video = (site / f"launch/{name}.mp4").read_bytes()
+        # Larger videos stop the marketplace scanner before it can finish.
+        assert len(video) <= 16 * 1024 * 1024
         assert video[4:8] == b"ftyp" and video.index(b"moov") < video.index(b"mdat")
     captions = (site / "launch/captions.vtt").read_text(encoding="utf-8")
     assert captions.count("-->") == 20 and "00:01:36.000" in captions
