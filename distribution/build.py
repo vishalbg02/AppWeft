@@ -39,10 +39,10 @@ def main():
             "CONTRIBUTING.md",
         ):
             archive.write(name, "App Weft/" + name)
+        archive.write("distribution/START.md", "App Weft/README.md")
         for path in (
             wheel,
             dist / "requirements.txt",
-            Path("README.md"),
             Path("distribution/start.py"),
             Path("distribution/App Weft.command"),
             Path("distribution/App Weft.cmd"),

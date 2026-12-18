@@ -37,8 +37,8 @@ def main():
         ],
         check=True,
     )
+    shutil.copy("distribution/START.md", root / "README.md")
     for file in (
-        "README.md",
         "VERIFICATION.md",
         "PLAN.md",
         "docs/dashboard.png",

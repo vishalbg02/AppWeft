@@ -2,7 +2,7 @@
 name = "appweft"
 version = "0.4.2"
 description = "Local MCP bridge for Claude Code, ChatGPT Desktop and Codex"
-readme = "README.md"
+readme = "distribution/PYPI.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 keywords = ["mcp", "mcp-server", "model-context-protocol", "claude-code", "codex-cli", "chatgpt-desktop", "claude-desktop", "image-generation", "agent-orchestration"]
