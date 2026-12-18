@@ -33,6 +33,8 @@
 
 **One order, ten packing requests.** [Watch the 43-second demo and try the bug](https://vishalbg02.github.io/AppWeft/one-order/) or [run the SQLite test offline](demo/one-order/). Can you stop duplicate orders without blocking repeat customers?
 
+**The final invoice looks right.** [Find the two incorrect drafts](https://vishalbg02.github.io/AppWeft/invoice/) in your browser or [download the sample contract and CSV](https://vishalbg02.github.io/AppWeft/invoice.zip). Codex audits the figures and Claude Code turns the findings into regression tests.
+
 ### Can you catch the extra $5?
 
 The shop promises free delivery from $50. The fox kit costs $24 and the crab costs $26. At checkout the customer sees **$55**.

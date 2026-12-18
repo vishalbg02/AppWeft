@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Review a contract and invoice CSV with Codex and Claude Code | App Weft MCP</title>
+  <meta name="description" content="Spot two incorrect invoice drafts in four events. Download a sample contract, CSV and two-step MCP review for Codex and Claude Code.">
+  <link rel="canonical" href="https://vishalbg02.github.io/AppWeft/invoice/">
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="../start/start.css">
+  <link rel="stylesheet" href="invoice.css">
+</head>
+<body>
+<header>
+  <a href="../" class="brand"><img src="../logo.png" width="38" height="38" alt="">App Weft</a>
+  <a href="../start/">Guided setup ↗</a>
+</header>
+<main>
+  <section class="case">
+    <div>
+      <div class="label">Contract review &nbsp; / &nbsp; Sample data</div>
+      <h1>Which two drafts are wrong?</h1>
+      <p>A contractor bills 30% of a ₹1,00,000 contract. Two change orders are worth ₹20,000 each. Only approved changes count, once per order.</p>
+      <p>These are four snapshots of the same draft. Follow the order IDs, then open each row to check the amount.</p>
+    </div>
+    <section class="ledger" aria-label="Draft invoice history">
+      <div class="line label"><span>Change order</span><span>Draft</span></div>
+      <details>
+        <summary>CO-17 · Pending <strong>₹36,000</strong></summary>
+        <p><b>Reduce to ₹30,000.</b> Nothing has been approved yet. The draft includes ₹6,000 too early.</p>
+      </details>
+      <details>
+        <summary>CO-17 · Approved <strong>₹36,000</strong></summary>
+        <p><b>Correct.</b> The approved value is now ₹1,20,000. The invoice increases by ₹6,000.</p>
+      </details>
+      <details>
+        <summary>CO-17 · Replayed <strong>₹42,000</strong></summary>
+        <p><b>Reduce to ₹36,000.</b> The same approval arrived twice. The contract value stays at ₹1,20,000.</p>
+      </details>
+      <details>
+        <summary>CO-18 · Approved <strong>₹42,000</strong></summary>
+        <p><b>Correct.</b> A different order with the same price counts. The approved value reaches ₹1,40,000.</p>
+      </details>
+    </section>
+  </section>
+  <section class="run">
+    <div class="label">Run it locally &nbsp; / &nbsp; Two model calls</div>
+    <h2>Can the assistants catch both?</h2>
+    <p>App Weft is a local MCP server. Codex compares the contract with the CSV and saves <code>audit.md</code>. Claude Code checks the arithmetic on the same thread and writes regression cases to <code>tests.md</code>.</p>
+    <div class="actions">
+      <a class="download" href="../invoice.zip" download>Download sample ZIP ↓</a>
+      <a href="https://github.com/vishalbg02/AppWeft/tree/main/demo/invoice">Inspect the sample files ↗</a>
+    </div>
+    <p>Extract the ZIP and open the <code>invoice</code> folder in Terminal or PowerShell. Review <code>review.json</code>. Both clients need to be signed in. The sample files and prior answer go to their providers. Plan limits apply.</p>
+    <p>With Node 20+ on Apple Silicon or Windows x64, run these commands. With the <a href="../start/">Python CLI</a>, replace <code>npx --yes appweft@{{version}}</code> with <code>appweft</code>.</p>
+    <div class="command"><code>npx --yes appweft@{{version}} call submit "@review.json"</code></div>
+    <p>Replace <code>JOB_ID</code> with the returned <code>id</code> to check the same job.</p>
+    <div class="command"><code>npx --yes appweft@{{version}} wait JOB_ID</code></div>
+    <section class="finish">
+      <h2>Check your reports</h2>
+      <p>Look for corrections to rows 1 and 3. The final draft is correct. Adding both earlier errors together would overstate the problem.</p>
+      <div class="actions"><a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Share your result ↗</a><a href="https://github.com/vishalbg02/AppWeft">Star App Weft on GitHub ↗</a></div>
+      <small>Feedback is optional and public. Leave out real invoices, private paths and account details.</small>
+    </section>
+  </section>
+</main>
+<footer><a href="../one-order/">Next case · One paid order, ten packing requests →</a></footer>
+</body>
+</html>

@@ -531,3 +531,79 @@ def test_first_run_paths(tmp_path):
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not errors
         browser.close()
+
+
+def test_invoice_example_matches_download_and_draft_totals(tmp_path):
+    import csv
+
+    build = Path(__file__).resolve().parents[1] / "demo/build.py"
+    subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
+    site = tmp_path / "dist/site"
+    assert 'href="invoice/"' in (site / "index.html").read_text(encoding="utf-8")
+    assert "/AppWeft/invoice/" in (site / "sitemap.xml").read_text()
+    version = json.loads((site / "server.json").read_bytes())["version"]
+    with ZipFile(site / "invoice.zip") as bundle:
+        assert sorted(bundle.namelist()) == [
+            "invoice/README.md",
+            "invoice/contract.md",
+            "invoice/events.csv",
+            "invoice/review.json",
+        ]
+        for name in bundle.namelist():
+            assert bundle.read(name) == (build.parent / name).read_bytes()
+        tasks = json.loads(bundle.read("invoice/review.json"))["tasks"]
+        assert [(t["target"], t["output"]) for t in tasks] == [
+            ("chatgpt", "audit.md"),
+            ("claude", "tests.md"),
+        ]
+        assert all(t["attachments"] == ["contract.md", "events.csv"] for t in tasks)
+        events = list(
+            csv.DictReader(bundle.read("invoice/events.csv").decode().splitlines())
+        )
+    approved = {}
+    expected = []
+    errors = []
+    for row in events:
+        if row["status"] == "approved":
+            approved[row["change_id"]] = int(row["value_inr"])
+        expected.append((100000 + sum(approved.values())) * 30 // 100)
+        errors.append(int(row["draft_invoice_inr"]) - expected[-1])
+    assert expected == [30000, 36000, 36000, 42000]
+    assert errors == [6000, 0, 6000, 0]
+
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=site.parent)
+    )
+    with running(server), sync_playwright() as p:
+        browser = p.chromium.launch(
+            **(
+                {}
+                if Path(p.chromium.executable_path).exists()
+                else {"channel": "chrome"}
+            )
+        )
+        page = browser.new_page(java_script_enabled=False)
+        page.goto(f"http://127.0.0.1:{server.server_port}/site/invoice/")
+        expect(page.locator(".command code")).to_have_text(
+            [
+                f'npx --yes appweft@{version} call submit "@review.json"',
+                f"npx --yes appweft@{version} wait JOB_ID",
+            ]
+        )
+        for i, row in enumerate(events):
+            detail = page.locator("details").nth(i)
+            expect(detail.locator("summary strong")).to_have_text(
+                f"₹{int(row['draft_invoice_inr']):,}"
+            )
+            detail.locator("summary").click()
+            expect(detail.locator("p")).to_be_visible()
+            expect(detail.locator("b")).to_contain_text(
+                f"₹{expected[i]:,}" if errors[i] else "Correct"
+            )
+        for width in (320, 390, 768, 960, 1440):
+            page.set_viewport_size({"width": width, "height": 860})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        with page.expect_download() as download:
+            page.locator("a[download]").click()
+        assert download.value.path().read_bytes() == (site / "invoice.zip").read_bytes()
+        browser.close()

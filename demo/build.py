@@ -52,7 +52,16 @@ def tool_reference(root, dest):
     (start / "index.html").write_text(
         guide.replace("{{version}}", escape(version)), encoding="utf-8"
     )
-    paths = ("", "start/", "tools/", "models/", "watch/", "one-order/", "sample.html")
+    paths = (
+        "",
+        "start/",
+        "tools/",
+        "models/",
+        "watch/",
+        "one-order/",
+        "invoice/",
+        "sample.html",
+    )
     urls = "\n".join(
         f"<url><loc>https://vishalbg02.github.io/AppWeft/{path}</loc></url>"
         for path in paths
@@ -195,6 +204,22 @@ def build(dest):
             names += ("film.jpg", "portrait.jpg")
         for name in names:
             shutil.copyfile(root / "demo" / folder / name, target / name)
+    invoice = root / "demo/invoice"
+    target = dest / "invoice"
+    target.mkdir(exist_ok=True)
+    version = json.loads((root / "server.json").read_text(encoding="utf-8"))["version"]
+    html = (invoice / "index.html").read_text(encoding="utf-8")
+    (target / "index.html").write_text(
+        html.replace("{{version}}", escape(version)), encoding="utf-8"
+    )
+    shutil.copyfile(invoice / "invoice.css", target / "invoice.css")
+    with ZipFile(dest / "invoice.zip", "w") as bundle:
+        for name in ("README.md", "contract.md", "events.csv", "review.json"):
+            bundle.writestr(
+                ZipInfo(f"invoice/{name}"),
+                (invoice / name).read_bytes(),
+                compress_type=ZIP_DEFLATED,
+            )
     order = dest / "one-order"
     order.mkdir(exist_ok=True)
     for name in ("index.html", "order.css", "film.mp4", "poster.jpg", "captions.vtt"):

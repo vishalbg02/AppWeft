@@ -1,0 +1,5 @@
+event,change_id,status,value_inr,draft_invoice_inr
+1,CO-17,pending,20000,36000
+2,CO-17,approved,20000,36000
+3,CO-17,approved,20000,42000
+4,CO-18,approved,20000,42000

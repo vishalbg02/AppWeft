@@ -1,0 +1,17 @@
+{
+  "key": "invoice-approval-example-v1",
+  "tasks": [
+    {
+      "target": "chatgpt",
+      "attachments": ["contract.md", "events.csv"],
+      "prompt": "Audit this synthetic billing export against the attached terms. For each event, show the approved contract value, expected invoice, actual draft and difference in INR. Explain which rows need correction. Do not change any files or initiate a payment.",
+      "output": "audit.md"
+    },
+    {
+      "target": "claude",
+      "attachments": ["contract.md", "events.csv"],
+      "prompt": "Recalculate all four draft totals from the terms and CSV. Compare your results with the previous audit. Report any disagreement and propose a regression test for each event. Explain why deduplicating by amount would fail. Keep the answer under 180 words.",
+      "output": "tests.md"
+    }
+  ]
+}
