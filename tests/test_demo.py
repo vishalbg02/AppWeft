@@ -308,7 +308,7 @@ def test_shop_launch(tmp_path):
         setup = page.locator("#setup-code")
         expect(setup).to_have_text(f"{launch} dashboard")
         page.locator("[data-setup=pip]").click()
-        expect(setup).to_have_text(f"python -m pip install appweft=={pkg['version']}")
+        expect(setup).to_have_text("python -m pip install --upgrade appweft")
         page.locator("[data-setup=tools]").click()
         expect(setup).to_have_text(f"{launch} tools")
         page.locator("[data-setup=config]").click()

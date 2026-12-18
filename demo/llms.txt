@@ -4,7 +4,7 @@
 
 ## Get started
 
-- [Python package](https://pypi.org/project/appweft/0.4.1/) – Install with `python -m pip install appweft==0.4.1` in a Python 3.11+ virtual environment. Run `appweft tools` to verify.
+- [Python package](https://pypi.org/project/appweft/) – Install with `python -m pip install --upgrade appweft` in a Python 3.11+ virtual environment. Run `appweft tools` to verify.
 - [MCP tool reference](https://vishalbg02.github.io/AppWeft/tools/) – All 13 tools with input descriptions and JSON examples.
 - [npm package](https://www.npmjs.com/package/appweft/v/0.4.1) – Verified launcher for Apple Silicon and Windows x64.
 

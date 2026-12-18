@@ -49,7 +49,7 @@ const [runner, flag, packageSpec] = dashboard.split(" ");
 const launcher = [runner, flag, packageSpec].join(" ");
 const setupModes = {
   dashboard: [dashboard, $("#setup-hint").textContent],
-  pip: ["python -m pip install appweft==" + packageSpec.split("@")[1], "Use an activated Python 3.11+ virtual environment. Then run appweft dashboard in your trusted project folder."],
+  pip: ["python -m pip install --upgrade appweft", "Use an activated Python 3.11+ virtual environment. Then run appweft dashboard in your trusted project folder."],
   tools: [launcher + " tools", "List all 13 tools without a model call. With pip, run appweft tools."],
   config: [
     JSON.stringify({mcpServers: {appweft: {

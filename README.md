@@ -9,7 +9,7 @@
 </p>
 <p align="center">
   <a href="#quick-start">Install</a> ·
-  <a href="https://www.npmjs.com/package/appweft/v/0.4.1">npm</a> · <a href="https://pypi.org/project/appweft/0.4.1/">PyPI</a> ·
+  <a href="https://www.npmjs.com/package/appweft/v/0.4.1">npm</a> · <a href="https://pypi.org/project/appweft/">PyPI</a> ·
   <a href="#try-with-npx">MCP config</a> ·
   <a href="#terminal-install">Python &amp; pip</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
@@ -119,17 +119,17 @@ npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz dashboard
 
 ### Terminal install
 
-**Python 3.11+** · In an activated virtual environment, install [App Weft from PyPI](https://pypi.org/project/appweft/0.4.1/) and check the 13 tools. For the dashboard, run `appweft dashboard` inside your trusted project folder. The [npm launcher](#try-with-npx) is an alternative for Node users. Choose one installation.
+**Python 3.11+** · In an activated virtual environment, install [App Weft from PyPI](https://pypi.org/project/appweft/) and check the 13 tools. For the dashboard, run `appweft dashboard` inside your trusted project folder. The [npm launcher](#try-with-npx) is an alternative for Node users. Choose one installation.
 
 ```sh
-python -m pip install appweft==0.4.1
+python -m pip install --upgrade appweft
 appweft tools
 ```
 
 <details>
-<summary>Verify the GitHub wheel with pip</summary>
+<summary>Verify the original 0.4.1 GitHub wheel with pip</summary>
 
-Use Python 3.11 or newer in an activated virtual environment. Run the same commands on macOS or Windows. The URL pins the published wheel and its SHA-256. Pip resolves Python dependencies separately.
+PyPI’s 0.4.1.post1 corrects the package description. Both builds have identical application files. Use Python 3.11 or newer in an activated virtual environment. Run the same commands on macOS or Windows. The URL pins the published wheel and its SHA-256. Pip resolves Python dependencies separately.
 
 ```sh
 python -m pip install "https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/appweft-0.4.1-py3-none-any.whl#sha256=a190ee669154b77a669b51589425caf0505810e00b871c612042c81e103b14d1"

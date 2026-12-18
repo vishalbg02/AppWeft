@@ -21,7 +21,7 @@ Use the [landscape video](https://vishalbg02.github.io/AppWeft/watch/app-weft.mp
 
 ## Discovery
 
-Link to the [interactive tool reference](https://vishalbg02.github.io/AppWeft/tools/) for inputs and copyable examples. Offer [npm](https://www.npmjs.com/package/appweft/v/0.4.1) for Node 20+ users on Apple Silicon and Windows x64 or [PyPI](https://pypi.org/project/appweft/0.4.1/) for Python 3.11+ environments. The [setup guide](https://vishalbg02.github.io/AppWeft/#install) includes both commands and an MCP configuration.
+Link to the [interactive tool reference](https://vishalbg02.github.io/AppWeft/tools/) for inputs and copyable examples. Offer [npm](https://www.npmjs.com/package/appweft/v/0.4.1) for Node 20+ users on Apple Silicon and Windows x64 or [PyPI](https://pypi.org/project/appweft/) for Python 3.11+ environments. The [setup guide](https://vishalbg02.github.io/AppWeft/#install) includes both commands and an MCP configuration.
 
 Use accurate phrases developers search for, such as “Claude Code Codex MCP server”, “ChatGPT Desktop local Codex thread” and “batch image generation”. Keep a working example next to each claim. [GitHub topics](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics) describe the implemented features.
 

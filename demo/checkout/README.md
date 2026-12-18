@@ -1,6 +1,6 @@
 # Can you catch the $5 checkout bug?
 
-Choose one setup. Use [npm](https://www.npmjs.com/package/appweft/v/0.4.1) with Node 20+ on Apple Silicon or Windows x64, or install [the Python CLI](https://pypi.org/project/appweft/0.4.1/) with `python -m pip install appweft==0.4.1` in a Python 3.11+ virtual environment. For npm, use `npx --yes appweft@0.4.1` wherever a command starts with `appweft`.
+Choose one setup. Use [npm](https://www.npmjs.com/package/appweft/v/0.4.1) with Node 20+ on Apple Silicon or Windows x64, or install [the Python CLI](https://pypi.org/project/appweft/) with `python -m pip install --upgrade appweft` in a Python 3.11+ virtual environment. For npm, use `npx --yes appweft@0.4.1` wherever a command starts with `appweft`.
 
 A store offers free delivery on orders of $50 or more. Someone ordering exactly $50 still pays a shipping fee. This example includes a deliberately failing test.
 

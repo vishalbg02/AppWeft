@@ -10,6 +10,8 @@ Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed a
 
 The [PyPI publisher](https://github.com/vishalbg02/AppWeft/actions/runs/50212634563) verified the immutable wheel and GitHub build provenance before uploading it. On macOS, the wheel retrieved by pip matched the GitHub wheel byte for byte. In an isolated Python 3.12 environment, `pip check` passed and MCP discovery matched the public npm launcher. Both clients listed 13 tools with 54 documented top-level parameters and returned an empty waiting queue for an empty project. The [npm checks](https://github.com/vishalbg02/AppWeft/actions/runs/50211170652) passed on macOS and Windows. Signed-in testing of 0.4.1 used macOS. The previous Windows account checks are documented below.
 
+The [0.4.1.post1 packaging run](https://github.com/vishalbg02/AppWeft/actions/runs/50214702870) updates the PyPI description to remove old 0.4.0 links. It compares all 26 other wheel files with the original, checks the metadata fields except the version and performs a clean install before publication. The original GitHub checksums apply only to the original downloads.
+
 The stdio test inspects public tool titles, hints, parameter descriptions, task and preset schemas, and the job summary returned by the screenshot planner. An inbox round trip exercises the waiting filter. A separate test puts a newer job above the waiting one and checks filtering before pagination. These are local checks. Glama calculates its own scores after inspection.
 
 ## 0.4.0 · December 18, 2026
