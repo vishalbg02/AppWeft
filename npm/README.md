@@ -7,3 +7,7 @@ This launcher requires Node 20 or newer. There are no npm dependencies or instal
 Use `tools` for discovery, `dashboard` for the app and `mcp` for stdio. Run inside a dedicated trusted project folder. Model calls send chosen files and context to the provider. Provider terms and usage limits apply.
 
 To remove the cached app, close it and delete only the corresponding version folder under `~/.appweft/releases`. Project output and job history are separate.
+
+## Try a local page comparison
+
+[Download the cover example](https://vishalbg02.github.io/AppWeft/cover.zip) and follow its README. With the sample server running, open the extracted `cover` folder and run `npx appweft call review "@review.json"`. Compare the original and candidate images at desktop and phone widths. This needs Chrome or Playwright Chromium and makes no model requests.

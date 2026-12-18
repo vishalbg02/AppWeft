@@ -17,6 +17,21 @@ def test_sample_is_static_and_resettable(tmp_path):
     subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
     site = tmp_path / "dist/site"
     root = build.parents[1]
+    with ZipFile(site / "cover.zip") as covers:
+        assert covers.testzip() is None
+        config = json.loads(covers.read("cover/review.json"))
+        assert config["url"] == "http://127.0.0.1:8765/"
+        assert config["selector"] == "#cover"
+        assert b'id="cover"' in covers.read("cover/site/index.html")
+        assert covers.read("cover/site/fox.png") == (root / "docs/fox.png").read_bytes()
+        assert (
+            covers.read("cover/" + config["candidates"][0])
+            == (root / "docs/crab.png").read_bytes()
+        )
+    for width in (390, 1440):
+        assert (site / f"cover/{width}-0.png").read_bytes() != (
+            site / f"cover/{width}-1.png"
+        ).read_bytes()
     assert (site / "dashboard.png").read_bytes() == (
         root / "docs/dashboard.png"
     ).read_bytes()

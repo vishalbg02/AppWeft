@@ -82,6 +82,24 @@ def build(dest):
     ):
         shutil.copyfile(root / file, dest / Path(file).name)
     tool_reference(root, dest)
+    (dest / "cover").mkdir(exist_ok=True)
+    for width in (390, 1440):
+        for index in (0, 1):
+            name = f"{width}-{index}.png"
+            shutil.copyfile(root / "demo/cover" / name, dest / "cover" / name)
+    with ZipFile(dest / "cover.zip", "w") as bundle:
+        for name, source in {
+            "site/index.html": "demo/cover/index.html",
+            "site/fox.png": "docs/fox.png",
+            "crab.png": "docs/crab.png",
+            "review.json": "demo/cover/review.json",
+            "README.md": "demo/cover/README.md",
+        }.items():
+            bundle.writestr(
+                ZipInfo(f"cover/{name}"),
+                (root / source).read_bytes(),
+                compress_type=ZIP_DEFLATED,
+            )
     models = dest / "models"
     models.mkdir(exist_ok=True)
     for name in (

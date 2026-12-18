@@ -88,8 +88,8 @@
 <ol><li><b>Claude reads the offer.</b> It compares <a href="gallery/offer.pdf">offer.pdf</a> with <a href="gallery/prices.xlsx">prices.xlsx</a> and writes <code>promise.md</code>.</li>
 <li><b>Codex checks the math against the code.</b> It inspects <code>shipping.py</code> and suggests an edit in <code>diagnosis.md</code>.</li>
 <li><b>Claude checks the suggestion.</b> It saves <code>cases.md</code>. You can apply the fix and rerun <code>python check.py</code>.</li></ol>
-<p>Inspect <a href="gallery/launch.json">launch.json</a> first. This sends sample files and thread context to the selected providers. Usage limits apply. With pip, replace <code>npx --yes appweft@0.4.1</code> with <code>appweft</code>.</p>
-<div class="command"><code>npx --yes appweft@0.4.1 call submit "@launch.json"</code><button>Copy</button></div>
+<p>Inspect <a href="gallery/launch.json">launch.json</a> first. This sends sample files and thread context to the selected providers. Usage limits apply. With pip, replace <code>npx --yes appweft@0.4.2</code> with <code>appweft</code>.</p>
+<div class="command"><code>npx --yes appweft@0.4.2 call submit "@launch.json"</code><button>Copy</button></div>
 </div></section>
 
 <section class="tint" id="models"><div class="wrap split">
@@ -102,6 +102,18 @@
 <div class="command"><code id="ask"></code><button>Copy</button></div>
 <small id="availability"></small><noscript>Enable JavaScript for the command builder or open the handoff guide.</noscript>
 </div></div></section>
+
+<section class="wrap comparison" id="compare">
+<div class="label">Try it locally · No model call</div>
+<h2>Which cover would you ship?</h2>
+<p>Compare the fox and the crab on the same page. App Weft took these screenshots at 1440 and 390 pixels. The original page still shows the fox.</p>
+<div class="covers">
+<figure><picture><source media="(max-width: 700px)" srcset="cover/390-0.png"><img src="cover/1440-0.png" alt="Paper Club cover with a folded orange fox" loading="lazy"></picture><figcaption>Original · Fox</figcaption></figure>
+<figure><picture><source media="(max-width: 700px)" srcset="cover/390-1.png"><img src="cover/1440-1.png" alt="Same Paper Club layout with a red paper crab" loading="lazy"></picture><figcaption>Candidate · Crab</figcaption></figure>
+</div>
+<div class="links"><a class="button" href="cover.zip" download>Try both covers ↓</a><a class="textlink" href="tools/#review">View the MCP tool ↗</a></div>
+<small>Includes the page, both images and instructions. Use App Weft 0.4.2+, Python and Chrome or Playwright Chromium.</small>
+</section>
 
 <section class="wrap more">
 <div class="label">More workflows</div><h2>What else can you hand off?</h2>
@@ -121,9 +133,9 @@
 <div class="choices" role="group" aria-label="Setup step">
 <button data-setup="start" aria-pressed="true">Start</button><button data-setup="tools" aria-pressed="false">Check tools</button><button data-setup="config" aria-pressed="false">MCP JSON</button>
 </div></div>
-<div class="command"><code id="setup-code">npx --yes appweft@0.4.1 dashboard</code><button aria-label="Copy setup">Copy</button></div>
+<div class="command"><code id="setup-code">npx --yes appweft@0.4.2 dashboard</code><button aria-label="Copy setup">Copy</button></div>
 <small id="setup-hint" aria-live="polite">Run in Terminal or PowerShell to open the local dashboard. Keep the terminal open while using it.</small>
-<small>Choose one install. <a href="https://www.npmjs.com/package/appweft/v/0.4.1">npm</a> needs Node 20+ on Apple Silicon or Windows x64. <a href="https://pypi.org/project/appweft/">PyPI</a> needs Python 3.11+. <a href="tools/">Browse all 13 tools ↗</a></small>
+<small>Choose one install. <a href="https://www.npmjs.com/package/appweft/v/0.4.2">npm</a> needs Node 20+ on Apple Silicon or Windows x64. <a href="https://pypi.org/project/appweft/">PyPI</a> needs Python 3.11+. <a href="tools/">Browse all 13 tools ↗</a></small>
 <div class="links"><a class="button" href="https://github.com/vishalbg02/AppWeft#quick-start">Mac &amp; Windows ↗</a><a class="textlink" href="https://github.com/vishalbg02/AppWeft#terminal-install">Python setup ↗</a></div></div>
 <div class="faq">
 <details open><summary>Where does my code go?</summary><p>The server runs locally. Connected clients can read project files and history. Prompts, selected files and thread context go to the providers you choose. <a href="https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md">Review permissions</a>.</p></details>

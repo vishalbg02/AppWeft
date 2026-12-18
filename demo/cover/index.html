@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'">
+  <title>Fold a friend · Paper Club</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: auto; max-width: 1290px; background: #f8f4e9; color: #1e3024; padding: 0 5%; font-family: system-ui, sans-serif }
+    header, footer { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 0 }
+    strong { font: bold 1.6rem Georgia, serif; letter-spacing: -.055em }
+    small { font: 600 .75rem monospace; letter-spacing: .08em; text-transform: uppercase }
+    main { border-block: 1px solid #1e3024; display: grid; grid-template-columns: 1fr 1.08fr; align-items: center; gap: 4vw; padding-block: 3vw }
+    h1 { font: 500 clamp(3.5rem,8vw,7rem)/.94 Georgia, serif; letter-spacing: -.065em; margin: .25em 0 }
+    p { font-size: clamp(1rem,1.6vw,1.35rem); line-height: 1.5; max-width: 29ch }
+    img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 48% 48% 1rem 1rem }
+    @media (max-width: 680px) {
+      main { grid-template-columns: 1fr; gap: 0; padding: 1.5rem 0 }
+      h1 { max-width: 8ch }
+      header, footer { padding: 1rem 0 }
+      img { aspect-ratio: 1.12 }
+    }
+  </style>
+</head>
+<body>
+  <header><strong>Paper Club</strong><small>Weekend kits</small></header>
+  <main>
+    <section>
+      <small>Collection № 01</small>
+      <h1>Fold a friend.</h1>
+      <p>One sheet of paper. Ten quiet minutes. A little animal to keep you company.</p>
+    </section>
+    <img id="cover" src="fox.png" alt="A folded paper animal">
+  </main>
+  <footer><small>Two kits · $50</small> Free delivery</footer>
+</body>
+</html>

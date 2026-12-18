@@ -1,6 +1,6 @@
 # Signing App Weft for distribution
 
-The 0.4.1 downloads have GitHub build attestations and no trusted publisher signatures. The Mac executable has an ad hoc signature, which does not identify a publisher. The Windows executable lacks an embedded Authenticode signature. Both MCP bundles are unsigned.
+The 0.4.2 downloads have GitHub build attestations and no trusted publisher signatures. The Mac executable has an ad hoc signature, which does not identify a publisher. The Windows executable lacks an embedded Authenticode signature. Both MCP bundles are unsigned.
 
 ## GitHub-only distribution
 

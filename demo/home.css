@@ -78,3 +78,11 @@ footer .wrap{padding:76px 0;gap:30px;flex-wrap:wrap}footer .links{margin:0}foote
 #setup-options .choices + .choices{margin-top:8px}
 #setup-code{white-space:pre-wrap;min-width:0;max-width:100%}
 #setup-hint{margin-top:12px}
+
+.comparison{padding:clamp(48px,7vw,92px) 0;border-bottom:1px solid var(--line)}
+.comparison p{max-width:62ch}
+.covers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,28px);margin:32px 0}
+.covers figure{margin:0;min-width:0}
+.covers img{border-radius:16px;border:1px solid var(--line);width:100%;aspect-ratio:8/5}
+.covers figcaption{font-size:clamp(13px,1.4vw,16px);font-weight:700;margin-top:10px}
+@media(max-width:700px){.covers img{aspect-ratio:390/844;border-radius:10px}}

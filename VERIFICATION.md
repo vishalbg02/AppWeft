@@ -6,6 +6,17 @@ Run the commands in the README from a clean checkout. The suite includes pytest,
 
 Tests cover stdio MCP discovery and calls, a shared queue, retry keys, changed attachments, cancellation, recovery, path restrictions, image batches and exports, PDF and spreadsheet extraction, desktop configuration, plugin generation and browser interactions. Chromium checks include a narrow viewport, visual edit selection, download integrity and local site image comparisons. Provider replies in the automated suite use fixtures. CI needs no provider credentials.
 
+## 0.4.2 · Page comparisons through MCP
+
+[Release source](https://github.com/vishalbg02/AppWeft/commit/f7ef14bf3a33296d0dc44336248d6cab9aa64730) · [Cross-platform build and attestations](https://github.com/vishalbg02/AppWeft/actions/runs/50243584897)
+
+- macOS passed 169 tests. Windows and Linux each passed 168 and skipped the macOS Swift SDK check. Both native packages and both extension bundles passed the browser capture test through MCP. The Windows handoff and Store discovery rehearsals used no live credentials.
+- The seven release files matched the build attestations for this revision. The Python wheel matched the source modules. All three ZIPs included the new setup guide.
+- On Apple Silicon, the built wheel and native executable each served the 13 tool descriptions over stdio. The [cover comparison](https://vishalbg02.github.io/AppWeft/#compare) produced four PNGs at 1440 × 900 and 390 × 844. The candidate changed the rendered pixels and left the source files unchanged.
+- A separate signed-in Mac run used the wheel to send the sample PDF and spreadsheet to Claude Code, check the shipping function with Codex, then verify the three boundary cases with Claude Code. Codex identified the $55 charge and proposed `cart >= 50`. The standalone executable found the same completed job. This run used sample files and the owner’s local clients.
+
+[PyPI](https://github.com/vishalbg02/AppWeft/actions/runs/50245046139) served the same wheel bytes as GitHub. A clean PyPI install also passed the cover exercise. The [MCP Registry publisher](https://github.com/vishalbg02/AppWeft/actions/runs/50245050235) published both extension digests. The public npm tarball matched the [launcher checksum](npm/release.json). The fresh and cached launcher returned the same 13 tool descriptions on Apple Silicon.
+
 ## 0.4.1 · MCP discovery
 
 The [PyPI publisher](https://github.com/vishalbg02/AppWeft/actions/runs/50212634563) verified the immutable wheel and GitHub build provenance before uploading it. On macOS, the wheel retrieved by pip matched the GitHub wheel byte for byte. In an isolated Python 3.12 environment, `pip check` passed and MCP discovery matched the public npm launcher. Both clients listed 13 tools with 54 documented top-level parameters and returned an empty waiting queue for an empty project. The [npm checks](https://github.com/vishalbg02/AppWeft/actions/runs/50211170652) passed on macOS and Windows. Signed-in testing of 0.4.1 used macOS. The previous Windows account checks are documented below.

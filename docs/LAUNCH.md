@@ -21,10 +21,18 @@ Use the [landscape video](https://vishalbg02.github.io/AppWeft/watch/app-weft.mp
 
 ## Discovery
 
-Link to the [interactive tool reference](https://vishalbg02.github.io/AppWeft/tools/) for inputs and copyable examples. Offer [npm](https://www.npmjs.com/package/appweft/v/0.4.1) for Node 20+ users on Apple Silicon and Windows x64 or [PyPI](https://pypi.org/project/appweft/) for Python 3.11+ environments. The [setup guide](https://vishalbg02.github.io/AppWeft/#install) includes both commands and an MCP configuration.
+Link to the [interactive tool reference](https://vishalbg02.github.io/AppWeft/tools/) for inputs and copyable examples. Offer [npm](https://www.npmjs.com/package/appweft/v/0.4.2) for Node 20+ users on Apple Silicon and Windows x64 or [PyPI](https://pypi.org/project/appweft/) for Python 3.11+ environments. The [setup guide](https://vishalbg02.github.io/AppWeft/#install) includes both commands and an MCP configuration.
 
 Use accurate phrases developers search for, such as “Claude Code Codex MCP server”, “ChatGPT Desktop local Codex thread” and “batch image generation”. Keep a working example next to each claim. [GitHub topics](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics) describe the implemented features.
 
 App Weft is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest), [Glama](https://glama.ai/mcp/servers/vishalbg02/AppWeft) and [mcp.tc](https://mcp.tc/i/app-weft). Before submitting to a new directory, check for an existing listing by repository and registry name. Count only publicly accessible listings.
 
 For future releases, update the version, bundle URLs and SHA-256 values in `server.json` after publishing the immutable GitHub release. Validate with `mcp-publisher validate`, then run **Publish MCP Registry entry** from main. It checks both files against the release metadata and uses GitHub OIDC. Check the public registry record before announcing the update.
+
+## Page comparison example
+
+[Compare the covers](https://vishalbg02.github.io/AppWeft/#compare) · [Download the exercise](https://vishalbg02.github.io/AppWeft/cover.zip) · [Read the MCP bug report and fix](https://github.com/vishalbg02/AppWeft/discussions/4)
+
+> Would you ship the fox or the crab? I built App Weft to let Claude Code and Codex check each other’s work. During testing, I found that my screenshot tool passed in Python and failed through MCP. The fix now checks the actual pixels over stdio. Try the two covers locally and see where the mobile crop changes. No model call required.
+
+For feedback, ask which image they chose and whether they connected from the terminal or a desktop client. Invite a [first-run report](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml) without private project data. Keep the example separate from adoption metrics.
