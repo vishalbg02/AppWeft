@@ -44,7 +44,15 @@ def tool_reference(root, dest):
         .replace("{{sections}}", "\n".join(sections))
     )
     (target / "index.html").write_text(page, encoding="utf-8")
-    paths = ("", "tools/", "models/", "watch/", "one-order/", "sample.html")
+    start = dest / "start"
+    start.mkdir(exist_ok=True)
+    for name in ("start.css", "start.js"):
+        shutil.copyfile(root / "demo/start" / name, start / name)
+    guide = (root / "demo/start/index.html").read_text(encoding="utf-8")
+    (start / "index.html").write_text(
+        guide.replace("{{version}}", escape(version)), encoding="utf-8"
+    )
+    paths = ("", "start/", "tools/", "models/", "watch/", "one-order/", "sample.html")
     urls = "\n".join(
         f"<url><loc>https://vishalbg02.github.io/AppWeft/{path}</loc></url>"
         for path in paths

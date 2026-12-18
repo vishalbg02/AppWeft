@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Get started with App Weft · Claude Code and Codex on Mac and Windows</title>
+  <meta name="description" content="Pick your computer and signed-in assistant. Check your local tools, catch a checkout bug and save the test cases with Claude Code or Codex.">
+  <link rel="canonical" href="https://vishalbg02.github.io/AppWeft/start/">
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="start.css">
+  <script src="start.js" defer></script>
+</head>
+<body data-version="{{version}}">
+<header><a class="brand" href="../"><img src="../logo.png" width="44" height="44" alt="">App Weft</a>
+  <nav><a href="../tools/">MCP tools</a><a href="https://github.com/vishalbg02/AppWeft">GitHub ↗</a></nav></header>
+<main>
+  <section class="intro">
+    <div><div class="label">First run &nbsp;/&nbsp; v{{version}}</div>
+    <h1>Catch a checkout bug.</h1>
+    <p>A shop promises free delivery from ₹500. Its code checks <code>total &gt; 500</code>. Get a second opinion and save the test cases in your own folder.</p>
+    <a href="../one-order/">Just exploring? Try the order demo without installing ↗</a></div>
+    <aside aria-label="Example order"><img src="../fox.png" alt="" width="115" height="115">
+      <div><small>Paper Fox · 2 kits</small><strong>₹500</strong><span>Delivery charged</span></div>
+    </aside>
+  </section>
+  <noscript><p>Use the <a href="https://github.com/vishalbg02/AppWeft#quick-start">written installation guide</a> if JavaScript is disabled.</p></noscript>
+  <div class="layout" id="guide" hidden>
+    <section class="panel" aria-label="Setup options">
+      <h2>Your setup</h2>
+      <label for="platform">Computer</label>
+      <select id="platform">
+        <option value="mac">Mac · Apple Silicon</option>
+        <option value="win">Windows · x64</option>
+        <option value="intel">Mac · Intel (Python)</option>
+      </select>
+      <label for="method">Run with</label>
+      <select id="method">
+        <option value="node">Node 20+ · npx</option>
+        <option value="python">Python 3.11+ · pip</option>
+        <option value="desktop">Desktop · ZIP</option>
+      </select>
+      <label for="route">Signed-in assistants</label>
+      <select id="route">
+        <option value="both">Claude Code → Codex</option>
+        <option value="reverse">Codex → Claude Code</option>
+        <option value="claude">Claude Code only</option>
+        <option value="codex">Codex only</option>
+      </select>
+      <p id="signin"></p>
+      <a href="../models/">Check model and effort options ↗</a>
+    </section>
+    <section aria-label="Your walkthrough">
+      <h2 id="heading" aria-live="polite"></h2>
+      <p id="prepare"></p>
+      <ol id="steps"></ol>
+      <div id="notice" role="status"></div>
+      <details><summary>How do I use this inside an assistant?</summary>
+        <p>App Weft runs a local Model Context Protocol (MCP) server. It gives a connected assistant tools to ask the other one a question, share chosen files and save the answer. The exercise above works without registering a server.</p>
+        <p>To connect, use the <a href="https://github.com/vishalbg02/AppWeft#quick-start">setup wizard</a> or <a href="https://github.com/vishalbg02/AppWeft#try-with-npx">MCP configuration</a> with the same trusted folder. Claude Code registration is project-specific. Codex registration is user-wide. Restart your client and look for App Weft in its MCP tools.</p>
+        <p>After the exercise finishes, try asking your connected assistant to “Use App Weft jobs to list my last two jobs. Show the saved filenames with status. Do not submit new work.” A host chat may use your plan. Checking jobs can restart stalled work.</p>
+      </details>
+      <details><summary>Stuck or waiting for a reply?</summary>
+        <p id="support"></p>
+        <p>Keep system protections enabled. If a binary is blocked, choose the Python route above. For a running job, check the queue before retrying. A timeout can leave the original request running.</p>
+        <a href="https://github.com/vishalbg02/AppWeft#quick-start">Full install and MCP configuration ↗</a>
+      </details>
+      <section class="finish"><h2>Did the tests catch it?</h2>
+        <p>Delivery should be charged at ₹499 and free at ₹500 and ₹501. The inclusive check is <code>total &gt;= 500</code>. Compare those answers with your file before using the suggestion.</p>
+        <div class="actions"><a href="../#shop">Try the full project →</a><a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Report your first run ↗</a></div>
+        <small>Feedback is public and optional. Leave out private files, paths and account details.</small>
+      </section>
+    </section>
+  </div>
+</main>
+<footer>If App Weft helped, <a href="https://github.com/vishalbg02/AppWeft">star the project on GitHub ↗</a></footer>
+</body>
+</html>

@@ -9,7 +9,7 @@
 <a href="https://www.tensorblock.co/mcp/servers/github-vishalbg02-appweft-5d40570e"><img alt="App Weft on TensorBlock MCP Index" src="https://mcp-index.tensorblock.co/v1/servers/github-vishalbg02-appweft-5d40570e/badge.svg"></a>
 </p>
 <p align="center">
-  <a href="#quick-start">Install</a> ·
+  <a href="https://vishalbg02.github.io/AppWeft/start/">Guided setup</a> · <a href="#quick-start">Install</a> ·
   <a href="https://www.npmjs.com/package/appweft/v/0.4.3">npm</a> · <a href="https://pypi.org/project/appweft/">PyPI</a> ·
   <a href="#try-with-npx">MCP config</a> ·
   <a href="#terminal-install">Python &amp; pip</a> ·
@@ -20,7 +20,7 @@
   <a href="#mcp-tools">MCP tools</a>
 </p>
 
-**One assistant reads the brief. The other checks the code.** On macOS and Windows, App Weft lets Claude Code and Codex share a thread, pass selected files and save reports or images directly in your project. Choose a model and reasoning effort for each step. The local [Model Context Protocol](https://modelcontextprotocol.io/) server uses your signed-in clients. Selected context goes to their providers and usage limits apply.
+**App Weft is a local MCP server for Claude Code and Codex.** On macOS and Windows, App Weft lets Claude Code and Codex share a thread, pass selected files and save reports or images directly in your project. Choose a model and reasoning effort for each step. [Model Context Protocol](https://modelcontextprotocol.io/) gives each assistant tools to ask the other for a review using your existing sign-ins. Selected context goes to their providers and usage limits apply.
 
 <p align="center">
 <a href="https://vishalbg02.github.io/AppWeft/#movie"><img src="demo/launch/film.jpg" alt="Watch the Paper Club launch. Two products cost $50 but the checkout charges $55." width="790"></a><br>
@@ -70,6 +70,8 @@ App Weft counts every step from zero, including steps without files. The command
 **No separate App Weft account or API key.** The local server sends selected content and thread context through the signed-in clients. Provider plans, limits and permissions apply. ChatGPT Desktop handoffs use a local Codex thread. Ordinary cloud chats are separate.
 
 ## Quick start
+
+**[Choose your setup and run a first test →](https://vishalbg02.github.io/AppWeft/start/)** Pick macOS or Windows, desktop ZIP, npx or pip, and the assistants you already use. One client can write the test cases. With two, the second checks the first answer. The guide shows what gets sent and which file to open.
 
 **Try the MCP server without installing anything.** Open [App Weft on Glama](https://glama.ai/mcp/servers/vishalbg02/AppWeft/schema), choose **Try in Browser**, leave the settings empty and select **Start Inspector**. Look for 13 tools. Select `jobs` and click **Execute** with the defaults. A fresh queue returns `{"result":[]}`. This runs on Glama. Keep private files and credentials out of the sandbox. For a review using your own assistants, continue with local setup.
 

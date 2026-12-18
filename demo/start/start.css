@@ -1,0 +1,73 @@
+@font-face{font-family:Manrope;src:url(../Manrope.ttf);font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#101937;--blue:#223bef;--body:#475673;--line:#dce4f4}
+body{margin:0;color:var(--ink);background:linear-gradient(#eef4ff,#fff 520px);font:550 16px/1.6 Manrope,system-ui,sans-serif}
+main,header,footer{width:min(1090px,90%);margin:auto}
+a{color:var(--blue);font-weight:750;text-underline-offset:4px}
+a:hover{color:#153391}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #0ba89f;outline-offset:4px}
+header,nav,.brand,.intro,aside,.actions{display:flex;align-items:center;gap:24px}
+header,.intro{justify-content:space-between}
+header{height:90px}
+header a{text-decoration:none;color:var(--ink)}
+.brand{gap:9px;font-size:23px;letter-spacing:-.05em;font-weight:800}
+.intro{padding:56px 0 65px}
+.intro>div{max-width:720px}
+.label{font-weight:800;font-size:13px;color:var(--blue);text-transform:uppercase;letter-spacing:.11em}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.14}
+h1{font-size:clamp(41px,5vw,69px);letter-spacing:-.067em;margin:13px 0 20px}
+p{color:var(--body);margin:9px 0 15px}
+.intro p{font-size:19px;max-width:610px}
+aside{position:relative;min-width:293px;gap:10px;background:#fff;box-shadow:0 24px 70px #17286515;transform:rotate(3deg);padding:20px;border-radius:19px;border:1px solid var(--line)}
+aside small,aside strong,aside span{display:block}
+aside strong{font-size:35px;letter-spacing:-.05em}
+aside span{font-size:13px;font-weight:750;color:#963505}
+aside img{object-fit:contain}
+.layout:not([hidden]){display:grid;grid-template-columns:310px minmax(0,1fr);align-items:start;gap:clamp(38px,6vw,90px)}
+.panel{background:white;border:1px solid var(--line);box-shadow:0 12px 50px #17286509;padding:27px;border-radius:20px;position:sticky;top:20px}
+.panel h2{font-size:23px}
+h2{font-size:30px;letter-spacing:-.04em}
+label{display:block;font-size:14px;color:var(--body);margin:20px 0 6px;font-weight:700}
+select{background:#f7f9ff;border:1px solid #cfd9ea;border-radius:9px;width:100%;font:inherit;font-weight:700;color:var(--ink);padding:10px 7px;cursor:pointer}
+.panel p,.panel a,small{display:block;font-size:14px}
+.panel p{margin-top:25px}
+ol{list-style:none;padding:0;counter-reset:step}
+li{position:relative;padding:24px 0 24px 51px;border-top:1px solid var(--line)}
+li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:20px;width:34px;text-align:center;line-height:34px;border-radius:50%;background:#e4edff;color:var(--blue);font-weight:800}
+li a{display:inline-block;margin-right:15px}
+h3{font-size:20px;letter-spacing:-.03em}
+code{font:500 .94em/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.command{display:flex;align-items:start;gap:12px;background:var(--ink);color:#eff5ff;padding:16px;border-radius:12px}
+.command code{flex:1;white-space:pre-wrap;min-width:0;user-select:all}
+button{color:#6ff7df;background:#1f3054;border:1px solid #435578;font:750 13px Manrope,system-ui,sans-serif;border-radius:6px;min-height:36px;padding:0 11px;cursor:pointer}
+button:hover{background:#314569}
+details{padding:18px 0;border-block:1px solid var(--line);overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:800}
+.finish{padding:28px;background:#edf9f7;border-radius:18px;margin-top:38px}
+.actions{flex-wrap:wrap;gap:10px 24px}
+.finish small{color:var(--body);margin-top:16px}
+footer{text-align:center;padding:54px 0}
+#notice{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:950px){
+ aside{display:none}
+ .layout:not([hidden]){grid-template-columns:280px minmax(0,1fr);gap:28px}
+ .panel{padding:18px}
+ li{padding-left:0}
+ h3{padding:2px 0 4px 45px}
+}
+@media(max-width:760px){
+ .layout:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .intro{padding:28px 0 34px}
+ .intro p{font-size:17px}
+ .panel{position:static}
+ h2{font-size:25px}
+ header{font-size:13px;gap:10px;height:70px}
+ nav{gap:12px}
+ .brand{font-size:18px;gap:5px}
+ .brand img{width:30px;height:30px}
+ .command{flex-direction:column;align-items:stretch;gap:12px;padding:14px}
+ .command code{font-size:14px}
+ .command button{min-height:42px}
+ .finish{padding:18px}
+}
+@media(max-height:570px){.panel{position:static}}

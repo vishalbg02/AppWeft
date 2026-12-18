@@ -1,15 +1,13 @@
 # Finding the first App Weft users
 
-Start with developers who already use Claude Code and Codex. Show them a single trip from a prompt to a file they can open. Make the route through a local desktop thread clear before anyone installs the app.
+## First ten successful runs and 25 stars
 
-## A first-week experiment
+Start at the [guided setup](https://vishalbg02.github.io/AppWeft/start/). Developers can try one assistant or have a second review the result. The [order replay](https://vishalbg02.github.io/AppWeft/one-order/) is a short exercise for anyone without a signed-in assistant.
 
-1. **Day 1.** Share the [41-second handoff](https://vishalbg02.github.io/AppWeft/watch/) with the reproducible checkout example. The film combines a real run’s edited transcript with dashboard footage. The [sample workspace](https://vishalbg02.github.io/AppWeft/sample.html) uses simulated data.
-2. **Days 2–3.** Invite five developers who already use both clients to try the README exercise, including users on both platforms. Ask what they expected, where they got stuck and whether they finished without help. Collect feedback through the [first-run form](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml). Do not request private logs.
-3. **Days 4–5.** Fix the most common setup problem. Ask the same testers to use App Weft on a second day for a task of their choice. Count repeat use only when they confirm it.
-4. **Days 6–7.** Share a reproducible example in an appropriate developer community after checking its rules. For [Show HN](https://news.ycombinator.com/showhn.html), link to something people can try and stay available to answer technical questions. Avoid coordinated voting, paid stars and mass messages.
-
-A useful first milestone is five independent testers, three successful two-way handoffs and two people who choose to use it again. These are targets. Compare [GitHub traffic](https://github.com/vishalbg02/AppWeft/graphs/traffic) and stars weekly. Run `python distribution/stats.py` with an authenticated GitHub CLI for a snapshot. GitHub reports [views and clones over 14 days](https://docs.github.com/en/rest/metrics/traffic). Overlapping windows must not be added together. Downloads and clones can include bots, CI, maintainers and repeated installs.
+1. Verify the setup links on GitHub, the project site and free directories. Track pending submissions separately from searchable listings. Keep submissions transparent about authorship, data sharing and client requirements.
+2. Check the [first-run reports](https://github.com/vishalbg02/AppWeft/issues?q=is%3Aissue%20%22%5BFirst%20run%5D%22%20in%3Atitle) for setup problems. Reproduce the most common blocker on the affected platform, add a regression test and improve that step. Never ask for private logs.
+3. Run `python distribution/stats.py` with the authenticated GitHub CLI. The first goal counts distinct external GitHub accounts that voluntarily report an answer, a saved file, a completed handoff or repeat use via the [form](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml). Manually review responses before describing a milestone. Sample views, install attempts and connection checks do not qualify. A missing report tells us nothing about private usage.
+4. Track 25 GitHub stars as a separate goal. Invite a star after a successful exercise. Avoid trading stars, incentives or mass outreach. Compare [traffic](https://github.com/vishalbg02/AppWeft/graphs/traffic) and referrers weekly. Never sum overlapping 14-day windows or treat download and clone counts as individual users.
 
 ## Demo assets
 

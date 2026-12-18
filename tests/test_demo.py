@@ -452,3 +452,82 @@ def test_one_order_example(tmp_path):
             download.value.path().read_bytes() == (site / "one-order.zip").read_bytes()
         )
         browser.close()
+
+
+def test_first_run_paths(tmp_path):
+    build = Path(__file__).resolve().parents[1] / "demo/build.py"
+    subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
+    site = tmp_path / "dist/site"
+    version = json.loads((site / "server.json").read_text())["version"]
+    assert "/AppWeft/start/" in (site / "sitemap.xml").read_text()
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=site.parent)
+    )
+    with running(server), sync_playwright() as p:
+        browser = p.chromium.launch(
+            **(
+                {}
+                if Path(p.chromium.executable_path).exists()
+                else {"channel": "chrome"}
+            )
+        )
+        page = browser.new_page(permissions=["clipboard-read", "clipboard-write"])
+        page.set_default_timeout(5000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{server.server_port}/site/start/")
+        for platform, suffix in [("mac", "macOS-arm64"), ("win", "Windows-amd64")]:
+            page.select_option("#platform", platform)
+            for method in ("node", "desktop", "python"):
+                page.select_option("#method", method)
+                for route, targets in [
+                    ("both", ["claude", "codex"]),
+                    ("reverse", ["codex", "claude"]),
+                    ("claude", ["claude"]),
+                    ("codex", ["codex"]),
+                ]:
+                    page.select_option("#route", route)
+                    commands = page.locator(".command code").all_text_contents()
+                    if method == "desktop":
+                        assert (
+                            page.locator("#steps a")
+                            .first.get_attribute("href")
+                            .endswith(f"/v{version}/App-Weft-{version}-{suffix}.zip")
+                        )
+                        assert len(commands) == len(targets) + (platform == "mac")
+                    else:
+                        if method == "node":
+                            assert commands[0] == f"npx --yes appweft@{version} tools"
+                        else:
+                            assert commands[1].endswith(
+                                " -m pip install appweft==" + version
+                            )
+                            assert commands[2] == (
+                                r".\.venv\Scripts\appweft.exe tools"
+                                if platform == "win"
+                                else "./.venv/bin/appweft tools"
+                            )
+                        asks = [
+                            command.split(" ask ")[1]
+                            for command in commands
+                            if " ask " in command
+                        ]
+                        assert [ask.split()[0] for ask in asks] == targets
+                        assert "--output tests.md" in asks[-1]
+                        assert ("--attach policy.md" in asks[-1]) == (len(targets) == 2)
+                    page.set_viewport_size({"width": 320, "height": 840})
+                    assert page.evaluate(
+                        "document.documentElement.scrollWidth<=innerWidth"
+                    )
+        page.select_option("#platform", "intel")
+        expect(page.locator("#method")).to_be_disabled()
+        expect(page.locator("#method")).to_have_value("python")
+        page.locator(".command button").first.click()
+        assert (
+            page.evaluate("navigator.clipboard.readText()") == "python3 -m venv .venv"
+        )
+        for width in (390, 768, 1440):
+            page.set_viewport_size({"width": width, "height": 880})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors
+        browser.close()
