@@ -136,12 +136,12 @@ def test_public_video_assets(tmp_path):
         html.split('type="application/ld+json">')[1].split("</script>")[0]
     )
     assert metadata["@type"] == "VideoObject"
-    assert metadata["contentUrl"] == metadata["url"] + "app-weft.mp4?v=2"
+    assert metadata["contentUrl"] == metadata["url"] + "app-weft.mp4?v=041"
     assert 'src="captions.vtt"' in html
     assert "00:00:40.500" in (watch / "captions.vtt").read_text(encoding="utf-8")
     for stem in ("app-weft", "app-weft-vertical"):
-        assert f'src="{stem}.mp4?v=2"' in html
-        assert f'href="{stem}.mp4?v=2" download' in html
+        assert f'src="{stem}.mp4?v=041"' in html
+        assert f'href="{stem}.mp4?v=041" download' in html
         data = (watch / f"{stem}.mp4").read_bytes()
         assert data[4:8] == b"ftyp"
         assert data.index(b"moov") < data.index(b"mdat")
@@ -307,6 +307,8 @@ def test_shop_launch(tmp_path):
         launch = f"npx --yes {spec}"
         setup = page.locator("#setup-code")
         expect(setup).to_have_text(f"{launch} dashboard")
+        page.locator("[data-setup=pip]").click()
+        expect(setup).to_have_text(f"python -m pip install appweft=={pkg['version']}")
         page.locator("[data-setup=tools]").click()
         expect(setup).to_have_text(f"{launch} tools")
         page.locator("[data-setup=config]").click()
@@ -336,4 +338,16 @@ def test_shop_launch(tmp_path):
         expect(page.locator("#ask")).not_to_contain_text("--effort")
         page.locator("[data-agent=codex]").click()
         expect(page.locator("#ask")).to_contain_text("--model gpt-6.2-sol --effort low")
+        page.goto(f"http://127.0.0.1:{server.server_port}/site/tools/#asset_plan")
+        expect(page.locator("#asset_plan")).to_be_visible()
+        expect(page.locator("section")).to_have_count(13)
+        page.locator("#filter").fill("ask_claude")
+        expect(page.locator("#matches")).to_have_text("1 tool")
+        page.locator("#filter").fill("zz-missing")
+        expect(page.locator("#empty")).to_be_visible()
+        page.locator(".paths a[href='#submit']").click()
+        expect(page.locator("#submit")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        example = json.loads(page.locator("#submit pre").inner_text())
+        assert example["sample"] and len(example["tasks"]) == 2
         browser.close()

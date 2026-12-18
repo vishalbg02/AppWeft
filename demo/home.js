@@ -49,7 +49,8 @@ const [runner, flag, packageSpec] = dashboard.split(" ");
 const launcher = [runner, flag, packageSpec].join(" ");
 const setupModes = {
   dashboard: [dashboard, $("#setup-hint").textContent],
-  tools: [launcher + " tools", "Run in Terminal or PowerShell to list all 13 tools without sending a prompt."],
+  pip: ["python -m pip install appweft==" + packageSpec.split("@")[1], "Use an activated Python 3.11+ virtual environment. Then run appweft dashboard in your trusted project folder."],
+  tools: [launcher + " tools", "List all 13 tools without a model call. With pip, run appweft tools."],
   config: [
     JSON.stringify({mcpServers: {appweft: {
       command: runner,
@@ -91,7 +92,7 @@ function configure(name) {
   for (const value of agent === "claude" ? ["sonnet","opus","haiku"] : ["gpt-6.2-sol"])
     model.add(new Option(value,value));
   model.selectedIndex = 1;
-  $("#availability").textContent = "Examples from the paper shop. Check your own options with " + launcher + " models " + agent + ". Run inside the extracted folder. Only the command preview changes here.";
+  $("#availability").textContent = "Examples from the paper shop. Check your own options with " + launcher + " models " + agent + ". Run inside the extracted folder. With pip, replace " + launcher + " with appweft. This page only previews commands.";
   levels();
 }
 model.onchange = levels;

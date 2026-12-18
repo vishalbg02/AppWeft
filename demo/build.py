@@ -1,8 +1,58 @@
 """Publish the sample dashboard and selected public demo assets."""
 
+import json
 import shutil
+from html import escape
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+
+def tool_reference(root, dest):
+    source = root / "demo/tools"
+    target = dest / "tools"
+    target.mkdir(exist_ok=True)
+    for name in ("tools.css", "tools.js", "catalog.json", "examples.json"):
+        shutil.copyfile(source / name, target / name)
+    catalog = json.loads((source / "catalog.json").read_text(encoding="utf-8"))
+    examples = json.loads((source / "examples.json").read_text(encoding="utf-8"))
+    version = json.loads((root / "server.json").read_text(encoding="utf-8"))["version"]
+    links, sections = [], []
+    for name, args in examples.items():
+        tool = catalog[name]
+        schema = tool["inputSchema"]
+        fields = []
+        for key, prop in schema["properties"].items():
+            required = " · required" if key in schema.get("required", []) else ""
+            fields.append(
+                f"<dt>{escape(key)}{required}</dt><dd>{escape(prop['description'])}</dd>"
+            )
+        title = escape(tool["title"])
+        description = escape(tool["description"])
+        code = escape(json.dumps(args, ensure_ascii=False, indent=2), quote=False)
+        name = escape(name)
+        links.append(f'<a href="#{name}">{name}</a>')
+        sections.append(f'''<section id="{name}">
+<a class="label" href="#{name}"># {name}</a><h2>{title}</h2><p>{description}</p>
+<pre>{code}</pre>
+<div class="row"><code>appweft call {name} "@params.json"</code><button hidden aria-label="Copy {name} JSON">Copy JSON</button></div>
+<details><summary>Parameters ({len(fields)})</summary><dl>{"".join(fields)}</dl></details>
+</section>''')
+    template = (source / "index.html").read_text(encoding="utf-8")
+    page = (
+        template.replace("{{version}}", escape(version))
+        .replace("{{links}}", "\n".join(links))
+        .replace("{{sections}}", "\n".join(sections))
+    )
+    (target / "index.html").write_text(page, encoding="utf-8")
+    paths = ("", "tools/", "models/", "watch/", "sample.html")
+    urls = "\n".join(
+        f"<url><loc>https://vishalbg02.github.io/AppWeft/{path}</loc></url>"
+        for path in paths
+    )
+    (dest / "sitemap.xml").write_text(
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
+        encoding="utf-8",
+    )
 
 
 def build(dest):
@@ -31,6 +81,7 @@ def build(dest):
         "NOTICE",
     ):
         shutil.copyfile(root / file, dest / Path(file).name)
+    tool_reference(root, dest)
     models = dest / "models"
     models.mkdir(exist_ok=True)
     for name in (

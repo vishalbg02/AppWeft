@@ -9,7 +9,8 @@
 </p>
 <p align="center">
   <a href="#quick-start">Install</a> ·
-  <a href="#try-with-npx">npx &amp; MCP config</a> ·
+  <a href="https://www.npmjs.com/package/appweft/v/0.4.1">npm</a> · <a href="https://pypi.org/project/appweft/0.4.1/">PyPI</a> ·
+  <a href="#try-with-npx">MCP config</a> ·
   <a href="#terminal-install">Python &amp; pip</a> ·
   <a href="#claude-desktop-extension">Claude Desktop</a> ·
   <a href="https://vishalbg02.github.io/AppWeft/#movie">Watch the film</a> ·
@@ -37,7 +38,7 @@ The shop promises free delivery from $50. The fox kit costs $24 and the crab cos
 | Codex checks the shipping function against Claude’s calculation. It spots `>` where the offer requires `>=`. | `diagnosis.md` |
 | Claude Code independently checks the proposed change at $49, $50 and $51. | `cases.md` |
 
-With [Node 20+](#try-with-npx) and both clients signed in, unzip the example and open the `paper-club` folder in your terminal. Inspect [the three requests](demo/gallery/launch.json), then run the review.
+With [Node 20+](#try-with-npx) or [the Python CLI](#terminal-install) and both clients signed in, unzip the example and open the `paper-club` folder in your terminal. Inspect [the three requests](demo/gallery/launch.json), then run the review. With pip, replace `npx --yes appweft@0.4.1` with `appweft`.
 
 ```sh
 npx --yes appweft@0.4.1 call submit "@launch.json"
@@ -48,7 +49,7 @@ You control the edit. Run `python check.py` with Python 3 before and after chang
 
 **New in 0.4.1** · All 13 MCP tools have clearer parameter guidance. Search the queue by state, inspect structured results or [choose the model and effort](https://vishalbg02.github.io/AppWeft/models/) for each turn.
 
-[Generate a matching image batch](#generate-a-batch) · [Explore the dashboard](https://vishalbg02.github.io/AppWeft/sample.html) · [See all 13 tools](#mcp-tools) · [Watch the checkout review](https://vishalbg02.github.io/AppWeft/watch/)
+[Generate a matching image batch](#generate-a-batch) · [Explore the dashboard](https://vishalbg02.github.io/AppWeft/sample.html) · [Search all 13 tools and copy JSON examples](https://vishalbg02.github.io/AppWeft/tools/) · [Watch the checkout review](https://vishalbg02.github.io/AppWeft/watch/)
 
 **No separate App Weft account or API key.** The local server sends selected content and thread context through the signed-in clients. Provider plans, limits and permissions apply. ChatGPT Desktop handoffs use a local Codex thread. Ordinary cloud chats are separate.
 
@@ -118,8 +119,15 @@ npx --yes https://vishalbg02.github.io/AppWeft/appweft-0.4.1.tgz dashboard
 
 ### Terminal install
 
+**Python 3.11+** · In an activated virtual environment, install [App Weft from PyPI](https://pypi.org/project/appweft/0.4.1/) and check the 13 tools. For the dashboard, run `appweft dashboard` inside your trusted project folder. The [npm launcher](#try-with-npx) is an alternative for Node users. Choose one installation.
+
+```sh
+python -m pip install appweft==0.4.1
+appweft tools
+```
+
 <details>
-<summary>Already using Python? Install with pip</summary>
+<summary>Verify the GitHub wheel with pip</summary>
 
 Use Python 3.11 or newer in an activated virtual environment. Run the same commands on macOS or Windows. The URL pins the published wheel and its SHA-256. Pip resolves Python dependencies separately.
 
@@ -133,7 +141,7 @@ Expect 13 tools. Use `appweft dashboard` in a trusted project folder. For an MCP
 
 </details>
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Run this in Terminal on macOS or PowerShell on Windows. It downloads App Weft from GitHub, fetches Python if needed and installs dependencies from your configured Python package index.
+**Prefer uv?** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Run this in Terminal on macOS or PowerShell on Windows. It downloads App Weft from GitHub, fetches Python if needed and installs dependencies from your configured Python package index.
 
 ```sh
 uv tool install --no-config --python 3.12 https://github.com/vishalbg02/AppWeft/releases/download/v0.4.1/appweft-0.4.1-py3-none-any.whl
@@ -276,7 +284,7 @@ Use `-` as the prompt to read standard input. Plain output puts answers on stdou
 
 ### Choose a session, model and effort
 
-[![Claude Code and Codex model and effort selection in App Weft 0.4.0](demo/models/model-effort.jpg)](https://vishalbg02.github.io/AppWeft/models/)
+[![Choose a model and effort in Claude Code and Codex](demo/models/model-effort.jpg)](https://vishalbg02.github.io/AppWeft/models/)
 
 **[Watch the 21-second walkthrough](https://vishalbg02.github.io/AppWeft/models/)** · [Landscape MP4](https://vishalbg02.github.io/AppWeft/models/model-effort.mp4) · [Portrait MP4](https://vishalbg02.github.io/AppWeft/models/model-effort-vertical.mp4)
 
@@ -417,6 +425,8 @@ Check `appweft jobs JOB_ID`. Approve the first sample with **Resume** in the das
 Image creation and research require a compatible Codex build and account. The desktop adapter checks the completed turn for a generated image. The temporary CLI route expects a single PNG in that thread’s local generation directory. Aspect ratios and edit boxes guide the model. Verify actual dimensions and visual results before use.
 
 ## MCP tools
+
+[Search all tools, parameters and JSON examples](https://vishalbg02.github.io/AppWeft/tools/).
 
 Run `appweft tools` for descriptions of all 13 tools. Each operation accepts a JSON object through MCP or `appweft call TOOL "@params.json"`. Use `-` for stdin.
 

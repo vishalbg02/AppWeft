@@ -6,6 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import jsonschema
 import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -242,6 +243,21 @@ def test_mcp_round_trip(project):
         ):
             await session.initialize()
             tools = await session.list_tools()
+            reference = Path(__file__).resolve().parents[1] / "demo/tools"
+            catalog = json.loads(
+                (reference / "catalog.json").read_text(encoding="utf-8")
+            )
+            examples = json.loads(
+                (reference / "examples.json").read_text(encoding="utf-8")
+            )
+            assert set(catalog) == set(examples) == {t.name for t in tools.tools}
+            for tool in tools.tools:
+                assert catalog[tool.name] == {
+                    "title": tool.title,
+                    "description": tool.description,
+                    "inputSchema": tool.inputSchema,
+                }
+                jsonschema.validate(examples[tool.name], tool.inputSchema)
             assert {"submit", "status", "control", "jobs", "preview", "review"} <= {
                 t.name for t in tools.tools
             }

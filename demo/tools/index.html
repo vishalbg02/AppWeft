@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Claude Code and Codex MCP tools · JSON examples | App Weft</title>
+<meta name="description" content="Search 13 App Weft MCP tools. Try JSON examples for two-way code reviews, model discovery, image batches, screenshot planning and file exports.">
+<link rel="canonical" href="https://vishalbg02.github.io/AppWeft/tools/">
+<meta property="og:title" content="App Weft MCP tools · 13 examples for Claude Code and Codex">
+<meta property="og:image" content="https://vishalbg02.github.io/AppWeft/launch/film.jpg">
+<meta property="og:url" content="https://vishalbg02.github.io/AppWeft/tools/">
+<link rel="icon" href="../logo.png">
+<link rel="stylesheet" href="../home.css"><link rel="stylesheet" href="tools.css">
+<script src="tools.js" defer></script>
+</head><body>
+<header class="wrap"><a class="brand" href="../"><img src="../logo.png" width="49" height="46" alt="">App Weft</a>
+<a class="star" href="../#install">Get started ↗</a></header>
+<main class="wrap">
+<div class="label"><i></i> MCP reference &nbsp; / &nbsp; v{{version}}</div>
+<h1>Find a <em>tool.</em></h1>
+<p>Start a review, approve an image or bring back a file. Copy the JSON into your MCP client’s tool arguments. This page runs no commands.</p>
+<div class="paths"><a href="#ask_claude">Review a checkout →</a><a href="#submit">Generate a pair →</a><a href="#asset_plan">Plan images →</a></div>
+<div class="library">
+<aside><label for="filter">Search the tools</label><input id="filter" placeholder="Try “screenshot”" type="search" autocomplete="off">
+<small id="matches" role="status">13 tools</small><nav aria-label="MCP tools">{{links}}</nav>
+</aside>
+<div class="results">
+<div class="guide"><strong>Run locally</strong>
+<p>Choose <a href="../#install">npm or pip</a>. Save one example as <code>params.json</code> in a trusted project. Replace file paths, <code>JOB_ID</code> and <code>THREAD_ID</code> where shown. Use the job ID to inspect work and the thread ID for follow-ups.</p>
+<p><a href="../paper-club.zip">Download the sample shop ↓</a> · <a href="catalog.json">Input schemas</a></p>
+</div>
+<p hidden id="empty">No match. Try “jobs”, “model” or “image”.</p>
+{{sections}}
+</div></div></main>
+<footer><div class="wrap"><h2>How did it go?</h2><div class="links"><a class="button" href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Share feedback ↗</a><a href="https://github.com/vishalbg02/AppWeft">☆ Star on GitHub</a></div></div></footer>
+</body></html>

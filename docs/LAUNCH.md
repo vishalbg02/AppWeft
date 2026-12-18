@@ -21,6 +21,8 @@ Use the [landscape video](https://vishalbg02.github.io/AppWeft/watch/app-weft.mp
 
 ## Discovery
 
+Link to the [interactive tool reference](https://vishalbg02.github.io/AppWeft/tools/) for inputs and copyable examples. Offer [npm](https://www.npmjs.com/package/appweft/v/0.4.1) for Node 20+ users on Apple Silicon and Windows x64 or [PyPI](https://pypi.org/project/appweft/0.4.1/) for Python 3.11+ environments. The [setup guide](https://vishalbg02.github.io/AppWeft/#install) includes both commands and an MCP configuration.
+
 Use accurate phrases developers search for, such as “Claude Code Codex MCP server”, “ChatGPT Desktop local Codex thread” and “batch image generation”. Keep a working example next to each claim. [GitHub topics](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics) describe the implemented features.
 
 App Weft is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vishalbg02%2Fappweft/versions/latest), [Glama](https://glama.ai/mcp/servers/vishalbg02/AppWeft) and [mcp.tc](https://mcp.tc/i/app-weft). Before submitting to a new directory, check for an existing listing by repository and registry name. Count only publicly accessible listings.

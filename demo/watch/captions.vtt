@@ -36,5 +36,5 @@ attachment and reply.
 The $49, $50 and $51 checks all pass.
 
 00:00:36.300 --> 00:00:40.500
-Try App Weft on macOS or Windows.
+Try App Weft with npm or pip.
 github.com/vishalbg02/AppWeft

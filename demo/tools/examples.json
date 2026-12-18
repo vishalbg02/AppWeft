@@ -1,0 +1,15 @@
+{
+  "routing": {"target": "codex"},
+  "ask_claude": {"prompt": "Read the offer and price sheet. Does a fox and crab order qualify for free delivery?", "attachments": ["offer.pdf", "prices.xlsx"], "output": "promise.md"},
+  "ask_chatgpt": {"prompt": "Check shipping.py against Claude’s calculation. What does the customer pay at exactly $50?", "thread": "THREAD_ID", "attachments": ["shipping.py"], "output": "diagnosis.md"},
+  "submit": {"tasks": [{"kind": "image", "target": "codex", "prompt": "A folded paper fox on a cream studio backdrop.", "output": "fox.png"}, {"kind": "image", "target": "codex", "prompt": "A matching folded paper crab on a cream studio backdrop.", "output": "crab.png"}], "sample": true},
+  "jobs": {"state": "paused", "limit": 5},
+  "status": {"job": "JOB_ID", "wait": 10},
+  "preview": {"job": "JOB_ID", "index": 0},
+  "control": {"job": "JOB_ID", "action": "resume"},
+  "attachment": {"job": "JOB_ID", "name": "offer.pdf"},
+  "export": {"job": "JOB_ID", "index": 0, "output": "gallery/fox-copy.png"},
+  "presets": {"name": "Paper Club", "value": {"style": "Folded paper animals on a cream backdrop", "ratio": "1:1", "folder": "campaign"}},
+  "review": {"url": "http://localhost:3000/"},
+  "asset_plan": {"screenshot": "homepage.png", "target": "claude"}
+}

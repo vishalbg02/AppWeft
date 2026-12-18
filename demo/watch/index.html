@@ -13,7 +13,7 @@
   <meta property="og:description" content="One checkout bug, two assistants and a saved review. Watch a real MCP handoff and try the example yourself.">
   <meta property="og:image" content="https://vishalbg02.github.io/AppWeft/watch/app-weft.jpg">
   <meta property="og:image:alt" content="Claude Code meets Codex. One checkout bug. Two assistants. One shared thread.">
-  <meta property="og:video" content="https://vishalbg02.github.io/AppWeft/watch/app-weft.mp4?v=2">
+  <meta property="og:video" content="https://vishalbg02.github.io/AppWeft/watch/app-weft.mp4?v=041">
   <meta property="og:video:type" content="video/mp4">
   <meta property="og:video:width" content="1920">
   <meta property="og:video:height" content="1080">
@@ -28,7 +28,7 @@
     "uploadDate": "2026-12-17T22:28:00+05:30",
     "duration": "PT40.5S",
     "inLanguage": "en",
-    "contentUrl": "https://vishalbg02.github.io/AppWeft/watch/app-weft.mp4?v=2",
+    "contentUrl": "https://vishalbg02.github.io/AppWeft/watch/app-weft.mp4?v=041",
     "url": "https://vishalbg02.github.io/AppWeft/watch/"
   }
   </script>
@@ -55,15 +55,16 @@
       </div>
       <figure>
         <video controls playsinline preload="metadata" aria-label="Claude Code and Codex review shipping.py" aria-describedby="about">
-          <source media="(max-width: 560px) and (orientation: portrait)" src="app-weft-vertical.mp4?v=2" type="video/mp4">
-          <source src="app-weft.mp4?v=2" type="video/mp4">
+          <source media="(max-width: 560px) and (orientation: portrait)" src="app-weft-vertical.mp4?v=041" type="video/mp4">
+          <source src="app-weft.mp4?v=041" type="video/mp4">
           <track kind="captions" src="captions.vtt" srclang="en" label="English">
-          <a href="app-weft.mp4?v=2">Open the MP4</a>
+          <a href="app-weft.mp4?v=041">Open the MP4</a>
         </video>
-        <figcaption>MP4 · <a href="app-weft.mp4?v=2" download>Landscape ↓</a> · <a href="app-weft-vertical.mp4?v=2" download>Portrait ↓</a></figcaption>
+        <figcaption>MP4 · <a href="app-weft.mp4?v=041" download>Landscape ↓</a> · <a href="app-weft-vertical.mp4?v=041" download>Portrait ↓</a></figcaption>
       </figure>
     </section>
     <article>
+      <p>App Weft 0.4.1 · <a href="https://www.npmjs.com/package/appweft/v/0.4.1">npm</a> · <a href="https://pypi.org/project/appweft/0.4.1/">PyPI</a> · <a href="../#install">Copy the install command</a> · <a href="../tools/">MCP examples</a></p>
       <p id="about">Recorded on macOS with App Weft 0.3.0, Claude Code and ChatGPT Desktop’s local Codex runtime. The film pairs an edited transcript of a guided run with footage of the resulting dashboard. All steps are readable with the sound off. A separate Python check tested the change.</p>
       <details>
         <summary>Read the transcript</summary>
@@ -103,7 +104,7 @@
         </nav>
         <p>Extract the ZIP. Open a terminal in the folder containing <code>shipping.py</code> and <code>check.py</code>. With Python 3 installed, run <code>python3 check.py</code> on macOS or <code>py check.py</code> on Windows. The $50 case should fail.</p>
         <section id="terminal" aria-labelledby="terminal-title">
-          <small>Terminal · App Weft 0.4.0</small>
+          <small>Terminal · App Weft 0.4.1</small>
           <h3 id="terminal-title">Get two reviews from one command</h3>
           <p>Use a fresh copy of the <a href="checkout.zip" download>example ZIP</a>. After <a href="https://github.com/vishalbg02/AppWeft#terminal-install">installing the CLI</a>, sign in to both clients. Open the extracted checkout folder in your terminal and inspect <a href="https://github.com/vishalbg02/AppWeft/blob/main/demo/checkout/handoff.json">handoff.json</a>.</p>
           <pre><code>appweft call submit "@handoff.json"</code></pre>
