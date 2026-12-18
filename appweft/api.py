@@ -151,7 +151,7 @@ def operations(bridge):
             ),
         ] = False,
     ) -> dict[str, Any]:
-        """Discover models and session modes without sending a prompt. Pass a model id and one of its efforts to ask_chatgpt or ask_claude. Omit effort for an empty list, as with Haiku. Claude aliases depend on your plan. If modes is empty, read note before retrying. Only target=chatgpt with include_usage=true checks quota. Null usage means unknown."""
+        """Check available models and session modes before choosing an assistant. Only target=chatgpt with include_usage=true queries quota. Null usage means unknown. Claude returns suggested aliases. Empty modes means the client is unavailable, so read note first. To send a prompt, pass a returned model id to ask_chatgpt or ask_claude and omit effort if its efforts list is empty."""
         from . import desktop
         from .clients import availability
 
@@ -356,7 +356,7 @@ def operations(bridge):
             ),
         ] = "",
     ) -> dict[str, Any]:
-        """Change an existing job after checking status. Use submit for new work. Pause queued or running jobs between steps. Only waiting jobs accept reply with a nonblank answer. Resume paused, failed, cancelled or interrupted jobs. Both reply and resume can dispatch provider calls. Cancel leaves files and charges intact. Invalid transitions fail."""
+        """Pause, cancel, resume or answer an existing job. Check status before retrying, since invalid transitions fail. Pause stops between steps. Cancel cannot undo usage or files. Resume retries unfinished steps on paused, failed, cancelled or interrupted jobs. Only waiting jobs accept reply with a nonblank answer. Reply and resume can trigger provider calls. Use submit for new jobs."""
         bridge.reconcile()
         return compact(bridge.control(job, action, answer))
 
@@ -394,7 +394,7 @@ def operations(bridge):
         ],
         index: Index = 0,
     ) -> dict[str, Any]:
-        """Copy a completed job file from its verified archive. Choose a status step with an output and preserve its extension. For example, use index=1 for the second step even if the first has no file. An identical destination succeeds unchanged. Different content blocks the copy. Use preview to inspect an image without writing."""
+        """Restore one completed file from the local archive. Use the job id and zero-based step from status, counting steps without files too. For a second-step report, pass index=1 and a new .md output. Keep the original extension. Identical retries leave the file untouched. Different content fails without overwrite. Use preview for an image thumbnail."""
         item = bridge.inspect(job)["items"][index]
         if (
             item["state"] != "done"
@@ -448,7 +448,7 @@ def operations(bridge):
         effort: Effort = "",
         min_remaining: Reserve = 0,
     ) -> dict[str, Any]:
-        """Turn a project screenshot into suggested image placements, crops and prompts. Send one review PNG to the signed-in planner, using a model from routing for that target. Only target=chatgpt accepts a positive min_remaining. Planning uses quota and produces text. Poll status by job id. If prompts are ready, skip planning and generate images with submit."""
+        """Plan image placements, crops and prompts from one project screenshot. The signed-in planner receives the file and uses quota. Only target=chatgpt accepts a positive min_remaining. With a reserve set, unknown usage or any window at or below that percentage pauses the job before sending the prompt. Poll status by job id for the text plan. If prompts are ready, skip planning and use submit to generate images."""
         if Path(screenshot).suffix.lower() not in files.PICTURES:
             raise ValueError("Choose a project screenshot")
         prompt = (
@@ -598,7 +598,7 @@ def server(bridge):
             annotations=ToolAnnotations(
                 readOnlyHint=read_only,
                 destructiveHint=name in {"presets", "control", "desktop_mode"},
-                idempotentHint=read_only,
+                idempotentHint=read_only or name == "export",
                 openWorldHint=name
                 not in {"presets", "preview", "attachment", "export"},
             ),

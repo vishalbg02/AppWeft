@@ -204,7 +204,7 @@
   },
   "routing": {
     "title": "Discover model options",
-    "description": "Discover models and session modes without sending a prompt. Pass a model id and one of its efforts to ask_chatgpt or ask_claude. Omit effort for an empty list, as with Haiku. Claude aliases depend on your plan. If modes is empty, read note before retrying. Only target=chatgpt with include_usage=true checks quota. Null usage means unknown.",
+    "description": "Check available models and session modes before choosing an assistant. Only target=chatgpt with include_usage=true queries quota. Null usage means unknown. Claude returns suggested aliases. Empty modes means the client is unavailable, so read note first. To send a prompt, pass a returned model id to ask_chatgpt or ask_claude and omit effort if its efforts list is empty.",
     "inputSchema": {
       "properties": {
         "target": {
@@ -476,7 +476,7 @@
   },
   "control": {
     "title": "Update job",
-    "description": "Change an existing job after checking status. Use submit for new work. Pause queued or running jobs between steps. Only waiting jobs accept reply with a nonblank answer. Resume paused, failed, cancelled or interrupted jobs. Both reply and resume can dispatch provider calls. Cancel leaves files and charges intact. Invalid transitions fail.",
+    "description": "Pause, cancel, resume or answer an existing job. Check status before retrying, since invalid transitions fail. Pause stops between steps. Cancel cannot undo usage or files. Resume retries unfinished steps on paused, failed, cancelled or interrupted jobs. Only waiting jobs accept reply with a nonblank answer. Reply and resume can trigger provider calls. Use submit for new jobs.",
     "inputSchema": {
       "properties": {
         "job": {
@@ -594,7 +594,7 @@
   },
   "export": {
     "title": "Restore output",
-    "description": "Copy a completed job file from its verified archive. Choose a status step with an output and preserve its extension. For example, use index=1 for the second step even if the first has no file. An identical destination succeeds unchanged. Different content blocks the copy. Use preview to inspect an image without writing.",
+    "description": "Restore one completed file from the local archive. Use the job id and zero-based step from status, counting steps without files too. For a second-step report, pass index=1 and a new .md output. Keep the original extension. Identical retries leave the file untouched. Different content fails without overwrite. Use preview for an image thumbnail.",
     "inputSchema": {
       "properties": {
         "job": {
@@ -656,7 +656,7 @@
   },
   "asset_plan": {
     "title": "Plan website images",
-    "description": "Turn a project screenshot into suggested image placements, crops and prompts. Send one review PNG to the signed-in planner, using a model from routing for that target. Only target=chatgpt accepts a positive min_remaining. Planning uses quota and produces text. Poll status by job id. If prompts are ready, skip planning and generate images with submit.",
+    "description": "Plan image placements, crops and prompts from one project screenshot. The signed-in planner receives the file and uses quota. Only target=chatgpt accepts a positive min_remaining. With a reserve set, unknown usage or any window at or below that percentage pauses the job before sending the prompt. Poll status by job id for the text plan. If prompts are ready, skip planning and use submit to generate images.",
     "inputSchema": {
       "properties": {
         "screenshot": {
