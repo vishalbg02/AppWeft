@@ -1,0 +1,32 @@
+{
+  "key": "one-parcel-per-order-v1",
+  "tasks": [
+    {
+      "target": "claude",
+      "attachments": [
+        "policy.md",
+        "events.csv"
+      ],
+      "prompt": "Read the packing policy and payment delivery log. What should the dispatch queue contain after each row? Explain which identifier defines a shipment and why. Under 70 words.",
+      "output": "expected.md"
+    },
+    {
+      "target": "chatgpt",
+      "attachments": [
+        "packing.py"
+      ],
+      "prompt": "Check the handler against the previous answer. Show the counts after the three events. Propose a minimal SQLite fix for a fresh database, robust to restarts and concurrent deliveries. Keep the table and function names. Provide a single Python code block for the whole corrected file and a short note for existing databases. Do not execute anything.",
+      "output": "patch.md"
+    },
+    {
+      "target": "claude",
+      "attachments": [
+        "policy.md",
+        "events.csv",
+        "packing.py"
+      ],
+      "prompt": "Review the proposed patch independently. Give test cases for a replay after restart, a second order by the same buyer and concurrent retries. Explain the boundary of the guarantee. Under 110 words.",
+      "output": "review.md"
+    }
+  ]
+}

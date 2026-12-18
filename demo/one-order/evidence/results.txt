@@ -1,0 +1,5 @@
+packing after each delivery: [['BLR-1042'], ['BLR-1042', 'BLR-1042'], ['BLR-1042', 'BLR-1042', 'BLR-1043']]
+packing after ten concurrent deliveries of the same event: 10
+fixed after each delivery: [['BLR-1042'], ['BLR-1042'], ['BLR-1042', 'BLR-1043']]
+fixed after ten concurrent deliveries of the same event: 1
+PASS | duplicate reproduced and correction verified on fresh SQLite databases

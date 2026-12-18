@@ -28,6 +28,8 @@
 <a href="https://vishalbg02.github.io/AppWeft/paper-club.zip">Download the example</a>
 </p>
 
+**One order, ten packing requests.** [Run the Bengaluru demo](demo/one-order/) to reproduce a duplicate payment notification with Python and SQLite. Inspect the three assistant reports or run the test offline without an account.
+
 ### Can you catch the extra $5?
 
 The shop promises free delivery from $50. The fox kit costs $24 and the crab costs $26. At checkout the customer sees **$55**.

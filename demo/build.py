@@ -187,6 +187,25 @@ def build(dest):
             names += ("film.jpg", "portrait.jpg")
         for name in names:
             shutil.copyfile(root / "demo" / folder / name, target / name)
+    with ZipFile(dest / "one-order.zip", "w") as bundle:
+        for name in (
+            "README.md",
+            "policy.md",
+            "events.csv",
+            "review.json",
+            "packing.py",
+            "fixed.py",
+            "verify.py",
+            "evidence/expected.md",
+            "evidence/patch.md",
+            "evidence/review.md",
+            "evidence/results.txt",
+        ):
+            bundle.writestr(
+                ZipInfo(f"one-order/{name}"),
+                (root / "demo/one-order" / name).read_bytes(),
+                compress_type=ZIP_DEFLATED,
+            )
     with ZipFile(dest / "paper-club.zip", "w") as bundle:
         example = root / "demo/gallery"
         checkout = root / "demo/checkout"

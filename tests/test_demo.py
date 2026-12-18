@@ -384,3 +384,28 @@ def test_shop_launch(tmp_path):
         example = json.loads(page.locator("#submit pre").inner_text())
         assert example["sample"] and len(example["tasks"]) == 2
         browser.close()
+
+
+def test_one_order_example(tmp_path):
+    build = Path(__file__).resolve().parents[1] / "demo/build.py"
+    subprocess.run([sys.executable, str(build)], cwd=tmp_path, check=True)
+    site = tmp_path / "dist/site"
+    assert 'href="one-order.zip"' in (site / "index.html").read_text(encoding="utf-8")
+    with ZipFile(site / "one-order.zip") as archive:
+        assert archive.testzip() is None
+        assert all(
+            name.startswith("one-order/") and ".." not in name
+            for name in archive.namelist()
+        )
+        archive.extractall(tmp_path)
+    folder = tmp_path / "one-order"
+    tasks = json.loads((folder / "review.json").read_text(encoding="utf-8"))["tasks"]
+    assert [task["target"] for task in tasks] == ["claude", "chatgpt", "claude"]
+    for task in tasks:
+        assert all((folder / name).is_file() for name in task["attachments"])
+        assert not (folder / task["output"]).exists()
+        assert (folder / "evidence" / task["output"]).is_file()
+    output = subprocess.check_output(
+        [sys.executable, "verify.py"], cwd=folder, text=True, timeout=60
+    )
+    assert output == (folder / "evidence/results.txt").read_text(encoding="utf-8")
