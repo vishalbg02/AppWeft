@@ -14,9 +14,9 @@ appweft tools
 appweft dashboard
 ```
 
-Prefer Node? Run `npx --yes appweft@0.4.1 dashboard` with Node 20+ on Apple Silicon or Windows x64. The [npm launcher](https://www.npmjs.com/package/appweft/v/0.4.1) downloads the native GitHub ZIP and verifies its SHA-256 before extraction. Choose one installation.
+Prefer Node? Run `npx --yes appweft@0.4.2 dashboard` with Node 20+ on Apple Silicon or Windows x64. The [npm launcher](https://www.npmjs.com/package/appweft) downloads the native GitHub ZIP and verifies its SHA-256 before extraction. Choose one installation.
 
-For an MCP client, run the installed executable with `--project /absolute/path/to/project mcp`. Use the full executable path if the client cannot see your virtual environment. [Client setup and permissions](https://github.com/vishalbg02/AppWeft#quick-start).
+For a desktop MCP client, run `appweft config` from your trusted project to print absolute paths. For manual setup, run the installed executable with `--project /absolute/path/to/project mcp`. Use the full executable path if the client cannot see your virtual environment. [Client setup and permissions](https://github.com/vishalbg02/AppWeft#quick-start).
 
 ## Catch a $5 checkout bug
 
@@ -31,8 +31,6 @@ Claude Code reads the offer. Codex checks the shipping rule. Claude compares the
 
 The server runs locally. Connected clients can read project files and history. App Weft uses signed-in Claude Code and local Codex sessions. Ordinary ChatGPT Chat, Work and Claude Cowork tabs are separate. [Security guide](https://github.com/vishalbg02/AppWeft/blob/main/SECURITY.md).
 
-## Version 0.4.1.post1
+## Version 0.4.2
 
-This Python packaging update corrects the project description and install links. The application files are identical to [App Weft 0.4.1](https://github.com/vishalbg02/AppWeft/releases/tag/v0.4.1). Existing 0.4.1 installations need no change.
-
-<!-- mcp-name: io.github.vishalbg02/appweft -->
+The MCP `review` tool now runs Chromium outside the server event loop. Compare candidates at desktop and mobile sizes and pass a returned screenshot path to `asset_plan`. Capture needs Chrome or Playwright Chromium and a trusted loopback URL. It makes no model calls. The updated definitions describe the 13 tools, including the model and screenshot fields returned to your client.

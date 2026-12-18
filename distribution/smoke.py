@@ -212,7 +212,7 @@ async def check(base, extension=None):
 
 if __name__ == "__main__":
     (archive,) = Path("dist").glob(
-        f"App-Weft-0.4.1-{'macOS' if sys.platform == 'darwin' else 'Windows'}-*.zip"
+        f"App-Weft-0.4.2-{'macOS' if sys.platform == 'darwin' else 'Windows'}-*.zip"
     )
     with tempfile.TemporaryDirectory(prefix="App Weft ") as folder:
         base = Path(folder)

@@ -1,6 +1,6 @@
 [project]
 name = "appweft"
-version = "0.4.1"
+version = "0.4.2"
 description = "Local MCP bridge for Claude Code, ChatGPT Desktop and Codex"
 readme = "README.md"
 license = "Apache-2.0"

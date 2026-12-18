@@ -151,7 +151,7 @@ def operations(bridge):
             ),
         ] = False,
     ) -> dict[str, Any]:
-        """Discover session modes, models and effort options before sending work. For saved Codex usage set target to chatgpt and include_usage to true. Claude aliases are suggestions. Empty modes mean the client is unavailable. No prompt or job is created. Send a question with ask_claude or ask_chatgpt."""
+        """Find session types, model ids and supported effort levels before choosing an assistant. Use an effort listed for that model, or omit it for an empty list. Claude aliases are suggestions. Only chatgpt with include_usage reports usage windows. Empty modes signal an unavailable client. Use ask_claude or ask_chatgpt to send a prompt."""
         from . import desktop
         from .clients import availability
 
@@ -248,7 +248,7 @@ def operations(bridge):
         effort: Effort = "",
         min_remaining: Reserve = 0,
     ) -> dict[str, Any]:
-        """Send one text request to local Codex with ChatGPT sign-in. Saved mode keeps a Codex session. Temporary mode still shares selected files and App Weft thread context. Provider limits apply. Poll status by job id if unfinished. Use submit for images, research or batches. Ordinary Chat and Work are unavailable."""
+        """Send one text request to local Codex via ChatGPT sign-in. Temporary mode skips saved Codex history but still shares selected files and App Weft thread context. Use saved mode for min_remaining. Provider limits apply. Poll status by returned id after timeout. Use submit for batches, research or images. Ordinary Chat and Work are unavailable."""
         job = submit(
             [
                 Task(
@@ -448,7 +448,7 @@ def operations(bridge):
         effort: Effort = "",
         min_remaining: Reserve = 0,
     ) -> dict[str, Any]:
-        """Turn one screenshot into a website image brief. Pass a baseline PNG path from review as screenshot. The signed-in planner receives it and uses plan quota. Poll status with the returned job id for placements, crops and prompts. Approve the brief before generating images with submit."""
+        """Plan missing website images from a screenshot. Pass a review PNG path and choose a planner model from routing for that target. The signed-in planner receives the screenshot and uses quota. Poll status by job id for placements, crops and prompts. No images are generated. If prompts are ready, use submit directly."""
         if Path(screenshot).suffix.lower() not in files.PICTURES:
             raise ValueError("Choose a project screenshot")
         prompt = (
@@ -498,7 +498,7 @@ def operations(bridge):
             ),
         ] = "reviews",
     ) -> dict[str, Any]:
-        """Capture a trusted loopback page in Chromium at desktop and mobile widths. Writes PNGs to a new folder and returns paths and image slot details. With candidates, the first img matching selector changes only in the browser for each shot. No model call. Use preview for an existing job image or asset_plan for design advice."""
+        """Capture a trusted loopback page at desktop and mobile widths with Chrome or Playwright Chromium. Each call writes fresh PNGs under folder. Candidates replace the first img matching selector only in the browser. No model call. Use preview for a job image, asset_plan for suggestions or submit to generate images."""
         from .review import review_page
 
         return review_page(bridge.root, url, selector, candidates or [], folder)

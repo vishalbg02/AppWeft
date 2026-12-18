@@ -58,7 +58,7 @@ def sources():
 
 def save(data):
     # No logs, local files, full prompts, account details or untrusted strings in the archive.
-    summary = ["App Weft 0.4.1", data["platform"], data["utc"]]
+    summary = ["App Weft 0.4.2", data["platform"], data["utc"]]
     for step in data["checks"]:
         summary.append(f"{step['result']}  {step['name']}  ({step['seconds']}s)")
         summary.extend("    " + row for row in step["evidence"])
@@ -96,7 +96,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     platform_name = platform.system()
     suffix = "Windows-amd64" if platform_name == "Windows" else "macOS-arm64"
-    native = OUT / f"App-Weft-0.4.1-{suffix}.zip"
+    native = OUT / f"App-Weft-0.4.2-{suffix}.zip"
     native_exe = (
         OUT / "appweft" / ("appweft.exe" if platform_name == "Windows" else "appweft")
     )
@@ -179,7 +179,7 @@ def main():
         )
         run("tests", [PYTHON, "-m", "pytest", "-q"])
         if run("source-bundle", [PYTHON, "distribution/build.py"]):
-            with zipfile.ZipFile(OUT / "App-Weft-0.4.1.zip") as z:
+            with zipfile.ZipFile(OUT / "App-Weft-0.4.2.zip") as z:
                 folder = OUT / f"launcher-{time.time_ns()}"
                 z.extractall(folder)
             launcher = folder / "App Weft" / "start.py"
@@ -190,7 +190,7 @@ def main():
     else:
         built = True
     for path in [
-        OUT / "App-Weft-0.4.1.zip",
+        OUT / "App-Weft-0.4.2.zip",
         native,
         native.with_suffix(".mcpb"),
         native_exe,

@@ -16,7 +16,7 @@ from fieldcheck import ROOT, sha
 def build(rev, assets, output, label="Windows-amd64", *, store=False):
     if not re.fullmatch(r"[a-f0-9]{40}", rev):
         raise ValueError("Use a full commit ID")
-    native = assets / f"App-Weft-0.4.1-{label}.zip"
+    native = assets / f"App-Weft-0.4.2-{label}.zip"
     files = (native, native.with_suffix(".mcpb"))
     spec = {
         "commit": rev,
