@@ -34,6 +34,17 @@ jobs:
       - name: Include the versioned Node launcher
         working-directory: npm
         run: npm pack --ignore-scripts --pack-destination ../dist/site
+      # IndexNow fetches this public proof under /AppWeft/ only. The value
+      # must be a dedicated verification key, never an access token.
+      - name: Include optional IndexNow verification file
+        env:
+          INDEXNOW_KEY: ${{ secrets.APPWEFT_INDEXNOW_KEY }}
+        shell: bash
+        run: |
+          [[ -n "$INDEXNOW_KEY" ]] || exit 0
+          [[ "$INDEXNOW_KEY" =~ ^[a-f0-9]{32}$ ]] || exit 1
+          set -C
+          printf '%s' "$INDEXNOW_KEY" > "dist/site/$INDEXNOW_KEY.txt"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist/site
