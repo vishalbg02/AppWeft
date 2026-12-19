@@ -53,15 +53,15 @@
       <a href="https://github.com/vishalbg02/AppWeft/tree/main/demo/invoice">Inspect the sample files ↗</a>
     </div>
     <p>Extract the ZIP and open the <code>invoice</code> folder in Terminal or PowerShell. Review <code>review.json</code>. Both clients need to be signed in. The sample files and prior answer go to their providers. Plan limits apply.</p>
-    <p>With Node 20+ on Apple Silicon or Windows x64, run these commands. With the <a href="../start/">Python CLI</a>, replace <code>npx --yes appweft@{{version}}</code> with <code>appweft</code>.</p>
+    <p>With Node 20+ on Apple Silicon or Windows x64, run these commands. If you <a href="../start/?method=python">installed with pip</a>, activate that environment first and replace <code>npx --yes appweft@{{version}}</code> with <code>appweft</code>.</p>
     <div class="command"><code>npx --yes appweft@{{version}} call submit "@review.json"</code></div>
     <p>Replace <code>JOB_ID</code> with the returned <code>id</code> to check the same job.</p>
     <div class="command"><code>npx --yes appweft@{{version}} wait JOB_ID</code></div>
     <section class="finish">
       <h2>Check your reports</h2>
       <p>Look for corrections to rows 1 and 3. The final draft is correct. Adding both earlier errors together would overstate the problem.</p>
-      <div class="actions"><a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Share your result ↗</a><a href="https://github.com/vishalbg02/AppWeft">Star App Weft on GitHub ↗</a></div>
-      <small>Feedback is optional and public. Leave out real invoices, private paths and account details.</small>
+      <div class="actions"><a href="https://github.com/vishalbg02/AppWeft/discussions/9">Confirm a local result ↗</a><a href="https://github.com/vishalbg02/AppWeft">Star App Weft on GitHub ↗</a></div>
+      <small>Reactions are optional and public. <a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Report a problem</a> without private invoices or account details.</small>
     </section>
   </section>
 </main>

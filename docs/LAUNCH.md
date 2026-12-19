@@ -1,13 +1,15 @@
 # Finding the first App Weft users
 
-## First ten successful runs and 25 stars
+## First 100 users and 250 stars
 
 Start at the [guided setup](https://vishalbg02.github.io/AppWeft/start/). Developers can try one assistant or have a second review the result. The [order replay](https://vishalbg02.github.io/AppWeft/one-order/) is a short exercise for anyone without a signed-in assistant.
 
 1. Verify the setup links on GitHub, the project site and free directories. Track pending submissions separately from searchable listings. Keep submissions transparent about authorship, data sharing and client requirements.
 2. Check the [first-run reports](https://github.com/vishalbg02/AppWeft/issues?q=is%3Aissue%20%22%5BFirst%20run%5D%22%20in%3Atitle) for setup problems. Reproduce the most common blocker on the affected platform, add a regression test and improve that step. Never ask for private logs.
-3. Run `python distribution/stats.py` with the authenticated GitHub CLI. The first goal counts distinct external GitHub accounts that voluntarily report an answer, a saved file, a completed handoff or repeat use via the [form](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml). Manually review responses before describing a milestone. Sample views, install attempts and connection checks do not qualify. A missing report tells us nothing about private usage.
-4. Track 25 GitHub stars as a separate goal. Invite a star after a successful exercise. Avoid trading stars, incentives or mass outreach. Compare [traffic](https://github.com/vishalbg02/AppWeft/graphs/traffic) and referrers weekly. Never sum overlapping 14-day windows or treat download and clone counts as individual users.
+3. Run `python distribution/stats.py` with the authenticated GitHub CLI. Count distinct outside GitHub accounts across [the result thread](https://github.com/vishalbg02/AppWeft/discussions/9) and the [form](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml). Only a thumbs up (local answer or file) or a rocket (repeat use on another day) on the opening message counts. The form also accepts a completed handoff. An account counts once even if it uses both methods. A removed reaction can lower the count. Keep account IDs in memory only. Review responses before describing a milestone. Sample views, install attempts and connection checks do not qualify. A missing report tells us nothing about private usage.
+4. Track 250 GitHub stars as a separate goal. Invite a star after a successful exercise. Avoid trading stars, incentives or mass outreach. Compare [traffic](https://github.com/vishalbg02/AppWeft/graphs/traffic) and referrers weekly. Never sum overlapping 14-day windows or treat download and clone counts as individual users.
+
+GitHub reactions are public and voluntary. Use the report as a count of accounts reporting results, never as a monthly active user count. Exclude maintainer tests. If a data source is unavailable, leave the total unknown. [PyPI Stats](https://pypistats.org/faqs) filters known mirrors from its headline count but includes CI downloads. Keep it separate from GitHub traffic and check the date range of each source.
 
 ## Demo assets
 

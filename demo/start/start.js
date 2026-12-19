@@ -54,9 +54,14 @@ function render() {
   const win = platform === "win";
   const intel = platform === "intel";
   const method = byId("method");
-  if (intel) method.value = "python";
-  method.disabled = intel;
-  const [first, second] = routes[byId("route").value];
+  for (const option of method.options) {
+    option.disabled = intel && ["node", "desktop"].includes(option.value);
+  }
+  if (method.selectedOptions[0].disabled) method.value = "python";
+  const route = byId("route").value;
+  const [first, second] = routes[route];
+  byId("skip").hidden = method.value === "installed";
+  byId("skip").href = "?method=installed&route=" + route + "#guide";
   const terminal = win ? "PowerShell" : "Terminal";
   const source = names[first];
   const dashboardName = target => target === "codex" ? "ChatGPT Desktop (local Codex)" : names[target];
@@ -81,14 +86,17 @@ function render() {
     return;
   }
   const pip = method.value === "python";
+  const installed = method.value === "installed";
   const bin = win ? ".\\.venv\\Scripts\\" : "./.venv/bin/";
-  const cli = pip ? bin + (win ? "appweft.exe" : "appweft") : "npx --yes appweft@" + version;
+  const cli = installed ? "appweft" : pip ? bin + (win ? "appweft.exe" : "appweft") : "npx --yes appweft@" + version;
   byId("prepare").textContent = "Open " + terminal + " in a new, empty project folder. Run each step there. This exercise makes " + prompts + " after the tool and sign-in checks.";
   if (pip) {
     step("Create a virtual environment", "Use Python 3.11 or newer. No activation is needed.", (win ? "py -3" : "python3") + " -m venv .venv");
     step("Install from PyPI", "This installs App Weft and its dependencies inside .venv.", bin + (win ? "python.exe" : "python") + " -m pip install appweft==" + version);
   }
-  step("Check the tools", (pip ? "" : "Node 20+ downloads the launcher and native package on first use. ") + "Look for 13 tools including routing and status. No model request.", cli + " tools");
+  const prerequisite = installed ? "Use a terminal where appweft is on PATH. If you used pip in a virtual environment, activate it first. " :
+    pip ? "" : "Node 20+ downloads the launcher and native package on first use. ";
+  step("Check the tools", prerequisite + "Look for 13 tools including routing and status. No model request.", cli + " tools");
   step("Check your sign-in", "Look for authenticated = true under " + (second ? "both clients" : first) + ". Fix sign-in or installation errors for the selected clients before continuing. Keep this output private.", cli + " doctor");
   function ask(target, prompt, output, attach) {
     return cli + " ask " + target + ' "' + prompt + '"' + (attach ? " --attach policy.md" : "") + " --output " + output + " --key first-" + target + "-" + output.split(".")[0];
@@ -99,7 +107,19 @@ function render() {
   step("Inspect the result", "Check for completed jobs and saved files. To try a different route, start in another empty folder. Reusing the same key retrieves the original job.", cli + " overview");
   byId("support").textContent = "If a request times out, use " + cli + " wait JOB_ID with the job ID printed in your terminal. For edited prompts, use a new key and output path.";
 }
+byId("skip").addEventListener("click", event => {
+  event.preventDefault();
+  byId("method").value = "installed";
+  render();
+  byId("method").focus();
+  byId("guide").scrollIntoView();
+});
 for (const field of document.querySelectorAll("select")) field.addEventListener("change", render);
 if (navigator.platform.startsWith("Win")) byId("platform").value = "win";
+const params = new URLSearchParams(location.search);
+for (const id of ["method", "route"]) {
+  const field = byId(id);
+  if ([...field.options].some(option => option.value === params.get(id))) field.value = params.get(id);
+}
 render();
 byId("guide").hidden = false;

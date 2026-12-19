@@ -478,7 +478,7 @@ def test_first_run_paths(tmp_path):
         page.goto(f"http://127.0.0.1:{server.server_port}/site/start/")
         for platform, suffix in [("mac", "macOS-arm64"), ("win", "Windows-amd64")]:
             page.select_option("#platform", platform)
-            for method in ("node", "desktop", "python"):
+            for method in ("node", "desktop", "python", "installed"):
                 page.select_option("#method", method)
                 for route, targets in [
                     ("both", ["claude", "codex"]),
@@ -498,6 +498,10 @@ def test_first_run_paths(tmp_path):
                     else:
                         if method == "node":
                             assert commands[0] == f"npx --yes appweft@{version} tools"
+                        elif method == "installed":
+                            assert commands[:2] == ["appweft tools", "appweft doctor"]
+                            assert all(cmd.startswith("appweft ") for cmd in commands)
+                            assert commands[-1] == "appweft overview"
                         else:
                             assert commands[1].endswith(
                                 " -m pip install appweft==" + version
@@ -519,13 +523,42 @@ def test_first_run_paths(tmp_path):
                     assert page.evaluate(
                         "document.documentElement.scrollWidth<=innerWidth"
                     )
+        page.select_option("#method", "node")
         page.select_option("#platform", "intel")
-        expect(page.locator("#method")).to_be_disabled()
+        for option in ("node", "desktop"):
+            expect(page.locator(f"#method option[value={option}]")).to_be_disabled()
         expect(page.locator("#method")).to_have_value("python")
         page.locator(".command button").first.click()
         assert (
             page.evaluate("navigator.clipboard.readText()") == "python3 -m venv .venv"
         )
+        page.select_option("#route", "reverse")
+        page.locator("#skip").click()
+        expect(page.locator("#platform")).to_have_value("intel")
+        expect(page.locator("#method")).to_have_value("installed")
+        expect(page.locator("#heading")).to_have_text("Codex → Claude Code")
+        expect(page.locator("#skip")).to_be_hidden()
+        base = f"http://127.0.0.1:{server.server_port}/site/start/"
+        for query, method, route in [
+            ("?method=python", "python", "both"),
+            ("?method=invalid&route=__proto__", "node", "both"),
+            ("?method=installed&route=codex", "installed", "codex"),
+        ]:
+            page.goto(base + query)
+            expect(page.locator("#method")).to_have_value(method)
+            expect(page.locator("#route")).to_have_value(route)
+        commands = page.locator(".command code").all_text_contents()
+        assert len(commands) == 4 and commands[2].startswith("appweft ask codex ")
+        assert page.locator(".expected dd").all_text_contents() == [
+            "Charge delivery",
+            "Free delivery",
+            "Free delivery",
+        ]
+        expect(
+            page.locator(
+                '.finish a[href="https://github.com/vishalbg02/AppWeft/discussions/9"]'
+            )
+        ).to_be_visible()
         for width in (390, 768, 1440):
             page.set_viewport_size({"width": width, "height": 880})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")

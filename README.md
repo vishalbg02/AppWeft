@@ -77,6 +77,8 @@ App Weft counts every step from zero, including steps without files. The command
 
 **[Choose your setup and run a first test →](https://vishalbg02.github.io/AppWeft/start/)** Pick macOS or Windows, desktop ZIP, npx or pip, and the assistants you already use. One client can write the test cases. With two, the second checks the first answer. The guide shows what gets sent and which file to open.
 
+Already have `appweft` in your terminal? Pick [Claude Code](https://vishalbg02.github.io/AppWeft/start/?method=installed&route=claude), [Codex](https://vishalbg02.github.io/AppWeft/start/?method=installed&route=codex) or [both](https://vishalbg02.github.io/AppWeft/start/?method=installed&route=both). Check a free-delivery rule against three order totals and save the expected results in `tests.md`. The guide skips installation.
+
 **Try the MCP server without installing anything.** Open [App Weft on Glama](https://glama.ai/mcp/servers/vishalbg02/AppWeft/schema), choose **Try in Browser**, leave the settings empty and select **Start Inspector**. Look for 13 tools. Select `jobs` and click **Execute** with the defaults. A fresh queue returns `{"result":[]}`. This runs on Glama. Keep private files and credentials out of the sandbox. For a review using your own assistants, continue with local setup.
 
 Sign in to the assistants you use. For desktop apps, open Claude Desktop’s **Code** tab or ChatGPT Desktop’s **local Codex** mode once. For a two-way handoff, sign in to both. [Terminal clients work too](#terminal-install).
@@ -102,7 +104,7 @@ With both clients connected, paste this into Claude Code and approve the tool re
 
 Open `weft-check.txt` in the project. Look for **735**. Use a fresh filename for a second run. App Weft won’t overwrite an existing file.
 
-[How far did you get?](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml) You can share a public first-run report without uploading your files or chats. If the handoff helped, [star App Weft](https://github.com/vishalbg02/AppWeft).
+Got a local answer or file? [Confirm it with a public GitHub reaction](https://github.com/vishalbg02/AppWeft/discussions/9) or [report a setup problem](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml). Both are optional. App Weft sends no usage telemetry.
 
 ### Try with npx
 
@@ -544,7 +546,7 @@ Build the public sample with `python demo/build.py`, then serve `dist/site` with
 
 ## Community
 
-If App Weft helped you finish a task, [star the project](https://github.com/vishalbg02/AppWeft) or [tell us how your first handoff went](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml). A report of where you got stuck is just as valuable.
+If App Weft saved you time, [star the project](https://github.com/vishalbg02/AppWeft). To [report a successful run](https://github.com/vishalbg02/AppWeft/discussions/9), use a thumbs up for a local answer or file, or a rocket if you used App Weft again on a different day. Reactions are public. [Tell us where you got stuck](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml) without sharing private data.
 
 [Discussions](https://github.com/vishalbg02/AppWeft/discussions/2) · [Contributing](CONTRIBUTING.md) · [Community guidelines](https://github.com/vishalbg02/AppWeft/blob/main/CODE_OF_CONDUCT.md) · [Report a security concern](SECURITY.md) · [Architecture](PLAN.md) · [Test evidence](VERIFICATION.md)
 

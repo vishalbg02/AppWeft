@@ -19,7 +19,8 @@
     <div><div class="label">First run &nbsp;/&nbsp; v{{version}}</div>
     <h1>Catch a checkout bug.</h1>
     <p>A shop promises free delivery from ₹500. Its code checks <code>total &gt; 500</code>. Get a second opinion and save the test cases in your own folder.</p>
-    <a href="../one-order/">Just exploring? Try the order demo without installing ↗</a></div>
+    <div class="actions"><a id="skip" href="?method=installed#guide">Already installed? Skip setup ↓</a>
+      <a href="../one-order/">Try the browser demo ↗</a></div></div>
     <aside aria-label="Example order"><img src="../fox.png" alt="" width="115" height="115">
       <div><small>Paper Fox · 2 kits</small><strong>₹500</strong><span>Delivery charged</span></div>
     </aside>
@@ -38,6 +39,7 @@
       <select id="method">
         <option value="node">Node 20+ · npx</option>
         <option value="python">Python 3.11+ · pip</option>
+        <option value="installed">Already installed · CLI</option>
         <option value="desktop">Desktop · ZIP</option>
       </select>
       <label for="route">Signed-in assistants</label>
@@ -65,10 +67,16 @@
         <p>Keep system protections enabled. If a binary is blocked, choose the Python route above. For a running job, check the queue before retrying. A timeout can leave the original request running.</p>
         <a href="https://github.com/vishalbg02/AppWeft#quick-start">Full install and MCP configuration ↗</a>
       </details>
-      <section class="finish"><h2>Did the tests catch it?</h2>
-        <p>Delivery should be charged at ₹499 and free at ₹500 and ₹501. The inclusive check is <code>total &gt;= 500</code>. Compare those answers with your file before using the suggestion.</p>
-        <div class="actions"><a href="../#shop">Try the full project →</a><a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Report your first run ↗</a></div>
-        <small>Feedback is public and optional. Leave out private files, paths and account details.</small>
+      <section class="finish"><h2>Check <code>tests.md</code></h2>
+        <p>The rule should be <code>total &gt;= 500</code>. The middle order is the one that catches the bug.</p>
+        <dl class="expected">
+          <div><dt>₹499</dt><dd>Charge delivery</dd></div>
+          <div><dt>₹500</dt><dd>Free delivery</dd></div>
+          <div><dt>₹501</dt><dd>Free delivery</dd></div>
+        </dl>
+        <p>Got your file? <a href="https://github.com/vishalbg02/AppWeft/discussions/9">Confirm a local result on GitHub ↗</a> with a thumbs up. No comment needed.</p>
+        <small>Reactions are optional and public. App Weft sends no usage telemetry.</small>
+        <div class="actions"><a href="../#shop">Try the full project →</a><a href="https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml">Report a setup problem ↗</a></div>
       </section>
     </section>
   </div>

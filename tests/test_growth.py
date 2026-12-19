@@ -45,3 +45,60 @@ def test_distinct_local_outcomes():
     ]
     assert count(reports) == (2, 1)
     assert count([]) == (0, 0)
+
+    def reaction(number, content="THUMBS_UP", **overrides):
+        return {"user": {**report(number)["user"], **overrides}, "content": content}
+
+    responses = [
+        reaction(1),
+        reaction(2, "ROCKET"),
+        reaction(2),
+        reaction(13, "ROCKET"),
+        reaction(14),
+        reaction(14),
+        reaction(15, "HEART"),
+        reaction(16, login="vishalBG02"),
+        reaction(17, login="ghost"),
+        reaction(18, login="automation[bot]"),
+        reaction(19, type="Bot"),
+        reaction(None),
+        dict(reaction(20), user=None),
+    ]
+    assert count(reports, responses) == (4, 3)
+    assert count([], responses) == (4, 2)
+
+
+def test_feedback_pagination_and_incomplete_responses(monkeypatch, capsys):
+    import json
+    import subprocess
+
+    root = Path(__file__).resolve().parents[1]
+    report = runpy.run_path(str(root / "distribution/stats.py"))["report_first_runs"]
+
+    def page(number):
+        user = {"id": number, "type": "User", "login": f"private{number}"}
+        reactions = {"nodes": [{"content": "THUMBS_UP", "user": user}]}
+        return {"data": {"repository": {"discussion": {"reactions": reactions}}}}
+
+    def check_output(args):
+        assert "--paginate" in args and "--slurp" in args
+        if "graphql" in args:
+            assert "number=9" in args
+            return json.dumps(pages)
+        return json.dumps(issues)
+
+    monkeypatch.setattr(subprocess, "check_output", check_output)
+    issues = [[]]
+    pages = [page(1), page(2)]
+    report()
+    output = capsys.readouterr().out
+    assert "2/100" in output and "private" not in output
+    for issues, pages in [
+        ([[]], [page(1), {"errors": ["incomplete"]}]),
+        ([[]], [{"data": {"repository": {"discussion": None}}}]),
+        ([[]], []),
+        ([], [page(1)]),
+    ]:
+        report()
+        output = capsys.readouterr().out
+        assert "unavailable" in output and "/100" not in output
