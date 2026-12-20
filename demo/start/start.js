@@ -61,7 +61,6 @@ function render() {
   const route = byId("route").value;
   const [first, second] = routes[route];
   byId("skip").hidden = method.value === "installed";
-  byId("skip").href = "?method=installed&route=" + route + "#guide";
   const terminal = win ? "PowerShell" : "Terminal";
   const source = names[first];
   const dashboardName = target => target === "codex" ? "ChatGPT Desktop (local Codex)" : names[target];
@@ -107,8 +106,7 @@ function render() {
   step("Inspect the result", "Check for completed jobs and saved files. To try a different route, start in another empty folder. Reusing the same key retrieves the original job.", cli + " overview");
   byId("support").textContent = "If a request times out, use " + cli + " wait JOB_ID with the job ID printed in your terminal. For edited prompts, use a new key and output path.";
 }
-byId("skip").addEventListener("click", event => {
-  event.preventDefault();
+byId("skip").addEventListener("click", () => {
   byId("method").value = "installed";
   render();
   byId("method").focus();

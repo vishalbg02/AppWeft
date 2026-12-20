@@ -41,6 +41,8 @@ code{font:500 .94em/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
 .command code{flex:1;white-space:pre-wrap;min-width:0;user-select:all}
 button{color:#6ff7df;background:#1f3054;border:1px solid #435578;font:750 13px Manrope,system-ui,sans-serif;border-radius:6px;min-height:36px;padding:0 11px;cursor:pointer}
 button:hover{background:#314569}
+#skip{font:inherit;font-weight:750;color:var(--blue);text-decoration:underline;text-underline-offset:4px;background:none;border:0;padding:0;text-align:left}
+#skip:hover{color:#153391}
 details{padding:18px 0;border-block:1px solid var(--line);overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:800}
 .finish{padding:28px;background:#edf9f7;border-radius:18px;margin-top:38px}

@@ -533,7 +533,12 @@ def test_first_run_paths(tmp_path):
             page.evaluate("navigator.clipboard.readText()") == "python3 -m venv .venv"
         )
         page.select_option("#route", "reverse")
-        page.locator("#skip").click()
+        skip = page.get_by_role("button", name="Already installed? Skip setup")
+        assert skip.get_attribute("href") is None
+        before = page.url
+        skip.press("Enter")
+        assert page.url == before
+        expect(page.locator("#method")).to_be_focused()
         expect(page.locator("#platform")).to_have_value("intel")
         expect(page.locator("#method")).to_have_value("installed")
         expect(page.locator("#heading")).to_have_text("Codex → Claude Code")
