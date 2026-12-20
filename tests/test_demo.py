@@ -316,6 +316,14 @@ def test_shop_launch(tmp_path):
         )
         page = browser.new_page(reduced_motion="reduce")
         page.goto(f"http://127.0.0.1:{server.server_port}/site/")
+        directories = page.get_by_role("group", name="MCP directories")
+        expect(
+            directories.get_by_role("link", name="MCP Explorer Submitted")
+        ).to_have_attribute(
+            "href",
+            "https://mcpexplorer.com/listings/8cca3af1-87df-4206-b521-77c85350ad51",
+        )
+        expect(directories.locator("img, script, iframe")).to_have_count(0)
         for width in [1440, 840, 768, 390, 320]:
             page.set_viewport_size({"width": width, "height": 840})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")

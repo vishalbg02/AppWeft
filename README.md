@@ -20,9 +20,11 @@
   <a href="#mcp-tools">MCP tools</a>
 </p>
 
-**App Weft is a local MCP server for Claude Code and Codex.** On macOS and Windows, App Weft lets Claude Code and Codex share a thread, pass selected files and save reports or images directly in your project. Choose a model and reasoning effort for each step. [Model Context Protocol](https://modelcontextprotocol.io/) gives each assistant tools to ask the other for a review using your existing sign-ins. Selected context goes to their providers and usage limits apply.
+**Get a second code review without copying between chats.** Ask Claude Code to read a PDF offer, then have Codex check the checkout code against it. App Weft keeps both reviews on one thread and saves test cases in your project. Either assistant can go first.
 
-**New in 0.4.4** · MCP clients can tell when an export is safe to retry. The [setup guide](https://vishalbg02.github.io/AppWeft/start/) helps you run a first review with one assistant or both.
+[**Try the checkout bug in your browser**](https://vishalbg02.github.io/AppWeft/#shop) with sample data and no sign-in, or [**save your first test cases**](https://vishalbg02.github.io/AppWeft/start/) with one signed-in assistant. Already installed? Start with [Claude Code](https://vishalbg02.github.io/AppWeft/start/?method=installed&route=claude) or [Codex](https://vishalbg02.github.io/AppWeft/start/?method=installed&route=codex).
+
+App Weft runs a local [Model Context Protocol](https://modelcontextprotocol.io/) server on macOS and Windows. Choose a model and reasoning effort per step, share selected files and generate image batches. Live requests send selected context to your providers through your existing sign-ins. Plan limits apply.
 
 <p align="center">
 <a href="https://vishalbg02.github.io/AppWeft/#movie"><img src="demo/launch/film.jpg" alt="Watch the Paper Club launch. Two products cost $50 but the checkout charges $55." width="790"></a><br>
@@ -545,6 +547,8 @@ Build outputs are the wheel, launcher ZIP and SHA256SUMS in dist. Native builds 
 Build the public sample with `python demo/build.py`, then serve `dist/site` with a local static HTTP server. The build copies a fixed set of sample and video assets and packages three files from `demo/checkout`.
 
 ## Community
+
+[Explore the tools on Glama](https://glama.ai/mcp/servers/vishalbg02/AppWeft/schema) · [Client setup on MCP-Bridge](https://mcpbridge.org/mcp-server/appweft/) · [MCP Explorer · Submitted](https://mcpexplorer.com/listings/8cca3af1-87df-4206-b521-77c85350ad51)
 
 If App Weft saved you time, [star the project](https://github.com/vishalbg02/AppWeft). To [report a successful run](https://github.com/vishalbg02/AppWeft/discussions/9), use a thumbs up for a local answer or file, or a rocket if you used App Weft again on a different day. Reactions are public. [Tell us where you got stuck](https://github.com/vishalbg02/AppWeft/issues/new?template=first-run.yml) without sharing private data.
 
