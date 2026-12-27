@@ -1,4 +1,5 @@
 import asyncio
+import io
 import json
 import sys
 import threading
@@ -10,7 +11,7 @@ import jsonschema
 import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from appweft import bridge, files, providers
 from appweft.api import invoke
@@ -52,6 +53,26 @@ def test_conversation(project, monkeypatch):
 
 def sample_png():
     return files.encode(Image.new("RGB", (28, 16), "blue"))
+
+
+@pytest.mark.parametrize("suffix", [".png", ".jpeg", ".jpg", ".webp"])
+def test_image_round_trip_without_imagemath(monkeypatch, suffix):
+    for name in ("PIL.ImageMath", "PIL._imagingmath"):
+        monkeypatch.setitem(sys.modules, name, None)
+    encoded = files.encode(Image.new("RGB", (28, 16), "blue"), suffix)
+    with Image.open(io.BytesIO(encoded)) as image:
+        assert image.format == files.PICTURES[suffix]
+    assert files.picture(encoded).size == (28, 16)
+
+
+def test_tiff_rejected_even_with_supported_attachment_name():
+    image = Image.new("I", (3, 2), 42)
+    data = io.BytesIO()
+    image.save(data, format="TIFF")
+    with pytest.raises(UnidentifiedImageError):
+        files.extract(Path("renamed.png"), data.getvalue())
+    with pytest.raises(ValueError, match="PNG, JPEG or WebP"):
+        files.encode(image, ".tiff")
 
 
 def test_ten_images(project, monkeypatch):

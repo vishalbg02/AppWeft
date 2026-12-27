@@ -12,7 +12,8 @@ from pathlib import Path, PureWindowsPath
 
 from PIL import Image, ImageOps
 
-PICTURES = {".png", ".jpeg", ".jpg", ".webp"}
+PICTURES = {".png": "PNG", ".jpeg": "JPEG", ".jpg": "JPEG", ".webp": "WEBP"}
+_IMAGE_FORMATS = tuple(dict.fromkeys(PICTURES.values()))
 REPORTS = {".txt", ".md", ".csv", ".json"}
 MAX_SIZE = 32 * 1024 * 1024
 
@@ -57,7 +58,7 @@ def read(path):
 
 
 def picture(data):
-    with Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as img:
+    with Image.open(io.BytesIO(data), formats=_IMAGE_FORMATS) as img:
         if img.width * img.height > 32_000_000:
             raise ValueError("Image is over 32 megapixels")
         img.load()
@@ -65,12 +66,15 @@ def picture(data):
 
 
 def encode(img, suffix=".png"):
+    if suffix not in PICTURES:
+        raise ValueError("Choose PNG, JPEG or WebP for image output")
+    image_format = PICTURES[suffix]
     stream = io.BytesIO()
-    if suffix in {".jpg", ".jpeg"}:
+    if image_format == "JPEG":
         if "A" in img.getbands():
             raise ValueError("Choose PNG or WebP to preserve alpha")
         img = img.convert("RGB")
-    img.save(stream, format=Image.registered_extensions()[suffix], quality=93)
+    img.save(stream, format=image_format, quality=93)
     if stream.tell() > MAX_SIZE:
         raise ValueError("Encoded image exceeds 32 MiB")
     return stream.getvalue()

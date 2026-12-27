@@ -27,6 +27,11 @@ def main():
             str(Path.cwd()),
             "--log-level",
             "WARN",
+            # Image handling needs no expression evaluator or native math extension.
+            "--exclude-module",
+            "PIL.ImageMath",
+            "--exclude-module",
+            "PIL._imagingmath",
             "--collect-data",
             "appweft",
             "--recursive-copy-metadata",
